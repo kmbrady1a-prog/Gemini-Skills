@@ -1,0 +1,81 @@
+# Gemini-Skills (`/my-*` Antigravity Plugin & Skill Suite)
+
+Central Git repository for custom Antigravity engineering workflow plugins, skills, reference templates, and requirements specifications.
+
+All skills in this repository follow the **`/my-*` prefix standard** so typing **`/my-`** in the Antigravity chat input immediately filters and groups your personal engineering skills in one place.
+
+---
+
+## Included `/my-*` Plugins & Skills
+
+| Slash Command | Plugin Folder | Purpose & Workflow Role | Specification |
+| :--- | :--- | :--- | :--- |
+| **`/my-discuss-design`** | [`plugins/my-discuss-design/`](plugins/my-discuss-design/) | **Product & Feature Requirements Discovery**: Plain-language design interview, engineering best-practice stewardship, live Requirements Board, user-controlled external research, and traceable `docs/specs/<slug>-requirements.md` output ready for `/plan`. | [`docs/specs/my-discuss-design-requirements.md`](docs/specs/my-discuss-design-requirements.md) |
+| **`/my-research-resolve`** | [`plugins/my-research-resolve/`](plugins/my-research-resolve/) | **Deep Code Research & Solution Exploration**: Trace how an existing feature, bug, or workflow actually works in code today ("As-Is" Mermaid flow + `file:line` links), compare 2–3 concrete solution options (with 1 `(Recommended)` engineering option, blast radius, and shared Front-Door checks), and output either `docs/specs/<slug>-resolution.md` or a direct `implementation_plan.md`. | [`docs/specs/my-research-resolve-requirements.md`](docs/specs/my-research-resolve-requirements.md) |
+| **`/my-refactor-audit`** | [`plugins/my-refactor-audit/`](plugins/my-refactor-audit/) | **17-Lens Architectural & Health Audit**: Stack-agnostic 17-lens audit (plus Android/Flutter and Web/Firestore overlays) with 3 modes (*Module Lock-In*, *Pit-Stop*, *Deep Overhaul*), 4 parallel read-only specialist subagents, plain-English reports, Git restore tags, characterization tests, and phased execution. | [`docs/specs/my-refactor-audit-requirements.md`](docs/specs/my-refactor-audit-requirements.md) |
+
+---
+
+## How the 3 Skills Fit Together
+
+```mermaid
+flowchart LR
+    A["/my-discuss-design\n(What to build:\nProduct & Feature Specs)"] --> P["/plan\n(Step-by-step\nImplementation)"]
+    B["/my-research-resolve\n(How code works now &\nbest technical solution)"] --> P
+    P --> C["/my-refactor-audit\n(Module Lock-In, Pit-Stop,\nor Deep-Overhaul Audit)"]
+```
+
+---
+
+## Repository Directory Structure
+
+```text
+Gemini-Skills/
+├── README.md                                          # Suite overview & usage guide
+├── .gitignore
+├── docs/
+│   └── specs/
+│       ├── my-discuss-design-requirements.md          # Spec for /my-discuss-design
+│       ├── my-research-resolve-requirements.md        # Spec for /my-research-resolve
+│       └── my-refactor-audit-requirements.md          # Spec for /my-refactor-audit
+├── plugins/
+│   ├── my-discuss-design/                             # Standalone plugin bundle
+│   │   ├── plugin.json
+│   │   ├── README.md
+│   │   ├── assets/logo.svg
+│   │   └── skills/my-discuss-design/
+│   │       ├── SKILL.md
+│   │       └── references/
+│   ├── my-research-resolve/                           # Standalone plugin bundle
+│   │   ├── plugin.json
+│   │   ├── README.md
+│   │   ├── assets/logo.svg
+│   │   └── skills/my-research-resolve/
+│   │       ├── SKILL.md
+│   │       └── references/
+│   └── my-refactor-audit/                             # Standalone plugin bundle
+│       ├── plugin.json
+│       ├── README.md
+│       ├── assets/logo.svg
+│       └── skills/my-refactor-audit/
+│           ├── SKILL.md
+│           └── references/
+└── scripts/
+    └── sync-plugins.ps1                               # Syncs plugins between this repo and ~/.gemini/config/plugins/
+```
+
+---
+
+## Syncing with Global Antigravity Plugins (`~/.gemini/config/plugins/`)
+
+After editing any skill or adding a new `plugins/my-<name>/` plugin in this repository, push changes to your live global Antigravity config with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PushToGlobal
+```
+
+If you ever edit a `my-*` plugin directly in `C:\Users\User1\.gemini\config\plugins\` and want to pull those changes back into this Git repository before committing:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PullFromGlobal
+```
