@@ -1,0 +1,17 @@
+# Gemini-Skills
+
+## Project Overview
+- **What it is**: Central Git repository for personal `/my-*` Antigravity workflow plugins, skills, always-on rules, reference templates, and traceable requirements specifications.
+- **Tech Stack & Platform**: Native Antigravity plugins (`plugin.json`, Markdown `SKILL.md` / `rules/AGENTS.md`, SVG icons) + PowerShell sync script (`scripts/sync-plugins.ps1`) targeting Windows (`~/.gemini/config/plugins/`).
+
+## Architectural Golden Rules
+- **Naming Standard**: Every custom plugin and slash command uses the `my-*` lowercase kebab-case prefix (`plugins/my-<name>/`).
+- **Single Source of Truth & Sync**: Edit plugins in `plugins/my-<name>/` in this repo and deploy via `powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PushToGlobal` (or pull live global edits back via `-Direction PullFromGlobal`).
+- **Plugin Manifest & Rule Hygiene**: Only use supported top-level keys in `plugin.json` (`name`, `displayName`, `version`, `description`, `logo`, `suggestedPrompts`); plugin rules in `rules/AGENTS.md` must be plain Markdown with NO YAML frontmatter and kept compact.
+- **Spec Traceability**: Keep requirements IDs immutable when revising `docs/specs/*-requirements.md` and keep `README.md` in sync when adding/removing plugins.
+
+## Low-Token Search Discipline & Routing
+1. **Check `docs/PROJECT_MAP.md` FIRST** before listing directories, running broad codebase greps, or opening docs in `docs/specs/`.
+2. Jump straight to the mapped shared module or plugin entry point listed in `docs/PROJECT_MAP.md`.
+3. Open a spec in `docs/specs/` **only** when its `"Read ONLY When..."` trigger in the **Smart Doc Index** matches your current task.
+4. Auto-update `docs/PROJECT_MAP.md` **only** on structural changes (new/renamed/deleted plugins, shared scripts, or specs)—using 1-line table rows, current truth only, verified disk paths, and staying under ~200 lines.

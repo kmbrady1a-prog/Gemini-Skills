@@ -85,3 +85,4 @@ If the user opts to proceed with fixes:
 2. End every sub-phase with a mandatory green verification gate (static analyzer/linter at `0` issues + passing test suite) before advancing.
 3. Synchronize `GEMINI.md` (**Screen ID Lookup Table** + **Shared Capabilities Registry**; and `~/.gemini/config/rules/screen_id_navigation.md` when touching `BiteLog`/`FitLog`) and/or `DEBUG_SCREEN_ID_MAP.csv` for all added, split, or updated modules.
 4. Create or append an entry in `<workspace>/docs/audit-history.md` recording the audit date, mode, `pre-refactor-YYYYMMDD` tag, resolved `REF-xxx` items, and any items the user explicitly accepted/deferred.
+5. If `docs/PROJECT_MAP.md` exists in the workspace and files or modules were moved, renamed, or split during the audit (especially after *Pit-Stop* or *Deep-Overhaul* refactors), remind the user to run **`/my-project-map`** Health Check (or update the affected map rows) so routing paths stay current.
