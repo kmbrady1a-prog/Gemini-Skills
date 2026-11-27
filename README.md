@@ -11,7 +11,7 @@ All skills in this repository follow the **`/my-*` prefix standard** so typing *
 | Slash Command | Plugin Folder | Purpose & Workflow Role | Specification |
 | :--- | :--- | :--- | :--- |
 | **`/my-discuss-design`** | [`plugins/my-discuss-design/`](plugins/my-discuss-design/) | **Product & Feature Requirements Discovery**: Plain-language design interview, engineering best-practice stewardship, live Requirements Board, user-controlled external research, and traceable `docs/specs/<slug>-requirements.md` output ready for `/plan`. | [`docs/specs/my-discuss-design-requirements.md`](docs/specs/my-discuss-design-requirements.md) |
-| **`/my-research-resolve`** | [`plugins/my-research-resolve/`](plugins/my-research-resolve/) | **Deep Code Research & Solution Exploration**: Trace how an existing feature, bug, or workflow actually works in code today ("As-Is" Mermaid flow + `file:line` links), compare 2–3 concrete solution options (with 1 `(Recommended)` engineering option, blast radius, and shared Front-Door checks), and output either `docs/specs/<slug>-resolution.md` or a direct `implementation_plan.md`. | [`docs/specs/my-research-resolve-requirements.md`](docs/specs/my-research-resolve-requirements.md) |
+| **`/my-research-resolve`** | [`plugins/my-research-resolve/`](plugins/my-research-resolve/) | **Deep Code Research, Solution Exploration & Global Plan Approval Gate**: Always-on `rules/AGENTS.md` approval gate + read-only code trace ("As-Is" Mermaid flow + `file:line` links), 2–3 concrete solution options (with 1 `(Recommended)` engineering option and shared Front-Door checks), and `docs/specs/<slug>-resolution.md` or direct `implementation_plan.md` output. | [`docs/specs/my-research-resolve-requirements.md`](docs/specs/my-research-resolve-requirements.md) |
 | **`/my-refactor-audit`** | [`plugins/my-refactor-audit/`](plugins/my-refactor-audit/) | **17-Lens Architectural & Health Audit**: Stack-agnostic 17-lens audit (plus Android/Flutter and Web/Firestore overlays) with 3 modes (*Module Lock-In*, *Pit-Stop*, *Deep Overhaul*), 4 parallel read-only specialist subagents, plain-English reports, Git restore tags, characterization tests, and phased execution. | [`docs/specs/my-refactor-audit-requirements.md`](docs/specs/my-refactor-audit-requirements.md) |
 | **`/my-project-map`** | [`plugins/my-project-map/`](plugins/my-project-map/) | **Low-Token Project Continuity & Routing Kit**: Always-on global rule + 3-mode skill (*New Project Scaffold*, *Existing Project Scan*, *Health Check / Prune*) maintaining `GEMINI.md` + `docs/PROJECT_MAP.md` with standardized `SCR-001` IDs, parent-owned sub-views, shared Front-Door modules, and `"Read ONLY When..."` doc triggers. | [`docs/specs/my-project-map-requirements.md`](docs/specs/my-project-map-requirements.md) |
 
@@ -56,6 +56,8 @@ Gemini-Skills/
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
+│   │   ├── rules/
+│   │   │   └── AGENTS.md
 │   │   └── skills/my-research-resolve/
 │   │       ├── SKILL.md
 │   │       └── references/

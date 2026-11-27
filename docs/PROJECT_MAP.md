@@ -14,6 +14,7 @@
 | `My Refactor Audit Plugin` | `plugins/my-refactor-audit/skills/my-refactor-audit/SKILL.md` | Core `/my-refactor-audit` 17-lens architectural audit workflow (lenses & report template in `references/`). |
 | `My Project Map Plugin` | `plugins/my-project-map/skills/my-project-map/SKILL.md` | Core `/my-project-map` 3-mode setup/audit skill (templates in `references/`). |
 | `Global Project Map Rule` | `plugins/my-project-map/rules/AGENTS.md` | Always-on Antigravity rule for workspace auto-detection, low-token routing, and 4-guardrail auto-updates. |
+| `Global Plan Approval Gate Rule` | `plugins/my-research-resolve/rules/AGENTS.md` | Always-on Antigravity rule requiring a reviewable Implementation Plan, 4-point check, and explicit user approval before editing or calling `exit_plan_mode`. |
 
 ---
 

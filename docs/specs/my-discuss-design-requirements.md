@@ -25,16 +25,16 @@ flowchart TD
 
     Scan --> Route{"Detected\nProject Context"}
     Route -- "Empty folder" --> ModeNew["Mode 1: Greenfield App"]
-    Route -- "Existing code / specs" --> ModeFeat["Mode 2: New Feature or\nRevise Structured Spec"]
-    Route -- "Unstructured .md docs found" --> ModeLegacy["Mode 3: Offer Context-Only vs.\nOne-Time Import, Audit & Rebuild"]
+    Route -- "Existing code / specs" --> ModeFeat["Mode 2: ask_question:\nRevise existing spec vs.\nCreate new feature spec"]
+    Route -- "Unstructured .md docs found" --> ModeLegacy["Mode 3: ask_question: Reference Only vs.\nOne-Time Import, Audit & Rebuild"]
 
     ModeNew --> Board["Initialize / Load Live\nRequirements Board Artifact"]
     ModeFeat --> Board
     ModeLegacy --> Board
 
-    Board --> Loop["Conversational Turn (~2-4 Plain-Language Questions)\n+ Supply Engineering Best Practices & Stack Guidance"]
+    Board --> Loop["Conversational Turn (Chat Context + Mirrored Summary\n+ 1-4 Clickable ask_question Cards)\n+ Supply Engineering Best Practices & Stack Guidance"]
     Loop --> ExtCheck{"External domain, API,\ncost, or licensing needed?"}
-    ExtCheck -- "Yes" --> AskRes["Notify user: Research Now\nvs. Come Back Later?"]
+    ExtCheck -- "Yes" --> AskRes["Notify in chat + ask_question:\nResearch Now vs. Come Back Later"]
     AskRes -- "Now" --> DoRes["Run web research, cite sources,\ntranslate options into plain English"]
     AskRes -- "Later" --> ParkRes["Add to 'Pending Research'\non Requirements Board"]
     DoRes --> UpdateBoard["Update Live Requirements Board\n(+ Mermaid diagrams when helpful)"]
@@ -43,9 +43,9 @@ flowchart TD
 
     UpdateBoard --> Ready{"Core buckets covered\nor user requests wrap-up?"}
     Ready -- "Not yet" --> Loop
-    Ready -- "Core covered" --> Suggest["Suggest readiness to wrap up\n(highlight Open / Pending Research items)"]
-    Suggest -- "User chooses to continue" --> Loop
-    Suggest -- "User signs off" --> Export["Write docs/specs/<slug>-requirements.md\n(Stable IDs + Preserve unresolved items)"]
+    Ready -- "Core covered" --> Suggest["Readiness Check (ask_question: Export spec now /\nResolve open items / Keep exploring)"]
+    Suggest -- "Resolve open items / Keep exploring" --> Loop
+    Suggest -- "Export spec now" --> Export["Write docs/specs/<slug>-requirements.md\n(Stable IDs + Preserve unresolved items)"]
     Export --> Done(["Ready for /plan hand-off"])
 ```
 
@@ -80,20 +80,22 @@ flowchart TD
 ### `REQ-04` — Legacy Unstructured Markdown Import, Audit & Archiving
 - **Description**: Support upgrading pre-existing, unstructured `.md` design notes/specs into the structured, numbered format without losing history or blindly locking in stale notes.
 - **Acceptance Criteria**:
-  - When unstructured `.md` specs are discovered, offers the user a choice:
+  - When unstructured `.md` specs are discovered, summarizes them in chat and uses `ask_question` to offer:
     1. **Reference Only**: Keep the legacy `.md` untouched as background context.
-    2. **One-Time Import & Rebuild**: Parse one or more legacy `.md` files onto the live Requirements Board.
+    2. **One-Time Import, Audit & Rebuild**: Parse one or more legacy `.md` files onto the live Requirements Board.
   - During Import & Rebuild:
     - Extracts clear items into candidate numbered `REQ-*` / `NFR-*` items with draft Acceptance Criteria.
     - Cross-checks existing project code (if any) to highlight items already implemented vs. unbuilt vs. contradicting current code.
     - Places vague statements, gaps, and contradictions into **Open Questions** for conversational resolution before sign-off.
   - Writes the upgraded spec to `docs/specs/<slug>-requirements.md` (recording *"Imported and normalized from `<source>`"* in Revision History).
-  - Never silently deletes original `.md` files; asks whether to move superseded files to `docs/specs/archive/` or add a pointer banner at the top of the original file.
+  - Never silently deletes original `.md` files; presents the post-export choice via `ask_question`: **Move superseded `.md` to `docs/specs/archive/`**, **Add pointer banner to original file**, or **Leave untouched**.
 
-### `REQ-05` — Adaptive, Breadth-First Conversational Interview
-- **Description**: Guide the user through conversational back-and-forth with balanced pacing and risk-prioritized question ordering.
+### `REQ-05` — Adaptive, Breadth-First Clickable Interview (`ask_question`)
+- **Description**: Guide the user through conversational back-and-forth using interactive clickable `ask_question` cards paired with plain-language chat explanations, balanced pacing, and risk-prioritized ordering.
 - **Acceptance Criteria**:
-  - Asks typically **2–4 cohesive questions per turn** (fewer if a single foundational decision gates everything else; never an overwhelming list of 8–9 questions).
+  - Sends **1–4 clickable questions** per turn in a single `ask_question` call (dropping to **1 clickable question** whenever a single foundational decision gates downstream questions; never an overwhelming wall of 8–9 questions).
+  - Presents full plain-language context/trade-offs **plus** a concise mirrored summary of the questions in chat right above the clickable `ask_question` cards so the transcript stays readable both before and after clicking.
+  - Enforces option hygiene: crisp unnumbered option labels, never manually adding `"Other"` (handled automatically by Antigravity's UI), prefixing `(Recommended)` first *only* for clear engineering/best-practice winners while staying neutral on pure product/UX choices, setting `is_multi_select: true` where multiple choices apply, and falling back to plain text *only* for truly open-ended prompts with no sensible preset options (e.g., an initial blank app pitch).
   - Sequences inquiry top-down by breadth and risk so early wrap-up still yields a coherent core:
     1. Problem boundary, target users/actors & explicit non-goals
     2. Core user workflows & UX states (empty, loading, success, error)
@@ -119,7 +121,7 @@ flowchart TD
 - **Description**: Address non-programming domain knowledge (e.g., recipe nutrition math, industry formulas, standards) and external API/dataset evaluation transparently under user control.
 - **Acceptance Criteria**:
   - Detects when accurate design requires outside-world domain rules, external datasets/APIs, rate limits, pricing tiers, or licensing/attribution terms.
-  - Explicitly notifies the user that external/cost research is needed and lets the user choose:
+  - Explicitly notifies the user in chat that external/cost research is needed and presents the gate via `ask_question`:
     - **Research Now**: Executes live web search, verifies domain rules/formulas as well as free vs. paid costs and licensing constraints, summarizes options in plain language with citations, and surfaces domain-specific edge cases.
     - **Come Back Later**: Logs the topic under **`Pending Research`** on the Requirements Board and continues the current conversation flow uninterrupted.
 
@@ -143,8 +145,8 @@ flowchart TD
 ### `REQ-11` — Proactive Readiness Suggestion with User Override
 - **Description**: Prevent endless questioning by signaling when core design areas are covered while keeping stopping control in the user's hands.
 - **Acceptance Criteria**:
-  - Once the core design buckets (`REQ-05`) have solid coverage, the agent proactively suggests that the design is ready to wrap up—explicitly calling attention to any remaining *Open Questions*, *Unconfirmed Assumptions*, or *Pending Research* items, and listing optional deeper areas if the user wishes to continue.
-  - Allows the user either to **continue exploring** past the suggestion or to **trigger wrap-up early** at any point in the conversation.
+  - Once the core design buckets (`REQ-05`) have solid coverage, the agent proactively suggests in chat that the design is ready to wrap up—explicitly calling attention to any remaining *Open Questions*, *Unconfirmed Assumptions*, or *Pending Research* items, listing optional deeper areas if the user wishes to continue, and presenting a clickable `ask_question` card (**Export spec now**, **Resolve open/pending items first**, or **Keep exploring**).
+  - Allows the user either to **continue exploring** / **resolve open items** past the suggestion or to **trigger wrap-up early** at any point in the conversation.
 
 ### `REQ-12` — Preservation of Unresolved & Deferred Items
 - **Description**: Ensure unresolved questions and deferred research are never lost or silently fabricated upon wrap-up.
@@ -194,11 +196,11 @@ flowchart TD
 
 | Decision Area | Chosen Approach | Rationale |
 | :--- | :--- | :--- |
-| **Interview Pacing** | ~2–4 focused questions per turn (breadth-first) | Avoids both slow single-question ping-pong and overwhelming 8–9 question walls; breadth-first ordering ensures early stops still capture core architecture. |
+| **Interview Pacing & Interaction** | 1–4 clickable `ask_question` cards per turn (1 when foundational) + full chat explanation & mirrored summary + breadth-first ordering | Speeds up user decisions with clickable options and multi-select while keeping the chat transcript self-contained before and after clicking, avoiding 8–9 question walls, and falling back to plain text only for truly open-ended prompts. |
 | **User Expertise Assumption** | Plain-language questions + proactive engineering stewardship | Lets non-programmers make informed product choices in everyday terms while guaranteeing security, reliability, and stack best practices aren't missed. |
-| **External & Cost Research** | Notify user with *"Research Now vs. Come Back Later"* | Prevents surprise detours while ensuring outside-world domain math, API pricing, and licensing constraints are systematically caught. |
-| **Stopping Mechanism** | Agent suggests readiness when core is covered; user decides | Prevents endless 20-questions fatigue while keeping full control with the user and preserving any remaining open/deferred items. |
-| **Legacy `.md` Specs** | Offer Context-Only vs. One-Time Import, Code Audit & Archive | Upgrades older unstructured docs cleanly into numbered `REQ-*` specs without blindly locking in outdated notes or deleting original files. |
+| **External & Cost Research** | Notify in chat + `ask_question` (*"Research Now vs. Come Back Later"*) | Prevents surprise detours while ensuring outside-world domain math, API pricing, and licensing constraints are systematically caught. |
+| **Stopping Mechanism** | Agent suggests readiness via `ask_question` when core is covered; user decides | Prevents endless 20-questions fatigue while keeping full control with the user and preserving any remaining open/deferred items. |
+| **Legacy `.md` Specs** | `ask_question` gates for Context-Only vs. Import/Audit & post-export archive/banner/leave-untouched | Upgrades older unstructured docs cleanly into numbered `REQ-*` specs without blindly locking in outdated notes or deleting original files. |
 | **Plugin Naming & Storage** | Renamed to `my-discuss-design` (`/my-discuss-design`) inside `Gemini-Skills` + global plugins | Groups all personal workflow skills under `/my-*` and keeps full version-controlled source and docs in `Gemini-Skills`. |
 
 ---
@@ -214,3 +216,4 @@ flowchart TD
 | :--- | :--- | :--- |
 | 2026-11-10 | `v1.0` | Initial complete specification synthesized from collaborative design session. |
 | 2026-11-18 | `v1.1` | Renamed from `discuss-design` to `my-discuss-design` (`/my-discuss-design`) and consolidated into the `Gemini-Skills` repository. |
+| 2026-11-26 | `v1.2` | Added interactive clickable `ask_question` interview protocol (1–4 adaptive cards, full chat context + mirrored summary, option hygiene, multi-select, open-ended fallback) and wired `ask_question` across discovery, research, readiness, and legacy archiving gates. |

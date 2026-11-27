@@ -44,8 +44,8 @@ Before asking domain questions, quietly inspect the active workspace using read-
    - **Existing codebase**: Perform a concise read-only architectural scan (stack, frameworks, data models, auth, conventions, `GEMINI.md`) so your questions fit existing reality and highlight integration touchpoints. *(Note: Antigravity's built-in `research` subagent runs offline for local codebase reading; use it or read-only file tools for large repos, never for web lookups.)*
 2. **Scan for existing specs & docs**:
    - Check `docs/specs/*-requirements.md` as well as common Markdown docs (`SPEC.md`, `DESIGN.md`, `REQUIREMENTS.md`, `docs/*.md`, or any file the user mentions).
-   - **Structured specs found (`docs/specs/*-requirements.md`)**: Read them to ensure cross-spec consistency (tech stack, terminology, entities). If the user's intent is ambiguous, ask whether to **revise an existing spec** (loading it onto the Board with immutable IDs) or **create a new feature spec** (using a short ID prefix like `AUTH-REQ-01` per [spec-template.md](references/spec-template.md)).
-   - **Legacy unstructured `.md` specs found**: Offer two clear choices:
+   - **Structured specs found (`docs/specs/*-requirements.md`)**: Read them to ensure cross-spec consistency (tech stack, terminology, entities). If the user's intent is ambiguous, summarize the existing spec(s) briefly in chat and use `ask_question` to choose between **Revise existing spec** (loading it onto the Board with immutable IDs) vs. **Create new feature spec** (using a short ID prefix like `AUTH-REQ-01` per [spec-template.md](references/spec-template.md)).
+   - **Legacy unstructured `.md` specs found**: Summarize what was found in chat and use `ask_question` to offer two clear choices:
      1. **Reference Only**: Keep the legacy `.md` untouched as background context.
      2. **One-Time Import, Audit & Rebuild**: Parse the legacy `.md` onto the live Requirements Board—drafting candidate `REQ-*`/`NFR-*` items, cross-checking against existing code (flagging *already built* vs. *unbuilt* vs. *doc/code mismatches*), and pulling vague or conflicting points into **Open Questions** for cleanup before saving to `docs/specs/<slug>-requirements.md`.
 
@@ -57,7 +57,7 @@ Read [board-template.md](references/board-template.md) and create the visible **
 
 - Update the Board dynamically as decisions, assumptions, best practices, and research outcomes emerge.
 - Include **Mermaid diagrams** (flowcharts, state transitions, sequence diagrams, entity relationships) on the Board whenever visual flows make logic or structure easier to verify than text alone.
-- **Do not repeat the full Board in chat**; briefly note what updated on the Board and ask your next round of questions.
+- **Do not repeat the full Board in chat**; briefly note what updated on the Board, give full plain-language context + a mirrored question summary in chat, and ask your next round of questions via `ask_question`.
 
 ---
 
@@ -69,7 +69,10 @@ Conduct an adaptive back-and-forth interview following two core roles simultaneo
 - **Assume the user may NOT be an experienced programmer.** Avoid raw engineering jargon when an everyday outcome question works instead (e.g., ask about user roles, offline access, budget, or privacy expectations rather than *"RBAC vs. ABAC"* or *"optimistic concurrency"*).
 - Frame trade-offs in **practical real-world consequences** (usability, speed, cost, offline behavior, simplicity, maintenance).
 - Stay **neutral** on product, UX, and scope decisions—present clear options and implications, and let the user choose.
-- **Question pacing**: Ask typically **2–4 cohesive questions per turn** (fewer when one foundational choice gates everything else; never an overwhelming wall of 8–9 questions).
+- **Interactive Clickable Questioning (`ask_question`)**:
+  - **Full Chat Explanation + Mirrored Summary**: Present full plain-language context/trade-offs AND a concise mirrored summary of the questions in chat right above the clickable `ask_question` cards so the transcript stays readable both before and after clicking.
+  - **Adaptive Batching (1–4 Cards per Turn)**: Send **1–4 clickable questions** per turn in a single `ask_question` call; drop to **1 clickable question** whenever a single foundational decision gates downstream questions (never an overwhelming wall of 8–9 questions).
+  - **Option Hygiene**: Use crisp, unnumbered option labels; never manually add `"Other"` (Antigravity's UI adds numbering and `"Other"` automatically). Prefix `(Recommended)` on the first option *only* for clear engineering/best-practice winners while staying neutral on pure product/UX choices. Set `is_multi_select: true` where multiple choices apply. Fall back to plain text *only* for truly open-ended prompts with no sensible preset options (e.g., an initial blank app pitch).
 - **Breadth-first ordering** (so stopping early still leaves a coherent foundation):
   1. Problem boundary, target users/actors & explicit non-goals (Parking Lot)
   2. Core user workflows & UX states (happy path, empty, loading, error)
@@ -88,8 +91,8 @@ Conduct an adaptive back-and-forth interview following two core roles simultaneo
 
 ### C. User-Controlled Outside-World, Domain, Cost & Licensing Research
 Whenever accurate requirements depend on **non-programming outside-world knowledge** (e.g., recipe nutrition math, unit conversions, financial/tax formulas, industry standards) or **third-party datasets/APIs**:
-1. **Notify first—do not vanish down a research rabbit hole unannounced.** Tell the user what external domain rules, data sources, pricing tiers, rate limits, or licensing/attribution terms need verification.
-2. **Offer two explicit choices**:
+1. **Notify first—do not vanish down a research rabbit hole unannounced.** Tell the user in chat what external domain rules, data sources, pricing tiers, rate limits, or licensing/attribution terms need verification.
+2. **Present the gate via `ask_question` with two explicit choices**:
    - **Research Now**: Use `search_web` (directly or via a web-capable `self` subagent for multi-source comparisons—never the offline `research` subagent) to verify real-world options, calculation rules, free vs. paid costs, rate limits, and licensing terms. Translate findings into plain-English options with URLs/citations and surface domain edge cases on the Board.
    - **Come Back Later**: Record the topic under **`Pending Research`** on the Requirements Board and continue the current design flow without interruption.
 
@@ -97,9 +100,9 @@ Whenever accurate requirements depend on **non-programming outside-world knowled
 
 ## Step 4: Proactive Readiness Check & User Control
 
-- **Suggest readiness when core buckets are solid**: Once the 5 breadth-first buckets in Step 3A have clear coverage, proactively let the user know the core specification looks ready to wrap up:
-  - Explicitly call out any remaining **Open Questions**, **Unconfirmed Assumptions**, or **Pending Research** items still on the Board so the user can either resolve them now or leave them preserved as open items.
-  - Mention 1–2 optional deeper areas if the user wants to keep exploring.
+- **Suggest readiness when core buckets are solid**: Once the 5 breadth-first buckets in Step 3A have clear coverage, proactively let the user know in chat that the core specification looks ready to wrap up:
+  - Explicitly call out any remaining **Open Questions**, **Unconfirmed Assumptions**, or **Pending Research** items still on the Board, and mention 1–2 optional deeper areas if they want to keep exploring.
+  - Present a clickable `ask_question` card offering: **Export spec now**, **Resolve open/pending items first**, or **Keep exploring**.
 - **Full user override**:
   - If the user chooses to keep going, continue exploring deeper edge cases or resolving parked items.
   - If the user asks to wrap up earlier at any point, honor that immediately without forcing extra rounds.
@@ -115,5 +118,5 @@ Once the user signs off to finalize/export:
    - Include verifiable **Acceptance Criteria** for every `REQ-*` and `NFR-*`.
    - Preserve any remaining **Open Questions**, **Unconfirmed Assumptions**, and **Pending Research** items verbatim in Section 7—never drop them or invent unapproved answers.
    - If revising an existing structured spec, keep all existing IDs **immutable** (never renumber; mark removed items *Deprecated / Superseded*; check ripple effects against existing requirements and code; append to **Revision History**).
-   - If finishing a **Legacy Markdown Import**, record the source file in **Revision History** and ask the user whether to move the superseded `.md` file into `docs/specs/archive/` or add a `"Superseded by docs/specs/<slug>-requirements.md"` note at the top (never silently delete original files).
+   - If finishing a **Legacy Markdown Import**, record the source file in **Revision History** and ask the user via `ask_question` how to handle the superseded `.md` file: **Move superseded `.md` to `docs/specs/archive/`**, **Add pointer banner to original file** (`> Superseded by docs/specs/<slug>-requirements.md`), or **Leave untouched** (never silently delete original files).
 3. Provide a clickable link to the saved `docs/specs/<slug>-requirements.md` file and remind the user they can now run **`/plan`** against it whenever they are ready to move into implementation planning. If `docs/PROJECT_MAP.md` exists in the workspace, briefly remind the user (or offer) to add/update the new spec's `"Read ONLY When..."` entry in its Smart Doc Index.

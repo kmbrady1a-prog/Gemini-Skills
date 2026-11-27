@@ -20,7 +20,7 @@ Write finalized specifications to `docs/specs/<slug>-requirements.md` inside the
 4. **Legacy Markdown Archiving (`REQ-04`)**:
    - When exporting a spec rebuilt from a legacy unstructured `.md` file:
      - Record `"Imported and normalized from <legacy-path>"` in **Revision History**.
-     - Never silently delete the original `.md` file. Ask the user whether to move the superseded file to `docs/specs/archive/<original-name>` or prepend a one-line pointer note (`> Superseded by docs/specs/<slug>-requirements.md`) at the top of the original file.
+     - Never silently delete the original `.md` file. Present the archiving choice via `ask_question`—offering **Move superseded `.md` to `docs/specs/archive/`**, **Add pointer banner to original file** (prepending `> Superseded by docs/specs/<slug>-requirements.md`), or **Leave untouched**.
 
 ---
 

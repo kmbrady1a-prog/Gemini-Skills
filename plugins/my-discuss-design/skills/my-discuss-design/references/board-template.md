@@ -77,6 +77,6 @@ flowchart LR
 ```
 
 ## Board Maintenance Rules
-1. **Do not re-summarize the full Board in chat** after updating it—briefly note what moved on the Board and ask your next 2–4 focused questions.
+1. **Do not re-summarize the full Board in chat** after updating it—briefly note what moved on the Board, give full plain-language context/trade-offs + a concise mirrored summary of your questions in chat, and pair it with 1–4 clickable `ask_question` cards (falling back to plain text only for truly open-ended prompts with no sensible preset options).
 2. **Keep language accessible**: Write entries so a non-programmer immediately understands what is locked in and why each engineering best practice is included.
 3. **Preserve everything**: Never delete items silently; move deferred features to **Parking Lot / Explicit Non-Goals**, parked lookups to **Pending Research**, and superseded requirements (during revisions) to *Deprecated / Superseded*.

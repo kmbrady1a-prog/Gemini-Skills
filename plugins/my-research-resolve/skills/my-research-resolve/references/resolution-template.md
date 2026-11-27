@@ -1,6 +1,6 @@
 # Wrap-Up Templates: Workspace Resolution Spec vs. Direct `implementation_plan.md`
 
-When the user locks in a solution in **Step 4**, execute the wrap-up option they choose:
+When the user locks in a solution in **Step 4**, present **Choice A** vs. **Choice B** via clickable `ask_question` (unless already chosen) and execute the wrap-up option they select:
 
 ---
 
@@ -94,10 +94,10 @@ flowchart TD
 
 When the user chooses to generate `implementation_plan.md` directly at the end of `/my-research-resolve`:
 
-1. Write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true, Summary: "..." }`.
+1. Write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true, Summary: "..." }`. If Antigravity's read-only Plan Mode hook blocks `write_file`, perform the strict **Artifact-Only `exit_plan_mode` Hand-Off**: instruct the execution turn to **ONLY** write `implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`) with zero workspace file edits or shell commands, and end the turn so `implementation_plan.md` always appears in the left-hand Artifacts column for review before any workspace edits.
 2. Structure `implementation_plan.md` to include:
    - **Goal & Verified "As-Is" Context**: Concise summary of the root cause or current code mechanics with clickable `file:///...#Lxx-Lyy` links from the Board.
-   - **Foundation & Reuse Check**: All 4 mandatory points required by `~/.gemini/config/rules/implementation_protocol.md`.
+   - **Foundation & Reuse Check**: All 4 mandatory points required by the always-on `rules/AGENTS.md` approval gate rule and `~/.gemini/config/rules/implementation_protocol.md`.
    - **Phased File-by-File Changes**: Ordered by dependency (`shared_core -> app`; characterization tests before fragile structural changes; explicit delegation to `firestore-rules-author` if `firestore.rules` is touched).
    - **Verification & Registry Sync Plan**: Static analyzer (`0` warnings), automated/characterization tests, and `GEMINI.md` / `DEBUG_SCREEN_ID_MAP.csv` synchronization.
-3. **Mandatory Approval Gate**: Immediately call `ask_question` asking `"Do you approve this implementation plan?"` and wait for user approval before editing any workspace files.
+3. **Mandatory Approval Gate**: Immediately call `ask_question` asking `"Do you approve this implementation plan?"` with `"(Recommended) Approve"` and `"Request changes"`, and **STOP AND WAIT**. **NEVER** call `exit_plan_mode` to start code/workspace execution or edit workspace files until explicit user approval arrives in a subsequent turn (including after `/grill-me`).

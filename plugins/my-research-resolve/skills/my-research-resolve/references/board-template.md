@@ -96,6 +96,6 @@ flowchart TD
 ---
 
 ## Board Maintenance Rules
-1. **Do not repeat the full Board in chat**: After creating or updating the Board, point the user to it, give a concise plain-language summary of what you found or updated, and ask 2–4 focused questions.
+1. **Do not repeat the full Board in chat**: After creating or updating the Board, point the user to it, provide a full plain-language summary of findings/updates plus a concise mirrored summary of your questions right above the **1–4 clickable `ask_question` cards** (drop to 1 card when a single foundational decision gates downstream choices or needs a follow-up code trace; fall back to plain text only for truly open-ended prompts).
 2. **Every code claim must cite a verified `file:line` link**: Never list unverified file names or guess how a method works without reading it first.
 3. **Keep language accessible**: Write explanations so a non-programmer or product thinker can follow the cause-and-effect logic effortlessly while still having exact file links ready for `/plan`.

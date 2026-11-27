@@ -1,8 +1,8 @@
 {
   "name": "my-research-resolve",
   "displayName": "My Research & Resolve",
-  "version": "0.1.0",
-  "description": "Deep read-only code investigation and plain-language solution exploration: trace how existing code works right now, compare concrete solution options with blast-radius and shared-code checks, and transition cleanly to a resolution spec or implementation plan.",
+  "version": "0.3.0",
+  "description": "Deep read-only code investigation and plain-language solution exploration, bundled with an always-on global Implementation Plan & Approval Gate rule (rules/AGENTS.md) so non-trivial changes always pause for plan review before execution.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Trace how an existing feature works in code right now and help me evaluate ways to change or extend it",
