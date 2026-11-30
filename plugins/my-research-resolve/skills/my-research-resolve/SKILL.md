@@ -72,7 +72,9 @@ Before writing your first substantive explanation, trace the relevant execution 
    - **Mode A — Feature Change / Extension**: Trace how the feature works today, which shared Front Doors (`GEMINI.md`) it uses, where state and data live, and what constraints or coupling affect the desired change.
    - **Mode B — Bug / Unexpected Behavior**: Trace the exact symptom back through state transitions, async concurrency guards (`RequestGuard`, `AsyncSerialQueue`, `AbortController`, listeners), error handling, and data queries/writes to isolate the verified root cause.
    - **Mode C — Complex Workflow / Architectural Bottleneck**: Map the end-to-end data and state lifecycle across modules, pinpointing duplicated logic, layer-boundary leaks, or state-machine fragility.
-3. **Record Exact Evidence**:
+3. **Source-Driven Doc Verification**:
+   - Before relying on framework/SDK behavior or recommending version-sensitive fixes, check exact installed versions in workspace manifests (`pubspec.yaml`, `package.json`, `pyproject.toml`, `build.gradle*`, etc.) and verify official docs via `search_web` rather than trusting stale memory.
+4. **Record Exact Evidence**:
    - Capture verified `file:///...#Lxx-Lyy` line ranges for every key step in the chain. Never guess or paraphrase unverified file behavior.
 
 ---

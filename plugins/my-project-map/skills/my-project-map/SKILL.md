@@ -47,7 +47,8 @@ Inspect the workspace root (`GEMINI.md`, `docs/PROJECT_MAP.md`, and directory co
 3. Ask the user (only if missing/unknown) for a 1–2 sentence project summary and intended tech stack so starter entries aren't generic placeholders.
 4. Create `GEMINI.md` (non-destructively merging if one already exists) and `docs/PROJECT_MAP.md` (creating `docs/` automatically):
    - Keep **Section 1: UI Screens & Sub-Views (`SCR-001` Standard)** for UI apps; omit Section 1 completely for non-UI projects.
-5. Present clickable links to `GEMINI.md` and `docs/PROJECT_MAP.md` and note that the automatic global rule will keep the map updated on structural changes going forward.
+5. Read [slice-0-checklist.md](references/slice-0-checklist.md) and include a brief, tailored **Slice #0: Golden Skeleton** checklist (omitting UI-only items for non-UI projects) so the user's very first `/plan` lays down strict linting, clean layer boundaries, shared Front Doors, and a passing test/fixture setup before Feature #1.
+6. Present clickable links to `GEMINI.md` and `docs/PROJECT_MAP.md` and note that the automatic global rule will keep the map updated on structural changes going forward.
 
 ---
 
