@@ -1,21 +1,21 @@
-# Gemini-Skills (`/my-*` Antigravity Plugin & Skill Suite)
+# Gemini-Skills (`/flow-*` Antigravity Plugin & Skill Suite)
 
 Central Git repository for custom Antigravity engineering workflow plugins, skills, reference templates, and requirements specifications.
 
-All skills in this repository follow the **`/my-*` prefix standard** so typing **`/my-`** in the Antigravity chat input immediately filters and groups your personal engineering skills in one place.
+All skills in this repository follow the **`/flow-*` prefix standard** so typing **`/flow-`** in the Antigravity chat input immediately filters and groups your personal engineering skills in one place.
 
 ---
 
-## Included `/my-*` Plugins & Skills
+## Included `/flow-*` Plugins & Skills
 
 | Slash Command | Plugin Folder | Purpose & Workflow Role | Specification |
 | :--- | :--- | :--- | :--- |
-| **`/my-discuss-design`** | [`plugins/my-discuss-design/`](plugins/my-discuss-design/) | **Product & Feature Requirements Discovery**: Plain-language design interview, engineering best-practice stewardship, live Requirements Board, user-controlled external research, and traceable `docs/specs/<slug>-requirements.md` output ready for `/my-spec-check` or `/plan`. | [`docs/specs/my-discuss-design-requirements.md`](docs/specs/my-discuss-design-requirements.md) |
-| **`/my-spec-check`** | [`plugins/my-spec-check/`](plugins/my-spec-check/) | **Goldfish Spec Stress-Test, Spec Drift & Execution Floor Guard**: Always-on `rules/AGENTS.md` Floor Guard & Evidence-Before-Done discipline + 3-mode verification (*Goldfish Spec Stress-Test*, *Spec-vs-Code Drift & Floor Check*, *High-Stakes Doubt Diff Check*). | [`docs/specs/my-spec-check-requirements.md`](docs/specs/my-spec-check-requirements.md) |
-| **`/my-research-resolve`** | [`plugins/my-research-resolve/`](plugins/my-research-resolve/) | **Deep Code Research, Solution Exploration & Global Plan Approval Gate**: Always-on `rules/AGENTS.md` approval gate + read-only code trace ("As-Is" Mermaid flow + `file:line` links), source-driven version checks, 2–3 concrete solution options, and `docs/specs/<slug>-resolution.md` or direct `implementation_plan.md` output. | [`docs/specs/my-research-resolve-requirements.md`](docs/specs/my-research-resolve-requirements.md) |
-| **`/my-refactor-audit`** | [`plugins/my-refactor-audit/`](plugins/my-refactor-audit/) | **17-Lens Architectural & Health Audit**: Stack-agnostic 17-lens audit (plus Android/Flutter and Web/Firestore overlays) with 3 modes (*Module Lock-In*, *Pit-Stop*, *Deep Overhaul*), 4 parallel read-only specialist subagents, plain-English reports, Git restore tags, characterization tests, and phased execution. | [`docs/specs/my-refactor-audit-requirements.md`](docs/specs/my-refactor-audit-requirements.md) |
-| **`/my-security-audit`** | [`plugins/my-security-audit/`](plugins/my-security-audit/) | **Attacker-Mindset Red-Team & Local Security Audit**: 3 modes (*Design Threat Model*, *Targeted Red-Team Check*, *Full Pre-Launch Audit*) with zero-history Red-Team subagents, Web/Firebase & Android/Flutter overlays, strict local-only safety boundary, `firestore-rules-author` delegation, and Prove-It negative exploit tests. | [`docs/specs/my-security-audit-requirements.md`](docs/specs/my-security-audit-requirements.md) |
-| **`/my-project-map`** | [`plugins/my-project-map/`](plugins/my-project-map/) | **Low-Token Project Continuity & Routing Kit**: Always-on global rule + 3-mode skill (*New Project Scaffold*, *Existing Project Scan*, *Health Check / Prune*) maintaining `GEMINI.md` + `docs/PROJECT_MAP.md` with standardized `SCR-001` IDs, parent-owned sub-views, shared Front-Door modules, and `"Read ONLY When..."` doc triggers. | [`docs/specs/my-project-map-requirements.md`](docs/specs/my-project-map-requirements.md) |
+| **`/flow-discuss-design`** | [`plugins/flow-discuss-design/`](plugins/flow-discuss-design/) | **Product & Feature Requirements Discovery**: Plain-language design interview, engineering best-practice stewardship, live Requirements Board, user-controlled external research, and traceable `docs/specs/<slug>-requirements.md` output ready for `/flow-spec-check` or `/plan`. | [`docs/specs/flow-discuss-design-requirements.md`](docs/specs/flow-discuss-design-requirements.md) |
+| **`/flow-spec-check`** | [`plugins/flow-spec-check/`](plugins/flow-spec-check/) | **Goldfish Spec Stress-Test, Spec Drift & Execution Floor Guard**: Always-on `rules/AGENTS.md` Floor Guard & Evidence-Before-Done discipline + 3-mode verification (*Goldfish Spec Stress-Test*, *Spec-vs-Code Drift & Floor Check*, *High-Stakes Doubt Diff Check*). | [`docs/specs/flow-spec-check-requirements.md`](docs/specs/flow-spec-check-requirements.md) |
+| **`/flow-research-resolve`** | [`plugins/flow-research-resolve/`](plugins/flow-research-resolve/) | **Deep Code Research, Solution Exploration & Global Plan Approval Gate**: Always-on `rules/AGENTS.md` approval gate + read-only code trace ("As-Is" Mermaid flow + `file:line` links), source-driven version checks, 2–3 concrete solution options, and `docs/specs/<slug>-resolution.md` or direct `implementation_plan.md` output. | [`docs/specs/flow-research-resolve-requirements.md`](docs/specs/flow-research-resolve-requirements.md) |
+| **`/flow-refactor-audit`** | [`plugins/flow-refactor-audit/`](plugins/flow-refactor-audit/) | **17-Lens Architectural & Health Audit**: Stack-agnostic 17-lens audit (plus Android/Flutter and Web/Firestore overlays) with 3 modes (*Module Lock-In*, *Pit-Stop*, *Deep Overhaul*), 4 parallel read-only specialist subagents, plain-English reports, Git restore tags, characterization tests, and phased execution. | [`docs/specs/flow-refactor-audit-requirements.md`](docs/specs/flow-refactor-audit-requirements.md) |
+| **`/flow-security-audit`** | [`plugins/flow-security-audit/`](plugins/flow-security-audit/) | **Attacker-Mindset Red-Team & Local Security Audit**: 3 modes (*Design Threat Model*, *Targeted Red-Team Check*, *Full Pre-Launch Audit*) with zero-history Red-Team subagents, Web/Firebase & Android/Flutter overlays, strict local-only safety boundary, `firestore-rules-author` delegation, and Prove-It negative exploit tests. | [`docs/specs/flow-security-audit-requirements.md`](docs/specs/flow-security-audit-requirements.md) |
+| **`/flow-project-map`** | [`plugins/flow-project-map/`](plugins/flow-project-map/) | **Low-Token Project Continuity & Routing Kit**: Always-on global rule + 3-mode skill (*New Project Scaffold*, *Existing Project Scan*, *Health Check / Prune*) maintaining `GEMINI.md` + `docs/PROJECT_MAP.md` with standardized `SCR-001` IDs, parent-owned sub-views, shared Front-Door modules, and `"Read ONLY When..."` doc triggers. | [`docs/specs/flow-project-map-requirements.md`](docs/specs/flow-project-map-requirements.md) |
 
 ---
 
@@ -23,16 +23,16 @@ All skills in this repository follow the **`/my-*` prefix standard** so typing *
 
 ```mermaid
 flowchart LR
-    M["/my-project-map\n(Shared Low-Token Project Map,\nSCR-001 IDs & Smart Doc Index)"] --> A["/my-discuss-design\n(What to build:\nProduct & Feature Specs)"]
-    M --> B["/my-research-resolve\n(How code works now &\nbest technical solution)"]
-    A --> SC1["/my-spec-check (Mode 1)\n(Goldfish Spec Stress-Test)"]
-    A --> SA1["/my-security-audit (Mode 1)\n(Design Threat Model)"]
+    M["/flow-project-map\n(Shared Low-Token Project Map,\nSCR-001 IDs & Smart Doc Index)"] --> A["/flow-discuss-design\n(What to build:\nProduct & Feature Specs)"]
+    M --> B["/flow-research-resolve\n(How code works now &\nbest technical solution)"]
+    A --> SC1["/flow-spec-check (Mode 1)\n(Goldfish Spec Stress-Test)"]
+    A --> SA1["/flow-security-audit (Mode 1)\n(Design Threat Model)"]
     SC1 --> P["/plan & Build\n(Protected by Execution Floor Guard)"]
     SA1 --> P
     B --> P
-    P --> SC2["/my-spec-check (Modes 2–3)\n(Spec-vs-Code Drift & Doubt Diff)"]
-    P --> C["/my-refactor-audit\n(Module Lock-In, Pit-Stop,\nor Deep-Overhaul Audit)"]
-    P --> SA2["/my-security-audit (Modes 2–3)\n(Red-Team & Pre-Launch Audit)"]
+    P --> SC2["/flow-spec-check (Modes 2–3)\n(Spec-vs-Code Drift & Doubt Diff)"]
+    P --> C["/flow-refactor-audit\n(Module Lock-In, Pit-Stop,\nor Deep-Overhaul Audit)"]
+    P --> SA2["/flow-security-audit (Modes 2–3)\n(Red-Team & Pre-Launch Audit)"]
     C -.->|"Health Check\nreminder"| M
     A -.->|"Doc Index\nreminder"| M
 ```
@@ -46,59 +46,59 @@ Gemini-Skills/
 ├── .gitignore
 ├── docs/
 │   └── specs/
-│       ├── my-discuss-design-requirements.md          # Spec for /my-discuss-design
-│       ├── my-spec-check-requirements.md              # Spec for /my-spec-check
-│       ├── my-research-resolve-requirements.md        # Spec for /my-research-resolve
-│       ├── my-refactor-audit-requirements.md          # Spec for /my-refactor-audit
-│       ├── my-security-audit-requirements.md          # Spec for /my-security-audit
-│       └── my-project-map-requirements.md             # Spec for /my-project-map
+│       ├── flow-discuss-design-requirements.md          # Spec for /flow-discuss-design
+│       ├── flow-spec-check-requirements.md              # Spec for /flow-spec-check
+│       ├── flow-research-resolve-requirements.md        # Spec for /flow-research-resolve
+│       ├── flow-refactor-audit-requirements.md          # Spec for /flow-refactor-audit
+│       ├── flow-security-audit-requirements.md          # Spec for /flow-security-audit
+│       └── flow-project-map-requirements.md             # Spec for /flow-project-map
 ├── plugins/
-│   ├── my-discuss-design/                             # Standalone plugin bundle
+│   ├── flow-discuss-design/                             # Standalone plugin bundle
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
-│   │   └── skills/my-discuss-design/
+│   │   └── skills/flow-discuss-design/
 │   │       ├── SKILL.md
 │   │       └── references/
-│   ├── my-spec-check/                                 # Standalone plugin bundle
-│   │   ├── plugin.json
-│   │   ├── README.md
-│   │   ├── assets/logo.svg
-│   │   ├── rules/
-│   │   │   └── AGENTS.md
-│   │   └── skills/my-spec-check/
-│   │       ├── SKILL.md
-│   │       └── references/
-│   ├── my-research-resolve/                           # Standalone plugin bundle
+│   ├── flow-spec-check/                                 # Standalone plugin bundle
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
 │   │   ├── rules/
 │   │   │   └── AGENTS.md
-│   │   └── skills/my-research-resolve/
+│   │   └── skills/flow-spec-check/
 │   │       ├── SKILL.md
 │   │       └── references/
-│   ├── my-refactor-audit/                             # Standalone plugin bundle
+│   ├── flow-research-resolve/                           # Standalone plugin bundle
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
-│   │   └── skills/my-refactor-audit/
+│   │   ├── rules/
+│   │   │   └── AGENTS.md
+│   │   └── skills/flow-research-resolve/
 │   │       ├── SKILL.md
 │   │       └── references/
-│   ├── my-security-audit/                             # Standalone plugin bundle
+│   ├── flow-refactor-audit/                             # Standalone plugin bundle
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
-│   │   └── skills/my-security-audit/
+│   │   └── skills/flow-refactor-audit/
 │   │       ├── SKILL.md
 │   │       └── references/
-│   └── my-project-map/                                # Standalone plugin bundle
+│   ├── flow-security-audit/                             # Standalone plugin bundle
+│   │   ├── plugin.json
+│   │   ├── README.md
+│   │   ├── assets/logo.svg
+│   │   └── skills/flow-security-audit/
+│   │       ├── SKILL.md
+│   │       └── references/
+│   └── flow-project-map/                                # Standalone plugin bundle
 │       ├── plugin.json
 │       ├── README.md
 │       ├── assets/logo.svg
 │       ├── rules/
 │       │   └── AGENTS.md
-│       └── skills/my-project-map/
+│       └── skills/flow-project-map/
 │           ├── SKILL.md
 │           └── references/
 └── scripts/
@@ -109,13 +109,13 @@ Gemini-Skills/
 
 ## Syncing with Global Antigravity Plugins (`~/.gemini/config/plugins/`)
 
-After editing any skill or adding a new `plugins/my-<name>/` plugin in this repository, push changes to your live global Antigravity config with:
+After editing any skill or adding a new `plugins/flow-<name>/` plugin in this repository, push changes to your live global Antigravity config with:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PushToGlobal
 ```
 
-If you ever edit a `my-*` plugin directly in `C:\Users\User1\.gemini\config\plugins\` and want to pull those changes back into this Git repository before committing:
+If you ever edit a `flow-*` plugin directly in `C:\Users\User1\.gemini\config\plugins\` and want to pull those changes back into this Git repository before committing:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PullFromGlobal

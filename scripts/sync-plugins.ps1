@@ -1,22 +1,28 @@
 <#
 .SYNOPSIS
-    Synchronizes custom /my-* Antigravity plugins between the Gemini-Skills Git repository
+    Synchronizes custom /flow-* Antigravity plugins between the Gemini-Skills Git repository
     and the global Antigravity plugins directory (~/.gemini/config/plugins/).
 
 .PARAMETER Direction
     'PushToGlobal' (default): Copies plugins from Gemini-Skills/plugins/* to ~/.gemini/config/plugins/*
-    'PullFromGlobal': Copies plugins from ~/.gemini/config/plugins/my-* back into Gemini-Skills/plugins/*
+    'PullFromGlobal': Copies plugins from ~/.gemini/config/plugins/flow-* back into Gemini-Skills/plugins/*
 
 .PARAMETER RemoveLegacyUnprefixed
     When set during PushToGlobal, removes legacy unprefixed 'discuss-design' and 'refactor-audit'
     directories from ~/.gemini/config/plugins/ so duplicate skills do not appear in the slash menu.
+
+.PARAMETER RemoveLegacyMyPrefixed
+    When set during PushToGlobal, removes superseded 'my-*' plugin directories from
+    ~/.gemini/config/plugins/ so duplicate slash commands and duplicate global rules do not load.
 #>
 [CmdletBinding()]
 param(
     [ValidateSet('PushToGlobal', 'PullFromGlobal')]
     [string]$Direction = 'PushToGlobal',
 
-    [switch]$RemoveLegacyUnprefixed
+    [switch]$RemoveLegacyUnprefixed,
+
+    [switch]$RemoveLegacyMyPrefixed
 )
 
 $ErrorActionPreference = 'Stop'
@@ -49,9 +55,17 @@ if ($Direction -eq 'PushToGlobal') {
             }
         }
     }
+
+    if ($RemoveLegacyMyPrefixed) {
+        $legacyMyDirs = Get-ChildItem -Path $GlobalPluginsDir -Directory -Filter 'my-*'
+        foreach ($legacyDir in $legacyMyDirs) {
+            Remove-Item -Path $legacyDir.FullName -Recurse -Force
+            Write-Host "[Cleanup] Removed superseded my-* plugin folder: $($legacyDir.FullName)" -ForegroundColor Yellow
+        }
+    }
 }
 else {
-    $globalDirs = Get-ChildItem -Path $GlobalPluginsDir -Directory -Filter 'my-*'
+    $globalDirs = Get-ChildItem -Path $GlobalPluginsDir -Directory -Filter 'flow-*'
     foreach ($dir in $globalDirs) {
         $targetPath = Join-Path $RepoPluginsDir $dir.Name
         if (Test-Path $targetPath) {

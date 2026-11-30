@@ -1,0 +1,12 @@
+{
+  "name": "flow-security-audit",
+  "displayName": "Flow Security Audit",
+  "version": "0.1.0",
+  "description": "Attacker-mindset security audit & threat-modeling plugin with Design Threat Model, Targeted Red-Team Check, and Full Pre-Launch Audit modes, auto-detected Web/Firebase and Android/Flutter overlays, local-only automated checks, and negative exploit verification.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Threat-model our feature spec before we start coding (Mode 1 — read-only)",
+    "Run a targeted red-team check on our auth, functions, or recent diff (Mode 2 — read-only)",
+    "Run a full pre-launch red-team security audit across this project (Mode 3 — read-only)"
+  ]
+}

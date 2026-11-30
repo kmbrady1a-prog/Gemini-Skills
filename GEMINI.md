@@ -1,12 +1,12 @@
 # Gemini-Skills
 
 ## Project Overview
-- **What it is**: Central Git repository for personal `/my-*` Antigravity workflow plugins, skills, always-on rules, reference templates, and traceable requirements specifications.
+- **What it is**: Central Git repository for personal `/flow-*` Antigravity workflow plugins, skills, always-on rules, reference templates, and traceable requirements specifications.
 - **Tech Stack & Platform**: Native Antigravity plugins (`plugin.json`, Markdown `SKILL.md` / `rules/AGENTS.md`, SVG icons) + PowerShell sync script (`scripts/sync-plugins.ps1`) targeting Windows (`~/.gemini/config/plugins/`).
 
 ## Architectural Golden Rules
-- **Naming Standard**: Every custom plugin and slash command uses the `my-*` lowercase kebab-case prefix (`plugins/my-<name>/`).
-- **Single Source of Truth & Sync**: Edit plugins in `plugins/my-<name>/` in this repo and deploy via `powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PushToGlobal` (or pull live global edits back via `-Direction PullFromGlobal`).
+- **Naming Standard**: Every custom plugin and slash command uses the `flow-*` lowercase kebab-case prefix (`plugins/flow-<name>/`).
+- **Single Source of Truth & Sync**: Edit plugins in `plugins/flow-<name>/` in this repo and deploy via `powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PushToGlobal` (or pull live global edits back via `-Direction PullFromGlobal`).
 - **Plugin Manifest & Rule Hygiene**: Only use supported top-level keys in `plugin.json` (`name`, `displayName`, `version`, `description`, `logo`, `suggestedPrompts`); plugin rules in `rules/AGENTS.md` must be plain Markdown with NO YAML frontmatter and kept compact.
 - **Spec Traceability**: Keep requirements IDs immutable when revising `docs/specs/*-requirements.md` and keep `README.md` in sync when adding/removing plugins.
 
