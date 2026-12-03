@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
-    Synchronizes custom /flow-* Antigravity plugins between the Gemini-Skills Git repository
-    and the global Antigravity plugins directory (~/.gemini/config/plugins/).
+    Synchronizes custom /flow-* and repo-tracked imported Antigravity plugins between the
+    Gemini-Skills Git repository and the global Antigravity plugins directory (~/.gemini/config/plugins/).
 
 .PARAMETER Direction
     'PushToGlobal' (default): Copies plugins from Gemini-Skills/plugins/* to ~/.gemini/config/plugins/*
-    'PullFromGlobal': Copies plugins from ~/.gemini/config/plugins/flow-* back into Gemini-Skills/plugins/*
+    'PullFromGlobal': Copies flow-* and repo-tracked plugins from ~/.gemini/config/plugins/ back into Gemini-Skills/plugins/*
 
 .PARAMETER RemoveLegacyUnprefixed
     When set during PushToGlobal, removes legacy unprefixed 'discuss-design' and 'refactor-audit'
@@ -65,7 +65,10 @@ if ($Direction -eq 'PushToGlobal') {
     }
 }
 else {
-    $globalDirs = Get-ChildItem -Path $GlobalPluginsDir -Directory -Filter 'flow-*'
+    $repoPluginNames = @(Get-ChildItem -Path $RepoPluginsDir -Directory | Select-Object -ExpandProperty Name)
+    $globalDirs = Get-ChildItem -Path $GlobalPluginsDir -Directory | Where-Object {
+        $_.Name -like 'flow-*' -or ($repoPluginNames -contains $_.Name)
+    }
     foreach ($dir in $globalDirs) {
         $targetPath = Join-Path $RepoPluginsDir $dir.Name
         if (Test-Path $targetPath) {

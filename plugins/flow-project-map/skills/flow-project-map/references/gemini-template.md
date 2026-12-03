@@ -16,11 +16,13 @@ Keep `GEMINI.md` strictly concise (**~100–120 lines max**). Store detailed scr
 ## Architectural Golden Rules
 - **Shared Front Doors**: <Key rule, e.g., "All auth and DB writes must go through `src/services/api.ts` — never duplicate raw client calls inside UI widgets.">
 - **Boundaries & Conventions**: <Core folder/layer rules, naming standards, test expectations.>
+- **Project-Specific Guardrail Overrides**: <Optional Layer 3 exceptions or additions to the universal global Architectural Guardrails (e.g., platform-specific rules or exempting public marketing pages from `DebugScreenId`).>
 - **Prohibited Shortcuts**: <Things agents must never do in this repo.>
 
 <!-- Include the Screen ID section below ONLY for UI applications; omit cleanly on CLI/backend/doc repos. -->
-## Screen ID Convention (`SCR-001`+)
+## Screen ID Convention (`SCR-001`+) & `DebugScreenId`
 - Top-level screens use standardized IDs (`SCR-001`, `SCR-002`, …).
+- **Visible `DebugScreenId` Wrapper**: Wrap every top-level screen (and any complex standalone `SCR-xxx.1` modal) in the shared `DebugScreenId` (or stack-equivalent) overlay marker, with visibility controlled by a Settings toggle (unless explicitly exempted under *Project-Specific Guardrail Overrides* above).
 - Screen-owned cards, modals, and bottom sheets live under their parent screen's row in `docs/PROJECT_MAP.md` (no visible ID needed on minor cards; optional `SCR-001.1` only for complex standalone modals).
 - Shared cards/dialogs used across multiple screens live once under **Shared "Front-Door" Modules & Components** in `docs/PROJECT_MAP.md`.
 

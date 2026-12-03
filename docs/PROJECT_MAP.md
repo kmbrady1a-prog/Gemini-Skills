@@ -8,7 +8,7 @@
 
 | Module / Component | File Path | Purpose / Reuse When... |
 | :--- | :--- | :--- |
-| `Plugin Sync Script` | `scripts/sync-plugins.ps1` | Syncs all `plugins/flow-*` bundles between this Git repo and `~/.gemini/config/plugins/` (`PushToGlobal` / `PullFromGlobal`). |
+| `Plugin Sync Script` | `scripts/sync-plugins.ps1` | Syncs all repo plugins (`flow-*` and imported plugins) between this Git repo and `~/.gemini/config/plugins/` (`PushToGlobal` / `PullFromGlobal`). |
 | `Flow Discuss Design Plugin` | `plugins/flow-discuss-design/skills/flow-discuss-design/SKILL.md` | Core `/flow-discuss-design` workflow (manifest: `plugins/flow-discuss-design/plugin.json`, templates in `references/`). |
 | `Flow Spec Check Plugin` | `plugins/flow-spec-check/skills/flow-spec-check/SKILL.md` | Core `/flow-spec-check` 3-mode Goldfish stress-test, drift & doubt workflow (manifest: `plugins/flow-spec-check/plugin.json`, rubrics/templates in `references/`). |
 | `Flow Research Resolve Plugin` | `plugins/flow-research-resolve/skills/flow-research-resolve/SKILL.md` | Core `/flow-research-resolve` read-only code investigation & option comparison workflow (templates in `references/`). |
@@ -18,6 +18,9 @@
 | `Global Project Map Rule` | `plugins/flow-project-map/rules/AGENTS.md` | Always-on Antigravity rule for workspace auto-detection, low-token routing, and 4-guardrail auto-updates. |
 | `Global Plan Approval Gate Rule` | `plugins/flow-research-resolve/rules/AGENTS.md` | Always-on Antigravity rule requiring a reviewable Implementation Plan, 4-point check, and explicit user approval before editing or calling `exit_plan_mode`. |
 | `Global Execution Floor Guard Rule` | `plugins/flow-spec-check/rules/AGENTS.md` | Always-on Antigravity rule enforcing Floor Guard, Evidence-Before-Done, Prove-It/Stop-the-Line, Thin Slices, and Anti-Rationalization. |
+| `Global Architectural Guardrails Rule` | `plugins/flow-refactor-audit/rules/AGENTS.md` | Always-on Layer 1 SSOT Antigravity rule enforcing Laws 1–6 (One Front Door, explicit states, async safety, data/security parity, modularity/`DebugScreenId`, Day-0). |
+| `Deep Research Plugin` | `plugins/deep-research/skills/deep-research/SKILL.md` | Upstream Google Gemini `/deep-research` multi-agent research workflow (Apache-2.0, manifest: `plugins/deep-research/plugin.json`). |
+| `Gemini Frontend Design Plugin` | `plugins/gemini-frontend-design/skills/gemini-frontend-design/SKILL.md` | Upstream Google Gemini `/gemini-frontend-design` web UI & visual craft workflow (Apache-2.0, manifest: `plugins/gemini-frontend-design/plugin.json`). |
 
 ---
 
@@ -27,7 +30,7 @@
 
 | Doc Path | 1-Line Summary | Read ONLY When... |
 | :--- | :--- | :--- |
-| `README.md` | Repository suite overview, 6-skill workflow diagram, folder tree, and sync commands. | Onboarding to the repo structure or adding/renaming a plugin in the suite. |
+| `README.md` | Repository suite overview, 6-skill `/flow-*` diagram, imported plugins table, folder tree, and sync commands. | Onboarding to the repo structure or adding/renaming a plugin in the suite. |
 | `docs/specs/flow-discuss-design-requirements.md` | Requirements spec for `/flow-discuss-design` collaborative design & spec export workflow. | Modifying, revising, or auditing `plugins/flow-discuss-design/`. |
 | `docs/specs/flow-spec-check-requirements.md` | Requirements spec for `/flow-spec-check` Goldfish stress-test, drift check, doubt diff & Floor Guard rule. | Modifying, revising, or auditing `plugins/flow-spec-check/`. |
 | `docs/specs/flow-research-resolve-requirements.md` | Requirements spec for `/flow-research-resolve` code investigation & solution exploration workflow. | Modifying, revising, or auditing `plugins/flow-research-resolve/`. |

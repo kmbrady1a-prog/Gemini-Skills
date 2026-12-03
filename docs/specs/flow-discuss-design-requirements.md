@@ -178,6 +178,12 @@ flowchart TD
     - Checks ripple effects of changes against existing requirements and existing codebase implementation.
     - Appends a dated summary entry to *Revision History*.
 
+### `REQ-15` — Stack-Aware Architectural Guardrails Review & Layer 3 Sync
+- **Description**: Align design specifications with the 3-layer Architectural Guardrails model without duplicating universal rules.
+- **Acceptance Criteria**:
+  - Once target platforms/stack are chosen (e.g., Web Frontend, Phone/Mobile App, Dual Web + Mobile, or Backend/CLI), reviews the active universal Architectural Guardrails (`flow-refactor-audit/rules/AGENTS.md`) against that stack and records stack-specific NFRs or intentional project overrides on the Requirements Board and exported spec.
+  - On spec export, reminds the user/agent to sync any agreed stack-specific rules or guardrail overrides into the project's `GEMINI.md` (Layer 3) alongside updating `docs/PROJECT_MAP.md`.
+
 ---
 
 ## 4. Non-Functional Requirements & Guardrails
@@ -217,3 +223,4 @@ flowchart TD
 | 2026-11-10 | `v1.0` | Initial complete specification synthesized from collaborative design session. |
 | 2026-11-18 | `v1.1` | Renamed from `discuss-design` to `flow-discuss-design` (`/flow-discuss-design`) and consolidated into the `Gemini-Skills` repository. |
 | 2026-11-26 | `v1.2` | Added interactive clickable `ask_question` interview protocol (1–4 adaptive cards, full chat context + mirrored summary, option hygiene, multi-select, open-ended fallback) and wired `ask_question` across discovery, research, readiness, and legacy archiving gates. |
+| 2026-12-03 | `v1.3` | Added `REQ-15`: stack-aware Architectural Guardrails review in Step 3B and Layer 3 `GEMINI.md` override sync reminder in Step 5. |

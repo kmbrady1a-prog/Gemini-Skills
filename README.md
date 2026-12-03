@@ -19,6 +19,15 @@ All skills in this repository follow the **`/flow-*` prefix standard** so typing
 
 ---
 
+## Imported Upstream Plugins (Google Gemini Demolab)
+
+| Slash Command | Plugin Folder | Purpose & Workflow Role | Upstream Source |
+| :--- | :--- | :--- | :--- |
+| **`/deep-research`** | [`plugins/deep-research/`](plugins/deep-research/) | **Multi-Agent Deep Research**: Orchestrates parallel research subagents across non-overlapping tracks, verifies claims against primary sources, resolves gaps, and synthesizes a grounded report with inline citations. | [`google-gemini/demolab/skills/deep-research`](https://github.com/google-gemini/demolab/tree/main/skills/deep-research) (Apache-2.0) |
+| **`/gemini-frontend-design`** | [`plugins/gemini-frontend-design/`](plugins/gemini-frontend-design/) | **Web UI & Visual Craft**: Guides tailored visual direction, 3-size body typography discipline, opening format fit, art-directed imagery/motion, copy hygiene, and multi-viewport visual verification. | [`google-gemini/demolab/skills/gemini-frontend-design`](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design) (Apache-2.0) |
+
+---
+
 ## How the 6 Skills Fit Together
 
 ```mermaid
@@ -92,15 +101,27 @@ Gemini-Skills/
 │   │   └── skills/flow-security-audit/
 │   │       ├── SKILL.md
 │   │       └── references/
-│   └── flow-project-map/                                # Standalone plugin bundle
+│   ├── flow-project-map/                                # Standalone plugin bundle
+│   │   ├── plugin.json
+│   │   ├── README.md
+│   │   ├── assets/logo.svg
+│   │   ├── rules/
+│   │   │   └── AGENTS.md
+│   │   └── skills/flow-project-map/
+│   │       ├── SKILL.md
+│   │       └── references/
+│   ├── deep-research/                                   # Imported upstream plugin (Apache-2.0)
+│   │   ├── plugin.json
+│   │   ├── README.md
+│   │   ├── assets/logo.svg
+│   │   └── skills/deep-research/
+│   │       └── SKILL.md
+│   └── gemini-frontend-design/                          # Imported upstream plugin (Apache-2.0)
 │       ├── plugin.json
 │       ├── README.md
 │       ├── assets/logo.svg
-│       ├── rules/
-│       │   └── AGENTS.md
-│       └── skills/flow-project-map/
-│           ├── SKILL.md
-│           └── references/
+│       └── skills/gemini-frontend-design/
+│           └── SKILL.md
 └── scripts/
     └── sync-plugins.ps1                               # Syncs plugins between this repo and ~/.gemini/config/plugins/
 ```
@@ -109,13 +130,13 @@ Gemini-Skills/
 
 ## Syncing with Global Antigravity Plugins (`~/.gemini/config/plugins/`)
 
-After editing any skill or adding a new `plugins/flow-<name>/` plugin in this repository, push changes to your live global Antigravity config with:
+After editing any skill or adding a new plugin in `plugins/<name>/`, push changes to your live global Antigravity config with:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PushToGlobal
 ```
 
-If you ever edit a `flow-*` plugin directly in `C:\Users\User1\.gemini\config\plugins\` and want to pull those changes back into this Git repository before committing:
+If you ever edit a `flow-*` or repo-tracked imported plugin directly in `C:\Users\User1\.gemini\config\plugins\` and want to pull those changes back into this Git repository before committing:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PullFromGlobal

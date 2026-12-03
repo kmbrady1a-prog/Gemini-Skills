@@ -1,7 +1,7 @@
 {
   "name": "flow-refactor-audit",
   "displayName": "Flow Refactor & Health Audit",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Stack-agnostic 17-lens architectural, state-machine, shared-code, concurrency, data-integrity, and security refactoring audit with deep overlays for Android/Flutter and Web/Firestore.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

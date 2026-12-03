@@ -72,6 +72,12 @@ flowchart TD
   - Delegates any `firestore.rules` creation or modification strictly to `firestore-rules-author`.
   - Writes characterization tests before splitting fragile modules, enforces green analyzer/test gates after each sub-phase, syncs `GEMINI.md` / `DEBUG_SCREEN_ID_MAP.csv`, and appends `docs/audit-history.md`.
 
+### `REQ-07` — Bundled Always-On Universal Architectural Guardrails Rule (`rules/AGENTS.md`)
+- **Description**: Serve as the Layer 1 Single Source of Truth (SSOT) for universal architectural invariants across every Antigravity workspace and subagent.
+- **Acceptance Criteria**:
+  - Ships a compact, plain-Markdown (no YAML frontmatter) `rules/AGENTS.md` inside `plugins/flow-refactor-audit/` encoding Laws 1–6 (One Front Door / 7 shared buckets, explicit state unions, async concurrency & cleanup, data/security parity, ~400–500 LOC ceiling + visible `DebugScreenId` wrapper with Settings toggle synced to `docs/PROJECT_MAP.md`, and Day-0 foundation).
+  - Explicitly defers to Layer 2 on-demand stack overlays for platform specifics and Layer 3 workspace `GEMINI.md` for project-specific rules or intentional overrides.
+
 ---
 
 ## 4. Non-Functional Requirements & Guardrails
@@ -87,3 +93,4 @@ flowchart TD
 | :--- | :--- | :--- |
 | 2026-11-17 | `v1.0` | Initial 17-lens universal + overlay refactoring audit plugin created. |
 | 2026-11-18 | `v1.1` | Renamed from `refactor-audit` to `flow-refactor-audit` (`/flow-refactor-audit`) and consolidated into the `Gemini-Skills` repository. |
+| 2026-12-03 | `v1.2` | Added `REQ-07`: bundled always-on Layer 1 SSOT Architectural Guardrails (`rules/AGENTS.md`) including `DebugScreenId` + Settings toggle and 3-layer precedence. |

@@ -18,12 +18,13 @@ Present this tailored starter checklist right after **Mode 1 (New Project Scaffo
 ## UI Applications Only *(Omit for CLI / Backend / Library Repos)*
 
 - [ ] **Central Theme & Design Tokens**: Create one authoritative theme/tokens file (colors, typography, spacing) so screens never hardcode hex colors or inline styles.
-- [ ] **3 Shared UI Primitives**: Create reusable confirmation modal, error/success banner, and busy/loading button components, and register them under **Shared "Front-Door" Modules & Components** in `docs/PROJECT_MAP.md`.
-- [ ] **1 Canonical Vertical Slice (`SCR-001`)**: Build one tiny working screen wired through an explicit state union (`idle | loading | ready | error`) and registered in `docs/PROJECT_MAP.md`.
+- [ ] **3 Shared UI Primitives + `DebugScreenId` Overlay**: Create reusable confirmation modal, error/success banner, busy/loading button, and a shared `DebugScreenId` (or stack-equivalent) screen-marker wrapper controlled by a Settings toggle; register all of them under **Shared "Front-Door" Modules & Components** in `docs/PROJECT_MAP.md`.
+- [ ] **1 Canonical Vertical Slice (`SCR-001`)**: Build one tiny working screen wrapped in `DebugScreenId`, wired through an explicit state union (`idle | loading | ready | error`), and registered in `docs/PROJECT_MAP.md`.
 
 ---
 
 ## Quick Stack Reminders *(Include Only What Matches the Chosen Stack)*
 
-- **Web / React / TypeScript / Firebase**: Enable `tsc --strict` + ESLint; keep secrets out of client-bundled `VITE_*` / `REACT_APP_*` vars; wire Firebase Emulator for local auth/Firestore rules testing before touching live projects.
+- **Web / React / TypeScript / Firebase**: Enable `tsc --strict` + ESLint; keep secrets out of client-bundled `VITE_*` / `REACT_APP_*` vars; guard async fetches with `AbortController`; verify responsive breakpoints & keyboard a11y; wire Firebase Emulator for local auth/Firestore rules testing before touching live projects.
 - **Flutter / Dart / Android**: Enable strict `analysis_options.yaml` (`strict-casts`, `strict-inference`, `unawaited_futures`, `cancel_subscriptions`); use Dart 3 `sealed class` / `enum` state unions; keep `android/` release/R8 rules and secure storage configured cleanly.
+- **Native Android / Kotlin (Jetpack Compose)**: Enable strict Kotlin compiler warnings, Compose stability/state hoisting with `sealed interface` UI states, safe-area/IME insets and lifecycle-aware `StateFlow` collection (`collectAsStateWithLifecycle`), offline Room/DataStore migrations, and release R8/ProGuard rules.
