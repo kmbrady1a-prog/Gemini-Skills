@@ -18,7 +18,7 @@ Present this tailored starter checklist right after **Mode 1 (New Project Scaffo
 ## UI Applications Only *(Omit for CLI / Backend / Library Repos)*
 
 - [ ] **Central Theme & Design Tokens**: Create one authoritative theme/tokens file (colors, typography, spacing) so screens never hardcode hex colors or inline styles.
-- [ ] **3 Shared UI Primitives + `DebugScreenId` Overlay**: Create reusable confirmation modal, error/success banner, busy/loading button, and a shared `DebugScreenId` (or stack-equivalent) screen-marker wrapper controlled by a Settings toggle; register all of them under **Shared "Front-Door" Modules & Components** in `docs/PROJECT_MAP.md`.
+- [ ] **3 Shared UI Primitives + `DebugScreenId` Overlay**: Create reusable confirmation modal, error/success banner, busy/loading button, and a shared `DebugScreenId` (or stack-equivalent) screen-marker wrapper (red background, bright white text) controlled by a Settings toggle; register all of them under **Shared "Front-Door" Modules & Components** in `docs/PROJECT_MAP.md`.
 - [ ] **1 Canonical Vertical Slice (`SCR-001`)**: Build one tiny working screen wrapped in `DebugScreenId`, wired through an explicit state union (`idle | loading | ready | error`), and registered in `docs/PROJECT_MAP.md`.
 
 ---

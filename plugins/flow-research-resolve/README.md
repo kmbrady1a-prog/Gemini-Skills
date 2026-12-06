@@ -12,7 +12,7 @@ An Antigravity plugin for **deep read-only code investigation and plain-language
 
 ## Key Capabilities
 
-- **Fast-Path Registry & Multi-Package Discovery**: Automatically checks `GEMINI.md` (**Screen ID Lookup Table** `SCR-xxx` + **Shared Capabilities Registry**), `DEBUG_SCREEN_ID_MAP.csv`, `docs/specs/`, and sibling shared packages (such as `../log_core` in `FitLog`/`BiteLog`) first.
+- **Fast-Path Registry & Multi-Package Discovery**: Automatically checks `docs/PROJECT_MAP.md` (`SCR-001`+) and `GEMINI.md` (**Screen ID Lookup Table** + **Shared Capabilities Registry**), `docs/specs/`, and sibling shared packages (or legacy `DEBUG_SCREEN_ID_MAP.csv` if present) first.
 - **Trace-First Autonomous Code Investigation**: Immediately traces the execution path (entry points -> state controllers/notifiers -> services/repositories -> database/API boundaries) in 100% read-only mode before its first substantive response.
 - **Plain-Language Cause & Effect + Visual & Clickable Evidence**: Explains what the code is doing in everyday language without raw code dumps—anchoring every factual claim to clickable `file:line` links and a Mermaid diagram of the current ("As-Is") flow.
 - **Structured Solution Options with `(Recommended)` Engineering Guidance**: Compares 2–3 concrete ways to solve the problem, detailing each option's **Blast Radius** (files and shared Front Doors touched), **Pros/Cons**, and **Regression Risk**, highlighting the `(Recommended)` engineering option while staying neutral on product/UX preferences.

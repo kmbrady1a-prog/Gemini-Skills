@@ -91,6 +91,12 @@ Gemini-Skills/
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
+│   │   ├── rules/
+│   │   │   ├── AGENTS.md                                # Lean always-on core invariants
+│   │   │   ├── day-0-greenfield.md                      # model_decision rule
+│   │   │   ├── shared-code-buckets.md                   # model_decision rule
+│   │   │   ├── storage-data-integrity.md                # model_decision rule
+│   │   │   └── ui-screens-and-debug-ids.md              # model_decision rule
 │   │   └── skills/flow-refactor-audit/
 │   │       ├── SKILL.md
 │   │       └── references/
@@ -141,3 +147,26 @@ If you ever edit a `flow-*` or repo-tracked imported plugin directly in `C:\User
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PullFromGlobal
 ```
+
+---
+
+## Quota, Caching & Plugin Hygiene Playbook
+
+Antigravity re-sends your active prefix (system prompt, enabled MCP tools, `always_on` rules, skill descriptions, and conversation history) on every turn. Keeping that prefix stable enables Gemini prompt caching (~90–95% savings), while bloated always-on context or cache breaks can burn **4×** more of a 5-hour quota for the same work:
+
+### 5 Daily Habits for Maximum Quota Efficiency
+1. **Monitor & Right-Size Effort**: Check remaining quota and token breakdown with `/usage` and `/context` (CLI) or Settings (App). Use `/effort` (`low` / `medium` / `high` / `extra`) matched to task complexity instead of running maximum thinking on routine edits.
+2. **Keep Long Chats Clean & Cache-Warm**: Reference exact targets with `@file` or `Ctrl+L` (`Cmd+L` on macOS) instead of letting the agent search blindly (`docs/PROJECT_MAP.md` automates this across sessions). Use `/btw <question>` for side questions that shouldn't pollute main history, and **Hover → Undo to this point** when a branch goes wrong instead of arguing over bad turns.
+3. **Compact Deliberately at Milestones**: Turn off automatic compaction surprises when working in CLI and trigger `/compact` explicitly at natural handoffs (after exporting a spec in `/flow-discuss-design`, saving a resolution in `/flow-research-resolve`, or between `/flow-refactor-audit` phases)—e.g.:
+   `/compact keep the key decisions, modified file paths, and failing tests, then do the next step`
+4. **Avoid Manual Mid-Chat Model Switches**: Switching models manually mid-conversation invalidates your prompt cache prefix and re-ingests the whole history at full cost. Select **Orchestrator** at the start of complex tasks when you want a frontier planner paired with a fast executor.
+5. **Keep `GEMINI.md` & `always_on` Rules Lean**: Store project screen/module lookup tables in `docs/PROJECT_MAP.md` (loaded on demand), keep `GEMINI.md` under ~120 lines, keep plugin `rules/AGENTS.md` to compact universal invariants, and place topic/stack rules in `rules/<topic>.md` with `trigger: model_decision` or `trigger: glob`.
+
+### Plugin & MCP Hygiene Guide (Toggle Between Chats Only)
+Toggling plugins or MCP servers *mid-chat* breaks prompt caching—adjust them **between** conversations under **Customizations → Installed** (or `config.json` / `agy plugin enable|disable`):
+
+| Category | Installed Plugins | Guidance |
+| :--- | :--- | :--- |
+| **Core Always-On** | `flow-project-map`, `flow-discuss-design`, `flow-spec-check`, `flow-research-resolve`, `flow-refactor-audit`, `flow-security-audit` | Keep enabled across projects; `always_on` rules are trimmed to lean core invariants + `model_decision` topic rules. |
+| **Stack-Specific (Toggle Between Chats)** | `firebase`, `chrome-devtools-plugin`, `android-cli-plugin`, `flutter`, `modern-web-guidance-plugin`, `gemini-api` *(has MCP)*, `google-antigravity-sdk`, `gdrive` | Enable only when working on that stack (especially `gemini-api` with its MCP tool schema and `firebase` with its 2.5 KB always-on rule) to shrink per-turn prompt & tool overhead. |
+| **On-Demand Specialty** | `deep-research`, `gemini-frontend-design` | Low baseline cost (`SKILL.md` descriptions only, no always-on rules or MCPs); toggle off if you rarely use them. |

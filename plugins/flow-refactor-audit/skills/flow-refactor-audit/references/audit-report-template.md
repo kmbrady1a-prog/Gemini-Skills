@@ -22,7 +22,7 @@ Write `<appDataDir>/brain/<conversation-id>/refactor_audit_report.md` (`UserFaci
 | **Outbound Gateways (SMS/Email/AI)** | `<e.g., smsService.js, geminiClient>` | `<Path or Missing>` | `<Clean / Bypassed>` |
 | **Data Access & Migrations** | `<e.g., repositories, SQLite/Firestore>` | `<Path(s)>` | `<Clean / Drift>` |
 | **Auth, Roles & Business Rules** | `<e.g., UI checks vs. Cloud Functions / rules>` | `<Path(s)>` | `<Clean / Divergent>` |
-| **Screen & Registry Docs** | `<GEMINI.md / DEBUG_SCREEN_ID_MAP.csv>` | `<Path or Missing>` | `<In Sync / Stale>` |
+| **Screen & Registry Docs** | `<docs/PROJECT_MAP.md / GEMINI.md (legacy DEBUG_SCREEN_ID_MAP.csv if present)>` | `<Path or Missing>` | `<In Sync / Stale>` |
 
 ---
 
@@ -71,9 +71,15 @@ Write `<appDataDir>/brain/<conversation-id>/refactor_audit_report.md` (`UserFaci
 
 ---
 
-## 6. Recommended Phased Roadmap
+## 6. Skipped / Incomplete Lenses & Coverage Gaps
 
-1. **Pre-Flight**: Annotated Git restore tag `pre-refactor-YYYYMMDD` + baseline test snapshot.
+- `<None — all planned lenses completed, or list any failed/timed-out subagents or uninspected areas>`
+
+---
+
+## 7. Recommended Phased Roadmap
+
+1. **Post-Approval Pre-Flight**: Annotated Git restore tag `pre-refactor-YYYYMMDD` (with `-HHMM` / `-2` suffix on same-day runs) + baseline test snapshot.
 2. **Phase 1 — Characterization Tests & Surgical P0/P1 Fixes** (`shared_core -> app`): `<Summary of critical bug/security/race fixes without risky rewrites>`.
-3. **Phase 2 — Shared Front Doors, State Unions & Structural Cleanup**: `<Summary of Theme/Front-Door consolidation, explicit state unions, >400-LOC splits, and GEMINI.md / docs/audit-history.md sync>`.
+3. **Phase 2 — Shared Front Doors, State Unions & Structural Cleanup**: `<Summary of Theme/Front-Door consolidation, explicit state unions, >400-LOC splits, and docs/PROJECT_MAP.md / GEMINI.md / docs/audit-history.md sync>`.
 ```

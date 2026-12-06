@@ -1,12 +1,8 @@
 ---
 name: flow-discuss-design
 description: >-
-  Collaborative software design and requirements discovery workflow. Guides users
-  (including non-programmers) from an app idea, new feature, legacy design doc,
-  or design problem through plain-language trade-off exploration, engineering
-  best-practice stewardship, a live Requirements Board, and optional outside-world
-  research into a traceable specification at docs/specs/<slug>-requirements.md
-  ready for /plan. Also triggered by the /flow-discuss-design slash command.
+  Collaborative design discovery and live Requirements Board producing traceable
+  docs/specs/<slug>-requirements.md specs ready for /plan (/flow-discuss-design).
 ---
 
 # Flow Discuss Design (`/flow-discuss-design`)
@@ -37,7 +33,7 @@ Check `<user_information>` for an active project workspace folder:
 
 ## Step 1: Automatic Project & Documentation Discovery
 
-Before asking domain questions, quietly inspect the active workspace using read-only file/search tools:
+Before asking domain questions, quietly inspect the active workspace using read-only file/search tools (checking `docs/PROJECT_MAP.md` first when present before scanning directories or opening `docs/specs/`):
 
 1. **Check project contents**:
    - **Empty folder**: Route to **Greenfield App Mode**.
@@ -102,10 +98,10 @@ Whenever accurate requirements depend on **non-programming outside-world knowled
 ## Step 4: Proactive Readiness Check & User Control
 
 - **Suggest readiness when core buckets are solid**: Once the 5 breadth-first buckets in Step 3A have clear coverage, proactively let the user know in chat that the core specification looks ready to wrap up:
-  - Explicitly call out any remaining **Open Questions**, **Unconfirmed Assumptions**, or **Pending Research** items still on the Board, and mention 1–2 optional deeper areas if they want to keep exploring.
-  - Present a clickable `ask_question` card offering: **Export spec now**, **Resolve open/pending items first**, or **Keep exploring**.
+  - Explicitly call out any remaining **Open Questions**, **Unconfirmed Assumptions**, or **Pending Research** items still on the Board, and mention 1–2 optional deeper areas if they want to discuss further.
+  - Present a clickable `ask_question` card offering: **Export spec now**, **Resolve open/pending items first**, or **More to discuss**.
 - **Full user override**:
-  - If the user chooses to keep going, continue exploring deeper edge cases or resolving parked items.
+  - If the user chooses **More to discuss**, pause quietly with a brief plain-chat prompt (no `ask_question` cards, zero spec/code edits), wait for their free-text reply, discuss freely, and then return to the Readiness Check (or continue interviewing / exit cleanly if requested).
   - If the user asks to wrap up earlier at any point, honor that immediately without forcing extra rounds.
 
 ---
@@ -120,4 +116,4 @@ Once the user signs off to finalize/export:
    - Preserve any remaining **Open Questions**, **Unconfirmed Assumptions**, and **Pending Research** items verbatim in Section 7—never drop them or invent unapproved answers.
    - If revising an existing structured spec, keep all existing IDs **immutable** (never renumber; mark removed items *Deprecated / Superseded*; check ripple effects against existing requirements and code; append to **Revision History**).
    - If finishing a **Legacy Markdown Import**, record the source file in **Revision History** and ask the user via `ask_question` how to handle the superseded `.md` file: **Move superseded `.md` to `docs/specs/archive/`**, **Add pointer banner to original file** (`> Superseded by docs/specs/<slug>-requirements.md`), or **Leave untouched** (never silently delete original files).
-3. Provide a clickable link to the saved `docs/specs/<slug>-requirements.md` file and remind the user they can now run **`/flow-spec-check`** (*Mode 1: Goldfish Stress-Test*) to pressure-test the spec with fresh eyes—and **`/flow-security-audit`** (*Mode 1: Design Threat Model*) for apps handling auth, sensitive data, or external APIs—before moving into **`/plan`**. If `docs/PROJECT_MAP.md` exists in the workspace, briefly remind the user (or offer) to add/update the new spec's `"Read ONLY When..."` entry in its Smart Doc Index and sync any agreed stack-specific rules or guardrail overrides from the spec into the project's `GEMINI.md` (Layer 3).
+3. Provide a clickable link to the saved `docs/specs/<slug>-requirements.md` file and remind the user they can now run **`/flow-spec-check`** (*Mode 1: Goldfish Stress-Test*) to pressure-test the spec with fresh eyes—and **`/flow-security-audit`** (*Mode 1: Design Threat Model*) for apps handling auth, sensitive data, or external APIs—before moving into **`/plan`**. If `docs/PROJECT_MAP.md` exists in the workspace, briefly remind the user (or offer) to add/update the new spec's `"Read ONLY When..."` entry in its Smart Doc Index and sync any agreed stack-specific rules or guardrail overrides from the spec into the project's `GEMINI.md` (Layer 3). For long discovery chats, suggest running `/compact keep docs/specs/<slug>-requirements.md and key decisions` (CLI) or starting `/flow-spec-check` / `/plan` in a fresh chat referencing `@docs/specs/<slug>-requirements.md`.

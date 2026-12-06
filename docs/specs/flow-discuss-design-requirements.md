@@ -3,7 +3,7 @@
 ## 1. Problem Statement, Purpose & Scope
 
 ### Problem Statement
-In AI-assisted software development, jumping directly into `/plan` prematurely focuses on *how* to write code before *what* needs to be built, *why*, and under what real-world constraints is clear. Conversely, open-ended questioning (`/grill-me`) lacks structured convergence toward a reusable software specification—especially for users who are domain thinkers rather than experienced programmers.
+In AI-assisted software development, jumping directly into `/plan` prematurely focuses on *how* to write code before *what* needs to be built, *why*, and under what real-world constraints is clear. Conversely, open-ended questioning (`/grill-me`, an interactive design-interview command) lacks structured convergence toward a reusable software specification—especially for users who are domain thinkers rather than experienced programmers.
 
 ### Purpose
 `flow-discuss-design` is a collaborative software design and requirements-discovery plugin triggered via `/flow-discuss-design` (or natural design prompts). It pairs **plain-language, neutral product facilitation** with **proactive software engineering stewardship** and **user-controlled external research**, maintaining a **live Requirements Board** and outputting a **traceable, version-controlled specification** (`docs/specs/<slug>-requirements.md`) ready for `/plan`.
@@ -43,8 +43,12 @@ flowchart TD
 
     UpdateBoard --> Ready{"Core buckets covered\nor user requests wrap-up?"}
     Ready -- "Not yet" --> Loop
-    Ready -- "Core covered" --> Suggest["Readiness Check (ask_question: Export spec now /\nResolve open items / Keep exploring)"]
-    Suggest -- "Resolve open items / Keep exploring" --> Loop
+    Ready -- "Core covered" --> Suggest["Readiness Check (ask_question: Export spec now /\nResolve open items / More to discuss)"]
+    Suggest -- "Resolve open items" --> Loop
+    Suggest -- "More to discuss" --> Pause["Pause quietly with brief plain-chat prompt\n(no cards, zero edits); wait for user reply"]
+    Pause -- "Discuss & resume" --> Suggest
+    Pause -- "Return to interview" --> Loop
+    Pause -- "Exit / Abandon" --> EndPaused(["Session paused without export"])
     Suggest -- "Export spec now" --> Export["Write docs/specs/<slug>-requirements.md\n(Stable IDs + Preserve unresolved items)"]
     Export --> Done(["Ready for /plan hand-off"])
 ```
@@ -74,6 +78,7 @@ flowchart TD
 - **Acceptance Criteria**:
   - Detects whether the project folder is empty (Greenfield) or contains existing code/documentation.
   - When application code exists, performs a read-only architectural scan (tech stack, data models, auth, conventions) *before* asking domain questions so questions reflect existing reality and flag integration impacts.
+  - Checks `docs/PROJECT_MAP.md` first (when present) to locate mapped screens, shared modules, and existing specs before scanning directories.
   - Automatically scans `docs/specs/` and common doc locations (`SPEC.md`, `DESIGN.md`, `REQUIREMENTS.md`, `docs/*.md`) so existing specifications and legacy docs are always detected.
   - When structured specs already exist in `docs/specs/`, reads them to maintain cross-spec consistency and asks (if unclear from the prompt) whether to update an existing spec or create a new feature spec.
 
@@ -145,8 +150,8 @@ flowchart TD
 ### `REQ-11` — Proactive Readiness Suggestion with User Override
 - **Description**: Prevent endless questioning by signaling when core design areas are covered while keeping stopping control in the user's hands.
 - **Acceptance Criteria**:
-  - Once the core design buckets (`REQ-05`) have solid coverage, the agent proactively suggests in chat that the design is ready to wrap up—explicitly calling attention to any remaining *Open Questions*, *Unconfirmed Assumptions*, or *Pending Research* items, listing optional deeper areas if the user wishes to continue, and presenting a clickable `ask_question` card (**Export spec now**, **Resolve open/pending items first**, or **Keep exploring**).
-  - Allows the user either to **continue exploring** / **resolve open items** past the suggestion or to **trigger wrap-up early** at any point in the conversation.
+  - Once the core design buckets (`REQ-05`) have solid coverage, the agent proactively suggests in chat that the design is ready to wrap up—explicitly calling attention to any remaining *Open Questions*, *Unconfirmed Assumptions*, or *Pending Research* items, listing optional deeper areas if the user wishes to continue, and presenting a clickable `ask_question` card (**Export spec now**, **Resolve open/pending items first**, or **More to discuss**).
+  - Choosing **More to discuss** pauses quietly with a brief plain-chat prompt (emitting **no `ask_question` cards** and making zero spec/code edits), waits for the user's free-text reply, discusses freely until settled, and then returns to the Readiness Check (or continues interviewing / exits cleanly if requested); also allows the user to **continue exploring**, **resolve open items**, or **trigger wrap-up early** at any point.
 
 ### `REQ-12` — Preservation of Unresolved & Deferred Items
 - **Description**: Ensure unresolved questions and deferred research are never lost or silently fabricated upon wrap-up.
@@ -170,7 +175,7 @@ flowchart TD
 ### `REQ-14` — Immutable IDs & Multi-Spec Scoping Across Revisions
 - **Description**: Maintain unbroken requirement traceability across future edits and multi-spec projects.
 - **Acceptance Criteria**:
-  - Uses `REQ-01` / `NFR-01` for single-spec projects, or short spec prefixes (e.g., `CORE-REQ-01`, `NUTR-REQ-01`) when multiple spec files exist in `docs/specs/` so IDs are unique project-wide.
+  - Uses `REQ-01` / `NFR-01` for single-spec projects, or short spec prefixes (e.g., `CORE-REQ-01`, `NUTR-REQ-01`) when multiple spec files exist in `docs/specs/` (assigning prefixes from Spec #1 if multiple specs are anticipated upfront; if a second spec is added later to an unprefixed project, existing Spec #1 IDs remain immutable while new specs use `<PREFIX>-REQ-01`).
   - When revising an existing structured spec:
     - **Never renumbers** existing IDs.
     - Marks removed requirements as *Deprecated / Superseded* rather than reusing or shifting their numbers.
@@ -179,9 +184,9 @@ flowchart TD
     - Appends a dated summary entry to *Revision History*.
 
 ### `REQ-15` — Stack-Aware Architectural Guardrails Review & Layer 3 Sync
-- **Description**: Align design specifications with the 3-layer Architectural Guardrails model without duplicating universal rules.
+- **Description**: Align design specifications with the 3-layer Architectural Guardrails model (Layer 1: universal `plugins/flow-refactor-audit/rules/AGENTS.md`; Layer 2: on-demand stack overlays; Layer 3: workspace `GEMINI.md` overrides) without duplicating universal rules.
 - **Acceptance Criteria**:
-  - Once target platforms/stack are chosen (e.g., Web Frontend, Phone/Mobile App, Dual Web + Mobile, or Backend/CLI), reviews the active universal Architectural Guardrails (`flow-refactor-audit/rules/AGENTS.md`) against that stack and records stack-specific NFRs or intentional project overrides on the Requirements Board and exported spec.
+  - Once target platforms/stack are chosen (e.g., Web Frontend, Phone/Mobile App, Dual Web + Mobile, or Backend/CLI), reviews Layer 1 universal Architectural Guardrails (`plugins/flow-refactor-audit/rules/AGENTS.md`) against that stack and records stack-specific NFRs or intentional project overrides on the Requirements Board and exported spec.
   - On spec export, reminds the user/agent to sync any agreed stack-specific rules or guardrail overrides into the project's `GEMINI.md` (Layer 3) alongside updating `docs/PROJECT_MAP.md`.
 
 ---
@@ -200,14 +205,14 @@ flowchart TD
 
 ## 5. Decision Rationale Log
 
-| Decision Area | Chosen Approach | Rationale |
-| :--- | :--- | :--- |
-| **Interview Pacing & Interaction** | 1–4 clickable `ask_question` cards per turn (1 when foundational) + full chat explanation & mirrored summary + breadth-first ordering | Speeds up user decisions with clickable options and multi-select while keeping the chat transcript self-contained before and after clicking, avoiding 8–9 question walls, and falling back to plain text only for truly open-ended prompts. |
-| **User Expertise Assumption** | Plain-language questions + proactive engineering stewardship | Lets non-programmers make informed product choices in everyday terms while guaranteeing security, reliability, and stack best practices aren't missed. |
-| **External & Cost Research** | Notify in chat + `ask_question` (*"Research Now vs. Come Back Later"*) | Prevents surprise detours while ensuring outside-world domain math, API pricing, and licensing constraints are systematically caught. |
-| **Stopping Mechanism** | Agent suggests readiness via `ask_question` when core is covered; user decides | Prevents endless 20-questions fatigue while keeping full control with the user and preserving any remaining open/deferred items. |
-| **Legacy `.md` Specs** | `ask_question` gates for Context-Only vs. Import/Audit & post-export archive/banner/leave-untouched | Upgrades older unstructured docs cleanly into numbered `REQ-*` specs without blindly locking in outdated notes or deleting original files. |
-| **Plugin Naming & Storage** | Renamed to `flow-discuss-design` (`/flow-discuss-design`) inside `Gemini-Skills` + global plugins | Groups all personal workflow skills under `/flow-*` and keeps full version-controlled source and docs in `Gemini-Skills`. |
+| Decision Area | Chosen Approach | Rejected Alternative(s) & Trade-Offs | Rationale |
+| :--- | :--- | :--- | :--- |
+| **Interview Pacing & Interaction** | 1–4 clickable `ask_question` cards per turn (1 when foundational) + mirrored summary | Plain-text-only walls of 8–9 questions (rejected: high cognitive load and slower replies); plain-text fallback kept for open-ended pitches | Speeds up user decisions while keeping the chat transcript self-contained before and after clicking. |
+| **User Expertise Assumption** | Plain-language questions + proactive engineering stewardship | Raw technical questionnaires (rejected: excludes non-programmers from product/UX trade-offs) | Lets any user make informed choices while guaranteeing security, reliability, and stack best practices. |
+| **External & Cost Research** | Notify in chat + `ask_question` (*"Research Now vs. Come Back Later"*) | Unannounced web rabbit holes or skipping external verification (rejected: surprises user or leaves pricing/licensing blind spots) | Prevents surprise detours while systematically catching domain math, pricing, and licensing constraints. |
+| **Stopping Mechanism** | Agent suggests readiness via `ask_question` when core is covered (`More to discuss` pauses quietly for free text); user decides | Fixed turn limit or forcing extra rounds (rejected: either cuts off complex designs or causes 20-questions fatigue) | Prevents fatigue while keeping stopping control and free-text discussion pauses in the user's hands. |
+| **Legacy `.md` Specs** | `ask_question` gates for Reference-Only vs. Import/Audit & post-export archive/banner/leave-untouched | Silently overwriting or deleting old `.md` files (rejected: risks destroying user history) | Upgrades older docs cleanly without blindly locking in outdated notes or deleting originals. |
+| **Plugin Naming & Storage** | `flow-discuss-design` (`/flow-discuss-design`) inside `Gemini-Skills` + global plugins | Unprefixed standalone folder outside Git (rejected: cluttered slash menu and no version control) | Groups personal workflow skills under `/flow-*` with version-controlled source and docs. |
 
 ---
 
@@ -224,3 +229,5 @@ flowchart TD
 | 2026-11-18 | `v1.1` | Renamed from `discuss-design` to `flow-discuss-design` (`/flow-discuss-design`) and consolidated into the `Gemini-Skills` repository. |
 | 2026-11-26 | `v1.2` | Added interactive clickable `ask_question` interview protocol (1–4 adaptive cards, full chat context + mirrored summary, option hygiene, multi-select, open-ended fallback) and wired `ask_question` across discovery, research, readiness, and legacy archiving gates. |
 | 2026-12-03 | `v1.3` | Added `REQ-15`: stack-aware Architectural Guardrails review in Step 3B and Layer 3 `GEMINI.md` override sync reminder in Step 5. |
+| 2026-12-04 | `v1.4` | Updated `REQ-11` and workflow diagram to rename readiness option `Keep exploring` to `More to discuss` (with quiet pause waiting for user input) for suite-wide consistency. |
+| 2026-12-04 | `v1.5` | Applied Goldfish Mode 1 Must-Fix revisions (`SC-02`, `SC-04`, `SC-10`, `SC-12`): fixed `More to discuss` diagram/resume loop, added `docs/PROJECT_MAP.md` priority in `REQ-03`, clarified 3-layer model in `REQ-15` and prefix immutability in `REQ-14`, defined `/grill-me`, and added rejected alternatives to Section 5. |

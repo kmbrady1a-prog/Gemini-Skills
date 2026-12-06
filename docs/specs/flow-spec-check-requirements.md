@@ -39,19 +39,23 @@ flowchart TD
     Start(["/flow-spec-check Invoked"]) --> Step0["Step 0: Consult docs/PROJECT_MAP.md\n& discover specs / git diff"]
     Step0 --> Route{"Auto-detect or\nask_question Mode?"}
 
-    Route -- "Mode 1: Goldfish Spec Stress-Test" --> M1Sub["Spawn 3 parallel zero-history\nread-only research subagents\n(Spec path ONLY; zero parent bias)"]
+    Route -- "Mode 1: Goldfish Spec Stress-Test" --> M1Sub["Spawn 3 parallel zero-history\nread-only research subagents\n(A/C: spec-only; B: spec + code-reuse only)"]
     M1Sub --> M1Rpt["Write spec_stress_test_report.md\n(Must Fix / Worth Considering /\nIntentional Trade-Offs + Skipped Lenses)"]
-    M1Rpt --> M1Ask{"ask_question: Apply\nrevisions or dismiss?"}
-    M1Ask -- "Apply" --> SpecEdit["Edit spec preserving immutable IDs\n+ update Section 8 Revision History"]
+    M1Rpt --> M1Ask{"ask_question: Apply\nrevisions, dismiss,\nor More to discuss?"}
+    M1Ask -- "Apply" --> SpecEdit["Edit spec preserving immutable IDs\n+ update Revision History"]
+    M1Ask -- "More to discuss" --> PauseM1["Pause quietly with brief plain-chat prompt\n(no cards, zero edits); wait for user reply"] --> M1Ask
 
     Route -- "Mode 2: Spec-vs-Code Drift & Floor" --> M2Check["Verify active REQ/NFR criteria\nagainst real code/tests +\nFloor Guard diff/repo scan"]
     M2Check --> M2Rpt["Write spec_drift_report.md\n(Implemented / Partial / Missing /\nDiverged / Built But Unspecified)"]
-    M2Rpt --> M2Ask{"ask_question: Sync spec,\nhand gaps to /plan, or keep report?"}
+    M2Rpt --> M2Ask{"ask_question: Sync spec,\nhand gaps to /plan, keep report,\nor More to discuss?"}
     M2Ask -- "Sync Spec" --> SpecEdit
+    M2Ask -- "More to discuss" --> PauseM2["Pause quietly with brief plain-chat prompt\n(no cards, zero edits); wait for user reply"] --> M2Ask
 
     Route -- "Mode 3: High-Stakes Doubt Diff" --> M3Sub["Spawn fresh-context adversarial\nDoubt reviewer (ARTIFACT + CONTRACT,\nno CLAIM/reasoning bias)"]
     M3Sub --> M3DoD["Run Standing Definition of Done\n+ Floor Guard check"]
     M3DoD --> M3Rpt["Write doubt_diff_report.md\nwith classified findings & verdict"]
+    M3Rpt --> M3Ask{"ask_question: Hand to /plan,\nkeep report, or More to discuss?"}
+    M3Ask -- "More to discuss" --> PauseM3["Pause quietly with brief plain-chat prompt\n(no cards, zero edits); wait for user reply"] --> M3Ask
 
     AlwaysOn(["Always-On Global Rule:\nrules/AGENTS.md"]) -.->|"Enforces Floor Guard,\nEvidence-Before-Done,\nStop-the-Line & Thin Slices"| Exec(["All Coding Conversations"])
 ```
@@ -79,23 +83,23 @@ flowchart TD
 - **`SPEC-REQ-03` — Step 0 Low-Token Discovery & 3-Mode Routing**
   - **Description**: Orient quickly in any workspace before running checks and route clearly to the right operating mode.
   - **Acceptance Criteria**:
-    - Step 0 checks `<user_information>` for an active workspace, consults `docs/PROJECT_MAP.md` first (when present) before scanning directories, and locates target `docs/specs/*-requirements.md` files or recent `git diff` / working-tree changes.
+    - Step 0 checks `<user_information>` (the Antigravity runtime metadata block identifying active workspace paths) for an active workspace, consults `docs/PROJECT_MAP.md` first (when present) before scanning directories, and locates target `docs/specs/*-requirements.md` files or recent `git diff` / working-tree changes.
     - Auto-detects the intended mode from the user's request or presents a clear `ask_question` selector across Mode 1 (Goldfish Spec Stress-Test), Mode 2 (Spec-vs-Code Drift & Floor Check), and Mode 3 (High-Stakes Doubt Diff Check).
 
 - **`SPEC-REQ-04` — Mode 1: Parallel Zero-History Goldfish Spec Stress-Test**
   - **Description**: Evaluate a target specification with 3 parallel, isolated, read-only `research` subagents representing distinct critical lenses.
   - **Acceptance Criteria**:
-    - Spawns 3 parallel read-only `research` subagents passing **only** the target spec file path (plus explicit instructions forbidding parent conversation history or author assumptions):
-      - **Goldfish A (Comprehension & Self-Containment Reader)**: Evaluates spec-only readability via *Paraphrase First*, undefined project terms, unstated prerequisites, and vague hand-waving.
-      - **Goldfish B (Contrarian / YAGNI & Alternatives Critic)**: Evaluates root-problem focus, unnecessary complexity, premature abstractions, reuse opportunities in the repo, and whether viable alternatives were documented and rejected with concrete trade-offs.
-      - **Goldfish C (Blind-Spot, UX-State & Contradiction/TRIZ Critic)**: Evaluates unmitigated security/scaling/concurrency risks, missing UX/error/empty/offline states, and false compromises or system contradictions.
-    - Handles partial subagent failure gracefully: if 1 or 2 subagents fail or time out, the orchestrator still synthesizes completed lenses and records any missing lens under a **Skipped / Incomplete Lenses** section rather than discarding the run or fabricating findings.
+    - Spawns 3 parallel read-only `research` subagents with zero parent conversation history or author assumptions:
+      - **Goldfish A (Comprehension & Self-Containment Reader)** and **Goldfish C (Blind-Spot, UX-State & Contradiction/TRIZ Critic)** receive **only** the target spec file path (no codebase search).
+      - **Goldfish B (Contrarian / YAGNI & Alternatives Critic)** receives the target spec file path plus read-only code/module search segmented exclusively to implementation files and shared Front-Door modules (explicitly excluding `docs/specs/*`, `README.md`, and conversation rationale logs) to catch YAGNI and reuse opportunities without leaking author bias.
+      - *(Note on specific lenses)*: Goldfish A audits *Paraphrase First*, undefined project terms, unstated prerequisites, and vague hand-waving; Goldfish B audits root-problem focus, unnecessary complexity, premature abstractions, repo reuse, and documented Alternatives Considered; Goldfish C audits unmitigated security/scaling/concurrency risks, missing UX/error/empty/offline states, and TRIZ false compromises/contradictions.
+    - Handles subagent failure gracefully: if 1 or 2 subagents fail or time out, synthesizes completed lenses and records missing lenses under **Skipped / Incomplete Lenses**; if all 3 fail, halts and reports the failure instead of recommending spec changes on an empty report.
 
 - **`SPEC-REQ-05` — Mode 1 Synthesis Report & Interactive Revision Gate**
   - **Description**: Consolidate Goldfish findings into a plain-English, prioritized report artifact and let the user pick which revisions to apply.
   - **Acceptance Criteria**:
     - Writes `<appDataDir>/brain/<conversation-id>/spec_stress_test_report.md` (`UserFacing: true`) grouping findings into **Must Fix**, **Worth Considering**, and **Intentional Trade-Offs**, plus **Paraphrase Check**, **Skipped / Incomplete Lenses** (if any), and concrete recommended edits.
-    - Presents clickable `ask_question` options to apply all *Must Fix* items, apply selected items, or dismiss/keep the report only without editing the spec.
+    - Presents clickable `ask_question` options to apply all *Must Fix* items, apply selected items, dismiss/keep the report only without editing the spec, or **`More to discuss`** (which emits a brief plain-chat prompt with no `ask_question` cards and zero spec edits, waits for the user's free-text reply, discusses freely, and returns to the revision gate or exits cleanly).
 
 - **`SPEC-REQ-06` — Mode 2: Spec-vs-Code Drift & Floor Check**
   - **Description**: Audit whether actual code and tests match the active specification and whether any Floor Guard violations exist.
@@ -103,20 +107,20 @@ flowchart TD
     - Consults `docs/PROJECT_MAP.md` first (when present) to jump directly to relevant screens, shared front doors, and tests.
     - Verifies every active `REQ-*` and `NFR-*` Acceptance Criterion against current source files and tests, classifying each as `Implemented`, `Partial`, `Missing`, `Diverged`, or `Built But Unspecified`.
     - Runs a **Floor Guard** scan over recent diffs or target modules, flagging new suppressions (`@ts-ignore`, `eslint-disable`, `// ignore:`, `# noqa`), skipped/deleted tests, weakened assertions, empty `catch` blocks, or `TODO` stubs.
-    - Writes `<appDataDir>/brain/<conversation-id>/spec_drift_report.md` (`UserFacing: true`) and presents clickable `ask_question` next steps: sync spec to match reality, hand code gaps to `/plan`, or keep report only.
+    - Writes `<appDataDir>/brain/<conversation-id>/spec_drift_report.md` (`UserFacing: true`) and presents clickable `ask_question` next steps: hand code gaps to `/plan`, sync spec to match reality, keep report only, or **`More to discuss`** (which emits a brief plain-chat prompt with no `ask_question` cards and zero spec edits or `/plan` hand-off, waits for the user's free-text reply, discusses freely, and returns to the gate or exits cleanly).
 
 - **`SPEC-REQ-07` — Mode 3: High-Stakes Doubt Diff Check**
   - **Description**: Subject a risky diff, migration, auth change, or critical claim to an adversarial fresh-context doubt review and Definition of Done verification.
   - **Acceptance Criteria**:
-    - Extracts the smallest reviewable **ARTIFACT** (targeted diff/function) and **CONTRACT** (spec requirements/constraints it must satisfy), stripping out parent reasoning and unverified claims so the reviewer is not biased toward agreement.
-    - Spawns a fresh-context read-only `research` subagent with an adversarial prompt biased to **disprove** safety, concurrency, invariant, and edge-case assumptions ("find issues or state explicitly none were found after thorough examination").
-    - Reconciles reviewer findings against real code (`Contract Misread`, `Valid + Actionable`, `Valid Trade-Off`, `Noise`), verifies Standing Definition of Done + Floor Guard checks, and writes `<appDataDir>/brain/<conversation-id>/doubt_diff_report.md` (`UserFacing: true`).
+    - Extracts the smallest reviewable **ARTIFACT** (targeted diff/function) and **CONTRACT** (spec requirements/constraints it must satisfy), stripping out `CLAIM`s (the parent agent's unverified assertions/rationales of correctness) and parent reasoning so the reviewer is not biased toward agreement.
+    - Spawns a fresh-context read-only `research` subagent with an adversarial prompt biased to **disprove** safety, concurrency, invariant, and edge-case assumptions ("find issues or state explicitly none were found after thorough examination"). If the Doubt subagent fails or times out, records the coverage gap explicitly and halts instead of issuing a `Ready to Proceed` verdict.
+    - Reconciles reviewer findings against real code (`Contract Misread`, `Valid + Actionable`, `Valid Trade-Off`, `Noise`), verifies Standing Definition of Done + Floor Guard checks, and writes `<appDataDir>/brain/<conversation-id>/doubt_diff_report.md` (`UserFacing: true`) with a clickable `ask_question` next-step gate (when `Valid + Actionable` findings or failed DoD/Floor gates remain) offering to hand fixes to `/plan`, accept trade-offs & keep report, or **`More to discuss`** (emitting a brief plain-chat prompt with no cards and zero edits/hand-offs, waiting for free-text reply, then returning to the gate or exiting cleanly).
 
 - **`SPEC-REQ-08` — Non-Destructive Spec Revisions & Traceability Preservation**
   - **Description**: Protect requirement ID stability and unresolved decision tracking whenever Mode 1 or Mode 2 updates a specification file.
   - **Acceptance Criteria**:
     - Existing `REQ-*` and `NFR-*` IDs are never renumbered or deleted silently; removed items remain struck-through with deprecation notes, added items receive the next sequential unused ID, and modified items keep their original ID.
-    - Section 7 (*Open Questions, Unconfirmed Assumptions & Pending Research*) items are preserved, and Section 8 (*Revision History*) records the date, version increment, and summary of applied `/flow-spec-check` updates.
+    - Preserves unresolved items in the target spec's *Open Questions / Unconfirmed Assumptions / Pending Research* section (when present, regardless of section number) and appends the date, version increment, and summary of applied `/flow-spec-check` updates to the spec's *Revision History* section.
 
 ---
 
@@ -160,13 +164,14 @@ flowchart TD
 
 ## 6. Decision Rationale Log
 
-| Decision Area | Chosen Approach | Rationale |
-| :--- | :--- | :--- |
-| Plugin Scope & Name | Single `flow-spec-check` (`/flow-spec-check`) plugin bundling 3 modes + always-on rule | Keeps spec stress-testing, drift detection, and doubt diff checks under one memorable slash command while enforcing the Execution Floor globally. |
-| Parallel Reviewer Count (Mode 1) | 3 parallel Goldfish `research` subagents (Comprehension, Contrarian/YAGNI, Blind-Spot/TRIZ) | Balances breadth across clarity, scope simplicity, and risk/contradiction discovery without redundant overlap or excessive subagent token cost. |
-| Spec Isolation Discipline | Pass only target spec path (Mode 1) or isolated ARTIFACT + CONTRACT (Mode 3) | Prevents subagents from inheriting parent conversation justifications ("author blindness") or validating confident assertions. |
-| Global Rule Size | Strict `<= 40` lines, plain Markdown, no YAML frontmatter | Complies with `Gemini-Skills` rule hygiene and avoids bloating every unrelated conversation's system prompt. |
-| Spec Revision Safety | Clickable `ask_question` approval + immutable ID rules | Prevents unapproved edits to `docs/specs/` and preserves traceability across `/flow-discuss-design` and `/plan`. |
+| Decision Area | Chosen Approach | Rejected Alternative(s) & Trade-Offs | Rationale |
+| :--- | :--- | :--- | :--- |
+| Plugin Scope & Name | Single `flow-spec-check` (`/flow-spec-check`) plugin bundling 3 modes + always-on rule | Three separate plugins (rejected: fractures spec-to-code lifecycle across separate commands) | Keeps spec stress-testing, drift detection, and doubt diff checks under one slash command while enforcing the Execution Floor globally. |
+| Parallel Reviewer Count (Mode 1) | 3 parallel Goldfish `research` subagents (Comprehension, Contrarian/YAGNI, Blind-Spot/TRIZ) | 1 combined reviewer (rejected: conflates comprehension with YAGNI/risk and drops critical perspectives); trade-off: higher subagent token cost per stress-test | Balances breadth across clarity, scope simplicity, and risk discovery without redundant overlap. |
+| Spec Isolation Discipline | Spec-only for Goldfish A/C; code-reuse-only search (excluding `docs/specs/*`/`README.md`) for Goldfish B; isolated `ARTIFACT + CONTRACT` for Mode 3 | Passing full conversation context or letting all Goldfish read `docs/specs/*` (rejected: leaks author bias and induces sycophancy) | Prevents reviewers from inheriting parent assumptions while still catching repo reuse. |
+| Global Rule Size | Strict `<= 40` lines, plain Markdown, no YAML frontmatter | Folding into `flow-refactor-audit/rules/AGENTS.md` or exceeding 40 lines (rejected: weakens modularity or bloats unrelated sessions) | Complies with `Gemini-Skills` rule hygiene with minimal context overhead. |
+| Spec Revision Safety | Clickable `ask_question` approval + immutable ID rules + heading-based section updates | Auto-applying fixes or hardcoding `Section 7/8` numbers (rejected: risks unapproved edits and breaks on specs with different section numbers) | Prevents unapproved edits to `docs/specs/` and preserves traceability across all `/flow-*` specs. |
+| Report Gate Discussion Off-Ramp | Add `More to discuss` (quiet pause returning to gate or clean exit) across Modes 1–3 | Only offering Apply/Hand-to-`/plan`/Dismiss (rejected: forces immediate edit/plan commitment before discussing findings) | Lets the user pause quietly to talk through findings or trade-offs before editing specs or handing off to `/plan`. |
 
 ---
 
@@ -176,7 +181,7 @@ flowchart TD
 - None
 
 ### Unconfirmed Assumptions
-- Assumes Mode 1 subagents can read the target spec file (and for Goldfish B, search the workspace read-only for reuse candidates) via the built-in `research` subagent type.
+- Assumes Mode 1 Goldfish B can search implementation files and shared modules read-only (excluding `docs/specs/*` and `README.md`) via the built-in `research` subagent type, while Goldfish A and C inspect only the target spec path.
 
 ### Pending Research
 - None
@@ -188,3 +193,5 @@ flowchart TD
 | Date | Version | Summary |
 | :--- | :--- | :--- |
 | 2026-11-30 | `v1.0` | Initial specification created for `/flow-spec-check` (`SPEC-REQ-01`..`08`, `SPEC-NFR-01`..`05`). |
+| 2026-12-04 | `v1.1` | Updated `SPEC-REQ-05`, `SPEC-REQ-06`, `SPEC-REQ-07`, and workflow diagram to add `More to discuss` (quiet pause) to Mode 1, Mode 2, and Mode 3 report gates. |
+| 2026-12-04 | `v1.2` | Applied Goldfish Mode 1 Must-Fix revisions (`SC-02`, `SC-06`, `SC-09`..`SC-11`): fixed `Pause` diagram loops (including Mode 3), segmented Goldfish B search away from `docs/specs/*` with total-failure handling, replaced hardcoded `Section 7/8` in `SPEC-REQ-08` with heading-based references, defined `<user_information>` and `CLAIM` inline, and added rejected alternatives to Section 6. |

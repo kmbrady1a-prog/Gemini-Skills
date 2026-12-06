@@ -1,13 +1,8 @@
 ---
 name: flow-project-map
 description: >-
-  Low-token project continuity and code/doc routing setup and audit workflow.
-  Supports three operating modes: (1) New Project Scaffold (GEMINI.md +
-  docs/PROJECT_MAP.md), (2) Existing Project One-Time Scan (non-destructive
-  GEMINI.md merge, standardized SCR-001+ screen IDs with parent-owned
-  sub-views, shared Front-Door modules, and "Read ONLY When..." Smart Doc
-  Index), and (3) Health Check / Prune audit to remove ghost paths and keep
-  maps under strict size caps. Triggered by /flow-project-map or setup prompts.
+  Low-token project continuity and routing setup/audit maintaining GEMINI.md and
+  docs/PROJECT_MAP.md across Scaffold, Scan, and Health Check modes (/flow-project-map).
 ---
 
 # Flow Project Map (`/flow-project-map`)
@@ -86,7 +81,8 @@ Keep existing maps accurate, lean, and ghost-free without touching source code o
 3. **Drift & Gap Detection**:
    - Scan screen directories, shared service folders, and `docs/` (`docs/specs/*.md`) for newly added files missing from `docs/PROJECT_MAP.md`.
    - Ensure UI screens follow the `SCR-001` standard and parent-owned sub-views are grouped cleanly under their parent screen.
-4. **Size Budget & Anti-Bloat Enforcement**:
-   - Check line counts: `GEMINI.md` <= ~120 lines; `docs/PROJECT_MAP.md` <= ~200 lines.
+4. **Size Budget & Always-On Audit**:
+   - Check line and byte counts: `GEMINI.md` <= ~120 lines (flag oversized `GEMINI.md` > ~120 lines or > ~6 KB carrying screen/module tables that belong on-demand in `docs/PROJECT_MAP.md`); `docs/PROJECT_MAP.md` <= ~200 lines.
    - Collapse verbose descriptions into crisp 1-line rows, remove duplicate entries, and strip any appended changelog/history prose.
+   - Remind the user they can run `/context` and `/usage` (CLI) to inspect live always-on rule/tool token overhead.
 5. **Report Summary**: Present a concise bullet summary of fixed ghost paths, newly mapped items, lines trimmed, and clickable links to the updated files.

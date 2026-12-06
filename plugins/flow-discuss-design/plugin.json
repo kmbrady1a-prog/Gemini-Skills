@@ -1,7 +1,7 @@
 {
   "name": "flow-discuss-design",
   "displayName": "Flow Discuss Design",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Collaborative software design and requirements discovery: work through app or feature designs in plain language with a live Requirements Board, engineering best-practice stewardship, and traceable specs ready for /plan.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

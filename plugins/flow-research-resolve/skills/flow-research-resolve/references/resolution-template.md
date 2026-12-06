@@ -54,11 +54,11 @@ flowchart TD
 
 ---
 
-## 4. Foundation & Reuse Check (`implementation_protocol.md`)
-- **Shared Front Doors & UI Consistency**: <Which `GEMINI.md` Shared Capabilities, central Theme tokens, or shared packages (`log_core`) are reused or registered>
+## 4. Foundation & Reuse Check (`plugins/flow-research-resolve/rules/AGENTS.md`)
+- **Shared Front Doors & UI Consistency**: <Which `docs/PROJECT_MAP.md` / `GEMINI.md` Shared Capabilities, central Theme tokens, or shared packages (`log_core`) are reused or registered>
 - **Screen / Workflow States**: <Exact states handled: happy path, empty, loading/saving, error, explicit tagged state union>
 - **Interruptions, Concurrency & Idempotency**: <Back/close mid-flow behavior, double-tap/re-entrancy locks (`RequestGuard`, `AsyncSerialQueue`, `AbortController`), retry/offline safety, background sync protection>
-- **Evolution, Backward Compatibility & Security Sync**: <Clean state refactor vs. bolt-on flags, existing DB/backup compatibility, `firestore-rules-author` delegation if Firestore rules change, and `GEMINI.md` / `DEBUG_SCREEN_ID_MAP.csv` updates>
+- **Evolution, Backward Compatibility & Security Sync**: <Clean state refactor vs. bolt-on flags, existing DB/backup compatibility, `firestore-rules-author` delegation if Firestore rules change, and `docs/PROJECT_MAP.md` / `GEMINI.md` updates (legacy `DEBUG_SCREEN_ID_MAP.csv` if present)>
 
 ---
 
@@ -94,10 +94,10 @@ flowchart TD
 
 When the user chooses to generate `implementation_plan.md` directly at the end of `/flow-research-resolve`:
 
-1. Write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true, Summary: "..." }`. If Antigravity's read-only Plan Mode hook blocks `write_file`, perform the strict **Artifact-Only `exit_plan_mode` Hand-Off**: instruct the execution turn to **ONLY** write `implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`) with zero workspace file edits or shell commands, and end the turn so `implementation_plan.md` always appears in the left-hand Artifacts column for review before any workspace edits.
+1. Write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` with `ArtifactMetadata: { UserFacing: true, RequestFeedback: true, Summary: "..." }`. If Antigravity's read-only Plan Mode hook blocks `write_file`, perform the strict **Artifact-Only `exit_plan_mode` Hand-Off**: instruct the execution turn to **ONLY** write `implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`) **AND** immediately call `ask_question` (`"Do you approve this implementation plan?"` with neutral `["Approve", "More to discuss"]`) with zero workspace file edits or shell commands, and end the turn so `implementation_plan.md` always appears in the left-hand Artifacts column for review before any workspace edits. Remain strictly read-only through any `"More to discuss"` pause (re-entering Plan Mode if supported; inline fallback if `write_file`/`exit_plan_mode` fails).
 2. Structure `implementation_plan.md` to include:
    - **Goal & Verified "As-Is" Context**: Concise summary of the root cause or current code mechanics with clickable `file:///...#Lxx-Lyy` links from the Board.
-   - **Foundation & Reuse Check**: All 4 mandatory points required by the always-on `rules/AGENTS.md` approval gate rule and `~/.gemini/config/rules/implementation_protocol.md`.
+   - **Foundation & Reuse Check**: All 4 mandatory points required by the always-on `plugins/flow-research-resolve/rules/AGENTS.md` approval gate rule.
    - **Phased File-by-File Changes**: Ordered by dependency (`shared_core -> app`; characterization tests before fragile structural changes; explicit delegation to `firestore-rules-author` if `firestore.rules` is touched).
-   - **Verification & Registry Sync Plan**: Static analyzer (`0` warnings), automated/characterization tests, and `GEMINI.md` / `DEBUG_SCREEN_ID_MAP.csv` synchronization.
-3. **Mandatory Approval Gate**: Immediately call `ask_question` asking `"Do you approve this implementation plan?"` with `"(Recommended) Approve"` and `"Request changes"`, and **STOP AND WAIT**. **NEVER** call `exit_plan_mode` to start code/workspace execution or edit workspace files until explicit user approval arrives in a subsequent turn (including after `/grill-me`).
+   - **Verification & Registry Sync Plan**: Static analyzer (`0` warnings), automated/characterization tests, and `docs/PROJECT_MAP.md` / `GEMINI.md` synchronization (updating `DEBUG_SCREEN_ID_MAP.csv` only if present in legacy workspaces).
+3. **Mandatory Approval Gate**: Immediately call `ask_question` asking `"Do you approve this implementation plan?"` with neutral 2 options `["Approve", "More to discuss"]` (no `(Recommended)` badge; plain-text fallback if `ask_question` is unavailable), and **STOP AND WAIT**. On `"More to discuss"`, emit a brief plain-chat prompt (no cards, zero workspace edits or shell commands), wait for the user's free-text reply, discuss freely, and then update or keep the plan and re-present the gate, switch to Choice A, or cancel. **NEVER** execute workspace edits until explicit `Approve` arrives in a subsequent turn (including after `/grill-me`).

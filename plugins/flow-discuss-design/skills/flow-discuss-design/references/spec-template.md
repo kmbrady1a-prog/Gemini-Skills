@@ -8,7 +8,7 @@ Write finalized specifications to `docs/specs/<slug>-requirements.md` inside the
 
 1. **ID Format**:
    - **Single-spec project**: `REQ-01`, `REQ-02`, … and `NFR-01`, `NFR-02`, …
-   - **Multi-spec project** (when another `*-requirements.md` file already exists in `docs/specs/`): Prefix every ID in the new file with a short 3–5 letter uppercase tag so IDs never collide across files—e.g., `NUTR-REQ-01`, `AUTH-REQ-01`, `SHARE-NFR-01`.
+   - **Multi-spec project** (when another `*-requirements.md` file already exists in `docs/specs/`): Prefix every ID in the new file with a short 3–5 letter uppercase tag so IDs never collide across files—e.g., `NUTR-REQ-01`, `AUTH-REQ-01`, `SHARE-NFR-01` (assign prefixes from Spec #1 when multiple specs are anticipated upfront; if a second spec is added later to an unprefixed project, keep Spec #1's existing IDs immutable and prefix new specs).
 2. **ID Immutability Across Updates**:
    - When revising an existing structured spec, **NEVER renumber** existing IDs.
    - **Added requirements**: Assign the next sequential unused number (scan the whole file, including deprecated items, to find the highest used number).

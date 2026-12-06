@@ -1,12 +1,8 @@
 ---
 name: flow-spec-check
 description: >-
-  Zero-history Goldfish spec stress-testing, spec-vs-code drift & Execution
-  Floor checking, and high-stakes Doubt diff verification. Supports Mode 1
-  (parallel 3-Goldfish spec stress-test with clickable revision gate), Mode 2
-  (REQ/NFR drift & Floor Guard audit routed via docs/PROJECT_MAP.md), and
-  Mode 3 (fresh-context adversarial Doubt diff check + Standing Definition of
-  Done). Triggered by /flow-spec-check.
+  Zero-history Goldfish spec stress-test, spec-vs-code drift & Floor Guard
+  audit, and Doubt adversarial diff verification (/flow-spec-check).
 ---
 
 # Flow Spec Check (`/flow-spec-check`)
@@ -19,7 +15,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 
 1. **Read-Only Assessment Default**: During assessment in Modes 1, 2, and 3, NEVER create, edit, or delete application source code, tests, config, or specs. Write **only** report artifacts inside `<appDataDir>/brain/<conversation-id>/`.
 2. **Explicit Approval for Spec Revisions**: Only edit `docs/specs/*-requirements.md` in Mode 1 or Mode 2 after presenting the report and receiving explicit user selection via `ask_question`. Code fixes are never applied directly—hand them off to `/plan`.
-3. **Traceability Preservation (`SPEC-REQ-08`)**: Whenever revising a spec file, NEVER renumber existing `REQ-*` or `NFR-*` IDs. Keep modified IDs in place, assign added items the next sequential unused ID, strike through removed items with a deprecation note, preserve Section 7 unresolved items, and append to Section 8 (*Revision History*).
+3. **Traceability Preservation (`SPEC-REQ-08`)**: Whenever revising a spec file, NEVER renumber existing `REQ-*` or `NFR-*` IDs. Keep modified IDs in place, assign added items the next sequential unused ID, strike through removed items with a deprecation note, preserve unresolved items in the spec's *Open Questions / Unconfirmed Assumptions / Pending Research* section (when present, regardless of section number), and append to its *Revision History* section.
 4. **Zero-History Isolation**: Never leak parent conversation reasoning, author justifications, or leading "is this good?" questions into Goldfish (Mode 1) or Doubt (Mode 3) subagent prompts.
 
 ---
@@ -43,15 +39,13 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 1. **Select Target Spec**: Confirm the target `docs/specs/<slug>-requirements.md` path (if multiple specs exist and none was named, ask via `ask_question`).
 2. **Read Reference Rubrics**: Read [goldfish-lenses.md](references/goldfish-lenses.md) and [report-templates.md](references/report-templates.md).
 3. **Spawn 3 Parallel Zero-History `research` Subagents**:
-   - Invoke 3 `research` subagents in parallel, passing **ONLY**:
-     - The target spec file path (and for Goldfish B, permission to search the workspace read-only for existing reusable modules).
-     - An explicit zero-history mandate: *"Evaluate strictly from the spec text (and read-only repo search for reuse in Lens B). You have zero parent conversation history and zero author assumptions. Do NOT validate or flatter."*
-     - The specific lens prompt from [goldfish-lenses.md](references/goldfish-lenses.md):
-       - **Goldfish A — Comprehension & Self-Containment Reader** *(spec-only: Paraphrase First, undefined terms, unstated prerequisites, vague hand-waving)*.
-       - **Goldfish B — Contrarian / YAGNI & Alternatives Critic** *(root-problem focus, unnecessary complexity, codebase reuse search, documented Alternatives Considered & concrete rejection trade-offs)*.
-       - **Goldfish C — Blind-Spot, UX-State & Contradiction (TRIZ) Critic** *(unmitigated security/scaling/concurrency risks, missing UX/empty/loading/error/offline states, false compromises & TRIZ contradictions with secondary liabilities)*.
-4. **Handle Partial Failures Gracefully**:
-   - Wait for all 3 subagents. If 1 or 2 subagents fail, error, or time out, do **not** fabricate their findings or discard completed lenses—synthesize the completed lenses and document any missing lens clearly under **Skipped / Incomplete Lenses** in the report.
+   - Invoke 3 `research` subagents in parallel with an explicit zero-history mandate (*"Evaluate strictly from the target spec text. You have zero parent conversation history and zero author assumptions. Do NOT validate or flatter."*):
+     - **Goldfish A (Comprehension & Self-Containment Reader)** (`Model: "flash"` — fast-tier literal reader, unless the user requests all-frontier): receives **only** the target spec file path (no codebase search).
+     - **Goldfish B (Contrarian / YAGNI & Alternatives Critic)** (`Model: "inherit"` — deep architectural reasoning): receives the target spec file path plus read-only code/module search segmented exclusively to implementation files and shared Front-Door modules (**explicitly excluding `docs/specs/*`, `README.md`, and rationale logs**) to catch reuse opportunities without leaking author bias.
+     - **Goldfish C (Blind-Spot, UX-State & Contradiction/TRIZ Critic)** (`Model: "inherit"` — deep edge-case & contradiction reasoning): receives **only** the target spec file path (no codebase search).
+     - Pass each subagent **only its own assigned lens section** from [goldfish-lenses.md](references/goldfish-lenses.md) (do not paste unrelated mode/lens blocks).
+4. **Handle Partial & Total Failures Gracefully**:
+   - Wait for all 3 subagents. If 1 or 2 subagents fail, error, or time out, do **not** fabricate their findings or discard completed lenses—synthesize the completed lenses and document any missing lens clearly under **Skipped / Incomplete Lenses** in the report. If all 3 subagents fail, halt and report the failure instead of recommending spec changes on an empty report.
 5. **Synthesize Report Artifact**:
    - Write `<appDataDir>/brain/<conversation-id>/spec_stress_test_report.md` (`UserFacing: true`, `RequestFeedback: false`) using the Mode 1 template in [report-templates.md](references/report-templates.md):
      - Include **Paraphrase Check** (Goldfish A's paraphrase vs. spec intent), **Must Fix** (blockers/critical gaps), **Worth Considering** (major/simplification/TRIZ suggestions), **Intentional Trade-Offs** (evaluated and intentionally accepted), and **Skipped / Incomplete Lenses** (if any).
@@ -61,7 +55,8 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
      - `(Recommended) Apply all Must Fix revisions to the spec`
      - `Choose specific Must Fix / Worth Considering items to apply`
      - `Dismiss — keep report only (no spec changes)`
-   - If the user chooses to apply revisions, edit `docs/specs/<slug>-requirements.md` cleanly following **Guardrail 3 (Traceability Preservation)** and update Section 8 (*Revision History*).
+     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero spec edits, waits for the user's free-text reply, discusses freely, and returns to this revision gate or exits cleanly)*
+   - If the user chooses to apply revisions, edit `docs/specs/<slug>-requirements.md` cleanly following **Guardrail 3 (Traceability Preservation)** and update its *Revision History* section.
 
 ---
 
@@ -91,6 +86,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
      - `(Recommended) Hand code gaps & Floor violations to /plan`
      - `Sync spec to match intentional code changes (preserving immutable IDs)`
      - `Keep report only (no changes)`
+     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero spec edits or `/plan` hand-off, waits for free-text reply, discusses freely, and returns to this gate or exits cleanly)*
 
 ---
 
@@ -104,7 +100,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
      - **`CONTRACT`**: Exact `REQ-*`/`NFR-*` acceptance criteria, invariants, or constraints it must satisfy.
    - **Strip parent reasoning and unverified `CLAIM` assertions** so the reviewer is not primed to agree.
 3. **Invoke Fresh-Context Adversarial Doubt Reviewer**:
-   - Spawn a read-only `research` subagent with the adversarial disproof prompt from [goldfish-lenses.md](references/goldfish-lenses.md) (*"Assume the author is overconfident. Find issues—do NOT validate or summarize..."*), passing **only** `ARTIFACT` + `CONTRACT`.
+   - Spawn a read-only `research` subagent with `Model: "inherit"` (high-stakes adversarial reasoning) and the Doubt Diff Reviewer prompt from [goldfish-lenses.md](references/goldfish-lenses.md) (*"Assume the author is overconfident. Find issues—do NOT validate or summarize..."*), passing **only** `ARTIFACT` + `CONTRACT` (omit unrelated mode rubrics). If the Doubt subagent fails or times out, record the coverage gap explicitly and halt instead of issuing a `Ready to Proceed` verdict.
 4. **Reconcile Findings & Run Standing Definition of Done**:
    - Re-read the actual code against every reviewer finding and classify in strict precedence order:
      1. **`Contract Misread`** (contract was ambiguous—clarify contract)
@@ -114,4 +110,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
    - Verify **Standing Definition of Done** + **Floor Guard** items (runtime/test/lint evidence observed, edge cases handled, no suppressions/stubs/debug leftovers).
    - *(Bounded Loop)*: Never exceed 3 review cycles on the same unit; escalate unresolved substantive findings to the user.
 5. **Write Doubt Diff Report**:
-   - Write `<appDataDir>/brain/<conversation-id>/doubt_diff_report.md` (`UserFacing: true`, `RequestFeedback: false`) with a clear ship/hold verdict and clickable `ask_question` next step if `Valid + Actionable` findings remain (*Hand fixes to `/plan`* vs. *Accept trade-offs & keep report*).
+   - Write `<appDataDir>/brain/<conversation-id>/doubt_diff_report.md` (`UserFacing: true`, `RequestFeedback: false`) with a clear ship/hold verdict and clickable `ask_question` next step whenever `Valid + Actionable` findings or failed DoD/Floor gates remain:
+     - `Hand fixes to /plan`
+     - `Accept trade-offs & keep report`
+     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero edits or `/plan` hand-off, waits for free-text reply, discusses freely, and returns to this gate or exits cleanly)*

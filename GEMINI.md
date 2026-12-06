@@ -7,7 +7,7 @@
 ## Architectural Golden Rules
 - **Naming Standard**: Every custom personal plugin and slash command uses the `flow-*` lowercase kebab-case prefix (`plugins/flow-<name>/`); imported upstream plugins retain their upstream lowercase kebab-case names (`plugins/<name>/`).
 - **Single Source of Truth & Sync**: Edit plugins in `plugins/<name>/` in this repo and deploy via `powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PushToGlobal` (or pull live global edits back via `-Direction PullFromGlobal`).
-- **Plugin Manifest & Rule Hygiene**: Only use supported top-level keys in `plugin.json` (`name`, `displayName`, `version`, `description`, `logo`, `suggestedPrompts`); plugin rules in `rules/AGENTS.md` must be plain Markdown with NO YAML frontmatter and kept compact.
+- **Plugin Manifest & Rule Hygiene**: Only use supported top-level keys in `plugin.json` (`name`, `displayName`, `version`, `description`, `logo`, `suggestedPrompts`). Keep `rules/AGENTS.md` ultra-lean plain Markdown (NO YAML frontmatter) for universal always-on invariants only; put topic-, stack-, or phase-specific rules in `rules/<topic>.md` with valid snake_case YAML frontmatter (`trigger: model_decision` + `description`, or `trigger: glob` + quoted `globs`).
 - **Spec Traceability**: Keep requirements IDs immutable when revising `docs/specs/*-requirements.md` and keep `README.md` in sync when adding/removing plugins.
 
 ## Low-Token Search Discipline & Routing

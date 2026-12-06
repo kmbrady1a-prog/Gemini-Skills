@@ -16,9 +16,13 @@
 | `Flow Security Audit Plugin` | `plugins/flow-security-audit/skills/flow-security-audit/SKILL.md` | Core `/flow-security-audit` 3-mode attacker red-team & local exploit verification workflow (lenses & overlays in `references/`). |
 | `Flow Project Map Plugin` | `plugins/flow-project-map/skills/flow-project-map/SKILL.md` | Core `/flow-project-map` 3-mode setup/audit skill (templates in `references/`). |
 | `Global Project Map Rule` | `plugins/flow-project-map/rules/AGENTS.md` | Always-on Antigravity rule for workspace auto-detection, low-token routing, and 4-guardrail auto-updates. |
-| `Global Plan Approval Gate Rule` | `plugins/flow-research-resolve/rules/AGENTS.md` | Always-on Antigravity rule requiring a reviewable Implementation Plan, 4-point check, and explicit user approval before editing or calling `exit_plan_mode`. |
+| `Global Plan Approval Gate Rule` | `plugins/flow-research-resolve/rules/AGENTS.md` | Always-on Antigravity rule requiring a reviewable Implementation Plan, 4-point check, neutral `Approve` / `More to discuss` gate, and Artifact-Only `exit_plan_mode` hand-off before execution. |
 | `Global Execution Floor Guard Rule` | `plugins/flow-spec-check/rules/AGENTS.md` | Always-on Antigravity rule enforcing Floor Guard, Evidence-Before-Done, Prove-It/Stop-the-Line, Thin Slices, and Anti-Rationalization. |
-| `Global Architectural Guardrails Rule` | `plugins/flow-refactor-audit/rules/AGENTS.md` | Always-on Layer 1 SSOT Antigravity rule enforcing Laws 1–6 (One Front Door, explicit states, async safety, data/security parity, modularity/`DebugScreenId`, Day-0). |
+| `Global Architectural Guardrails Rule` | `plugins/flow-refactor-audit/rules/AGENTS.md` | Always-on Layer 1 SSOT core invariants (Laws 1–5) for `/flow-refactor-audit`. |
+| `Shared-Code Buckets Rule` | `plugins/flow-refactor-audit/rules/shared-code-buckets.md` | `model_decision` rule covering the 7 shared-code buckets & Consult → Reuse → Register. |
+| `Storage & Data Integrity Rule` | `plugins/flow-refactor-audit/rules/storage-data-integrity.md` | `model_decision` rule for SQL, Firestore/NoSQL, and atomic local file persistence. |
+| `UI Screens & DebugScreenId Rule` | `plugins/flow-refactor-audit/rules/ui-screens-and-debug-ids.md` | `model_decision` rule for atomic UI snapshots, render hygiene, and `DebugScreenId` sync. |
+| `Day-0 Greenfield Rule` | `plugins/flow-refactor-audit/rules/day-0-greenfield.md` | `model_decision` rule for bootstrapping a new repo before Feature #1 (Law 6). |
 | `Deep Research Plugin` | `plugins/deep-research/skills/deep-research/SKILL.md` | Upstream Google Gemini `/deep-research` multi-agent research workflow (Apache-2.0, manifest: `plugins/deep-research/plugin.json`). |
 | `Gemini Frontend Design Plugin` | `plugins/gemini-frontend-design/skills/gemini-frontend-design/SKILL.md` | Upstream Google Gemini `/gemini-frontend-design` web UI & visual craft workflow (Apache-2.0, manifest: `plugins/gemini-frontend-design/plugin.json`). |
 
@@ -30,7 +34,7 @@
 
 | Doc Path | 1-Line Summary | Read ONLY When... |
 | :--- | :--- | :--- |
-| `README.md` | Repository suite overview, 6-skill `/flow-*` diagram, imported plugins table, folder tree, and sync commands. | Onboarding to the repo structure or adding/renaming a plugin in the suite. |
+| `README.md` | Suite overview, `/flow-*` diagram, folder tree, sync commands, and Quota, Caching & Plugin Hygiene Playbook. | Onboarding, adding/renaming a plugin, or reviewing caching/quota/plugin hygiene practices. |
 | `docs/specs/flow-discuss-design-requirements.md` | Requirements spec for `/flow-discuss-design` collaborative design & spec export workflow. | Modifying, revising, or auditing `plugins/flow-discuss-design/`. |
 | `docs/specs/flow-spec-check-requirements.md` | Requirements spec for `/flow-spec-check` Goldfish stress-test, drift check, doubt diff & Floor Guard rule. | Modifying, revising, or auditing `plugins/flow-spec-check/`. |
 | `docs/specs/flow-research-resolve-requirements.md` | Requirements spec for `/flow-research-resolve` code investigation & solution exploration workflow. | Modifying, revising, or auditing `plugins/flow-research-resolve/`. |

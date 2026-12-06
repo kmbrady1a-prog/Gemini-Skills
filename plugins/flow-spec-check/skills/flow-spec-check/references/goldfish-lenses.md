@@ -25,7 +25,7 @@
 4. **Acceptance Criteria Testability**: Flag vague criteria that an engineer or QA test could not objectively verify pass/fail.
 
 ### Goldfish B — Contrarian / YAGNI & Alternatives Critic
-**Scope**: Read the target spec **and** search the workspace read-only (`docs/PROJECT_MAP.md` first, then targeted search) for existing reusable modules.
+**Scope**: Read the target spec **and** search implementation/Front-Door code read-only (`docs/PROJECT_MAP.md` first, then targeted search across source modules—explicitly excluding `docs/specs/*`, `README.md`, and rationale logs to preserve zero-history isolation).
 1. **Context Sufficiency & Root Problem**: Can you tell *what* is being solved and *why*? Does the design fix the root problem rather than patching a symptom?
 2. **The Alternatives Rule**: Does Section 6 (*Decision Rationale Log*) or Section 5 prove that viable alternatives were considered and rejected with concrete technical/cost/scope trade-offs—not just one unexamined path?
 3. **YAGNI & Premature Complexity**: Flag abstractions, config flags, queues, or future-proofing built for unconfirmed speculative requirements.

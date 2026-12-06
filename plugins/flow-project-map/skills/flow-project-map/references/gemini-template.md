@@ -22,7 +22,7 @@ Keep `GEMINI.md` strictly concise (**~100–120 lines max**). Store detailed scr
 <!-- Include the Screen ID section below ONLY for UI applications; omit cleanly on CLI/backend/doc repos. -->
 ## Screen ID Convention (`SCR-001`+) & `DebugScreenId`
 - Top-level screens use standardized IDs (`SCR-001`, `SCR-002`, …).
-- **Visible `DebugScreenId` Wrapper**: Wrap every top-level screen (and any complex standalone `SCR-xxx.1` modal) in the shared `DebugScreenId` (or stack-equivalent) overlay marker, with visibility controlled by a Settings toggle (unless explicitly exempted under *Project-Specific Guardrail Overrides* above).
+- **Visible `DebugScreenId` Wrapper**: Wrap every top-level screen (and any complex standalone `SCR-xxx.1` modal) in the shared `DebugScreenId` (or stack-equivalent) overlay marker styled with a **red background and bright white text**, with visibility controlled by a Settings toggle (unless explicitly exempted under *Project-Specific Guardrail Overrides* above).
 - Screen-owned cards, modals, and bottom sheets live under their parent screen's row in `docs/PROJECT_MAP.md` (no visible ID needed on minor cards; optional `SCR-001.1` only for complex standalone modals).
 - Shared cards/dialogs used across multiple screens live once under **Shared "Front-Door" Modules & Components** in `docs/PROJECT_MAP.md`.
 

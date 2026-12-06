@@ -84,7 +84,7 @@ flowchart TD
   - **Description**: Establish a single cross-application Screen ID standard (`SCR-001`, `SCR-002`, …) that maps UI surfaces directly to their source files and specs without cluttering secondary popups or cards.
   - **Acceptance Criteria**:
     - Top-level screens use the standardized hyphenated format `SCR-001`, `SCR-002`, … (existing ad-hoc numbers are normalized rather than treated as sacred when onboarding).
-    - Top-level screens (and complex standalone `SCR-xxx.1` modals) wrap their root UI in a shared `DebugScreenId` (or stack-equivalent) overlay marker whose visibility is controlled by a Settings toggle, unless explicitly exempted in project `GEMINI.md`.
+    - Top-level screens (and complex standalone `SCR-xxx.1` modals) wrap their root UI in a shared `DebugScreenId` (or stack-equivalent) overlay marker styled with a **red background and bright white text**, whose visibility is controlled by a Settings toggle, unless explicitly exempted in project `GEMINI.md`.
     - Each screen row in `docs/PROJECT_MAP.md` maps `Screen ID | Name | Primary UI File | Logic/Data File(s) | Sub-Views (Cards/Modals) | Related Spec`.
     - Screen-owned cards, modals, dialogs, and bottom sheets (e.g., FitLog's Rest Card on `SCR-006`) are listed in the `Sub-Views` column of their parent screen's row—enabling 1-hop file lookup without requiring visible numbers on every card.
     - Shared cards/modals reused across multiple screens are listed once in the **Shared Components** table rather than duplicated under every screen.

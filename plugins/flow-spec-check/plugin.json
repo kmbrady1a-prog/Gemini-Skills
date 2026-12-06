@@ -1,7 +1,7 @@
 {
   "name": "flow-spec-check",
   "displayName": "Flow Spec Check",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Zero-history Goldfish spec stress-testing, spec-vs-code drift & Execution Floor checking, and high-stakes Doubt diff verification, paired with an always-on Execution Floor Guard & Verification Discipline global rule.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

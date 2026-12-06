@@ -1,12 +1,8 @@
 ---
 name: flow-security-audit
 description: >-
-  Attacker-mindset security audit and threat-modeling workflow with three modes
-  (Design Threat Model, Targeted Red-Team Check, Full Pre-Launch Red-Team
-  Audit), auto-detected Web/Firebase and Android/Flutter security overlays,
-  strict local-only automated checks, firebase-security-rules-auditor and
-  firestore-rules-author integration, Prove-It negative exploit tests, and
-  docs/security-history.md deferral tracking. Also triggered by /flow-security-audit.
+  Attacker-mindset threat modeling and local red-team security audit across
+  Design, Targeted, and Pre-Launch modes (/flow-security-audit).
 ---
 
 # Flow Security Audit (`/flow-security-audit`)
@@ -19,7 +15,7 @@ Run an attacker-mindset threat model or red-team security audit across designs, 
 
 1. **Read-Only Assessment by Default**: During **Steps 0–2**, NEVER create, edit, or delete application source code, config files, scripts, `.env*` files, CI workflows, or security rules. Only `<appDataDir>/brain/<conversation-id>/security_audit_report.md` may be written before the user selects a remediation scope (or chooses `Report Only` to record accepted risks in `docs/security-history.md`).
 2. **Strict Local-Only Safety Boundary**: NEVER scan, fuzz, probe, or send attack payloads to live production servers, staging URLs, or external third-party hosts. Active checks (dependency audits, secret/Git-history scans, negative exploit tests, emulator checks) are strictly restricted to local source code, `localhost` dev servers, and local emulators (e.g., Firestore Emulator). Never bypass CAPTCHAs, authentication gates, or environment boundaries.
-3. **Mandatory Specialist Delegation**: Whenever `firestore.rules` or `storage.rules` exist, read and apply the `firebase-security-rules-auditor` skill checklist during assessment. During remediation, **strictly delegate** any `firestore.rules` creation or modification to the `firestore-rules-author` subagent—never edit `firestore.rules` directly in the main agent.
+3. **Mandatory Specialist Delegation**: Whenever `firestore.rules` or `storage.rules` exist, read and apply the `firebase-security-rules-auditor` skill checklist during assessment. During remediation, **strictly delegate** any `firestore.rules` creation or modification to the `firestore-rules-author` subagent—never edit `firestore.rules` directly in the main agent. If `firestore-rules-author` is unavailable in the environment, stop and report the blocked `firestore.rules` steps rather than editing rules directly.
 4. **Evidence & Honesty**: Every `SEC-xxx` finding MUST cite verified `file:line` evidence (`file:///...#Lxx-Lyy`) observed directly in files or tool output, classify itself honestly as **`Exploitable Defect`**, **`Probable Risk`**, or **`Hardening Opportunity`**, rate **Severity (`Critical` / `High` / `Medium` / `Low` / `Info`)**, **Likelihood (`High` / `Medium` / `Low`)**, and **Effort (`S` / `M` / `L`)**, and never print raw secret values in reports (redact tokens/keys). Record any failed, timed-out, or skipped subagent lenses or automated scans explicitly under *Skipped / Incomplete Lenses & Coverage Gaps*.
 5. **Decision Memory (`docs/security-history.md`)**: Read `<workspace>/docs/security-history.md` if present. Respect previously accepted/deferred risks (noting their rationale and review date under *Previously Accepted / Deferred Risks*) unless the risk has newly worsened, expanded to a new entry point, or passed its review date.
 
@@ -60,11 +56,11 @@ Run an attacker-mindset threat model or red-team security audit across designs, 
 
 ### Mode 3 — Full Pre-Launch Red-Team Audit
 1. **Spawn 3 Parallel Zero-History Read-Only `research` Subagents**:
-   - Strip prior conversational reassurance or hypotheses ("we already fixed auth"). Give each subagent **only** its Red-Team Lens from [universal-redteam-lenses.md](references/universal-redteam-lenses.md), any active Stack Overlay (`web-firebase-security-overlay.md` / `android-flutter-security-overlay.md` / `firebase-security-rules-auditor`), the workspace path, and explicit adversarial instructions to *disprove* safety and cite verified `file:line` evidence:
-     - **Red-Team 1 — Auth, Access Control & Business-Logic Abuse**: Broken auth/sessions, IDOR, privilege escalation, server/Admin SDK rule bypass, webhook signature forgery, replay/race/double-spend, OAuth/reset flaws.
-     - **Red-Team 2 — Injection, Input Boundaries & AI/API Safety**: SQL/NoSQL/command injection, XSS, SSRF, path traversal & destructive derived paths, unsafe uploads/CSV formula injection, LLM prompt injection & excessive agency, CORS/CSP/cookies, error/PII leaks.
-     - **Red-Team 3 — Secrets, Supply Chain & Wallet-Drain / DoS Abuse**: Hardcoded & Git-history secrets, client-exposed keys (`VITE_*`/`REACT_APP_*`/Dart/Android), dependency CVEs & install-script risks, missing rate limits/quotas/App Check/pagination caps enabling SMS/AI/DB billing exhaustion.
-   - If any subagent fails, times out, or hits workspace limits, record that exact gap in *Skipped / Incomplete Lenses & Coverage Gaps*—never extrapolate or pretend it passed.
+   - Strip prior conversational reassurance or hypotheses ("we already fixed auth"). Give each subagent **only its assigned Red-Team Lens section** from [universal-redteam-lenses.md](references/universal-redteam-lenses.md), **only the matching Stack Overlay slice** (`web-firebase-security-overlay.md` / `android-flutter-security-overlay.md` / `firebase-security-rules-auditor`), the workspace path, and explicit adversarial instructions to *disprove* safety and cite verified `file:line` evidence:
+     - **Red-Team 1 — Auth, Access Control & Business-Logic Abuse** (`Model: "inherit"` — deep exploit-chain reasoning): Broken auth/sessions, IDOR, privilege escalation, server/Admin SDK rule bypass, webhook signature forgery, replay/race/double-spend, OAuth/reset flaws.
+     - **Red-Team 2 — Injection, Input Boundaries & AI/API Safety** (`Model: "inherit"` — deep boundary/prompt-injection reasoning): SQL/NoSQL/command injection, XSS, SSRF, path traversal & destructive derived paths, unsafe uploads/CSV formula injection, LLM prompt injection & excessive agency, CORS/CSP/cookies, error/PII leaks.
+     - **Red-Team 3 — Secrets, Supply Chain & Wallet-Drain / DoS Abuse** (`Model: "flash"` — fast pattern/config scan, unless user requests all-frontier): Hardcoded & Git-history secrets, client-exposed keys (`VITE_*`/`REACT_APP_*`/Dart/Android), dependency CVEs & install-script risks, missing rate limits/quotas/App Check/pagination caps enabling SMS/AI/DB billing exhaustion.
+   - If any subagent fails, times out, or hits workspace limits, record that exact gap in *Skipped / Incomplete Lenses & Coverage Gaps*—never extrapolate or pretend it passed. If all 3 subagents fail and no automated local scan ran, halt and report the coverage failure instead of offering remediation plan choices on an empty report.
 2. **Run Safe Local-Only Automated Checks** (strictly read-only & local):
    - **Dependency CVE Audit**: Run the detected package manager's native read-only audit against committed lockfiles (e.g., `npm audit --json` / `npm audit`, `pnpm audit`, `pip-audit`, `flutter pub outdated`, `dotnet list package --vulnerable`). **Never** run `npm audit fix --force` or modify lockfiles during assessment.
    - **Secret & Git-History Pattern Scan**: Scan source files, `.env*` examples/tracked files, and Git commit history (`git log -p` / `git grep` patterns for private keys, `BEGIN ... PRIVATE KEY`, `sk_live_`, `AIza`, Twilio `AC`/`SK` tokens, Bearer/JWT secrets) locally—**always redact** matched values in output (e.g., `AIza...REDACTED`).
@@ -77,20 +73,28 @@ Run an attacker-mindset threat model or red-team security audit across designs, 
 1. Read [security-report-template.md](references/security-report-template.md) and write `<appDataDir>/brain/<conversation-id>/security_audit_report.md` (`UserFacing: true`, `RequestFeedback: false`).
    - Translate every technical flaw into plain-English real-world impact (*account takeover, cross-user data leak, unauthorized admin action, SMS/AI wallet drain, or malicious file execution*).
    - For every `SEC-xxx` finding, include a concrete **Negative Verification Test** describing how a test will attempt the exploit and prove it is blocked.
-2. Call `ask_question` with clear remediation choices:
-   - `(Recommended) Plan Critical & High Fixes + Negative Exploit Tests`
-   - `Plan Full Hardening (All Findings + Defense-in-Depth)`
-   - `Report Only + Record Accepted Risks in docs/security-history.md`
+2. Call `ask_question` based on the active mode:
+   - **Mode 1 (Pre-Code Design Threat Model)**:
+     - `Update target spec (docs/specs/<slug>-requirements.md) with recommended NFR-* security controls`
+     - `Report Only + Record Accepted Risks in docs/security-history.md`
+     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero edits, waits for free-text reply, discusses freely, and returns to this gate or exits cleanly)*
+   - **Modes 2 & 3**:
+     - `(Recommended) Plan Critical & High Fixes + Negative Exploit Tests`
+     - `Plan Full Hardening (All Findings + Defense-in-Depth)`
+     - `Report Only + Record Accepted Risks in docs/security-history.md`
+     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero edits/plan drafting, waits for free-text reply, discusses freely, and returns to scope selection or exits cleanly)*
 
 ---
 
-## Step 3: Remediation Plan, Pre-Flight Git Tag, Negative Exploit Tests & History Sync
+## Step 3: Spec Update (Mode 1) or Remediation Plan, Git Tag & Negative Tests (Modes 2–3)
 
+- **If the user chooses `Update target spec` (Mode 1)**:
+  - Non-destructively append the agreed `NFR-*` security controls and abuse-case criteria to the target `docs/specs/<slug>-requirements.md` preserving immutable IDs and updating Revision History (no Git tags or code exploit tests when no codebase exists).
 - **If the user chooses `Report Only`**:
   - Confirm which risks (if any) the user explicitly accepts/defers (with rationale and suggested review date), create or append `<workspace>/docs/security-history.md`, and make zero code edits.
-- **If the user chooses remediation (`Critical & High` or `Full Hardening`)**:
-  1. **Mandatory Plan Approval Gate**: Write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`) including the 4-Point Foundation & Reuse Check, ordered file-by-file fixes, `firestore-rules-author` delegation steps (if `firestore.rules` changes), and **Prove-It Negative Exploit Tests** for every remediated `SEC-xxx` finding. Call `ask_question` (`"Do you approve this implementation plan?"`) and wait for explicit approval before editing any workspace file.
-  2. **Pre-Flight Git Restore Point**: After approval and *before* editing any workspace file, verify Git status and create an annotated restore tag (`git tag -a pre-security-YYYYMMDD -m "Restore point before flow-security-audit remediation"`). Push tags to remote **only** if explicitly requested by the user.
-  3. **Firestore Rules Delegation**: Delegate any `firestore.rules` creation or modification strictly to the `firestore-rules-author` subagent.
-  4. **Prove-It Negative Exploit Tests & Verification**: Write automated negative exploit tests (unit, API/Cloud Function, or local Firestore Emulator rules tests) that simulate each attack vector and assert rejection (`401`/`403`/`permission-denied`/validation error). Run the full static analyzer, linter, positive regression suite, and negative exploit tests, reporting exact pass/fail counts.
+- **If the user chooses remediation (`Critical & High` or `Full Hardening` in Modes 2–3)**:
+  1. **Mandatory Plan Approval Gate**: Follow `plugins/flow-research-resolve/rules/AGENTS.md` (including read-only Plan Mode handling): write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`) including the 4-Point Foundation & Reuse Check, ordered file-by-file fixes, `firestore-rules-author` delegation steps (if `firestore.rules` changes), and **Prove-It Negative Exploit Tests** for every remediated `SEC-xxx` finding. Call `ask_question` (`"Do you approve this implementation plan?"` with neutral `["Approve", "More to discuss"]`, or plain-text fallback if unavailable) and wait. On `"More to discuss"`, emit a brief plain-chat prompt (no cards, zero edits/commands), wait for free-text input, and then update/keep the plan or cancel before editing any workspace file.
+  2. **Post-Approval Pre-Flight Git Restore Point**: **Only after** explicit `Approve` and *before* editing any workspace file, verify Git status and create an annotated restore tag (`git tag -a pre-security-YYYYMMDD -m "Restore point before flow-security-audit remediation"`, disambiguating same-day collisions with `-HHMM` or `-2`). If the working tree has uncommitted edits, warn and confirm stashing/checkpointing first; if not a Git repo, warn and confirm before proceeding without a tag. Push tags to remote **only** if explicitly requested by the user.
+  3. **Firestore Rules Delegation**: Delegate any `firestore.rules` creation or modification strictly to the `firestore-rules-author` subagent (or stop and report blocked rules changes if unavailable).
+  4. **Prove-It Negative Exploit Tests & Verification**: Write automated negative exploit tests (unit, API/Cloud Function, or local Firestore Emulator rules tests) that simulate each attack vector and assert rejection (`401`/`403`/`permission-denied`/validation error). Run the full static analyzer, linter, positive regression suite, and negative exploit tests, reporting exact pass/fail counts; if remediation breaks baseline tests or fails verification, halt and offer user-confirmed rollback guidance to the restore tag.
   5. **Update `docs/security-history.md` & `docs/PROJECT_MAP.md`**: Record the audit date, mode, `pre-security-YYYYMMDD` tag, resolved `SEC-xxx` findings + negative test paths, and any explicitly accepted/deferred risks (with rationale and review date). Update `docs/PROJECT_MAP.md` only if structural files/modules were added, renamed, or moved.

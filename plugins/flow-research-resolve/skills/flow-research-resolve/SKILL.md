@@ -1,14 +1,8 @@
 ---
 name: flow-research-resolve
 description: >-
-  Deep read-only code investigation and plain-language solution exploration
-  workflow for existing codebases. Traces how a feature, bug, or workflow
-  currently works in code ("As-Is" mechanics with Mermaid diagrams and verified
-  file:line links), maintains a live Research & Resolution Board, compares 2-3
-  concrete solution options (blast radius, shared Front-Door reuse, regression
-  risk, and a recommended engineering option), and transitions cleanly into a
-  workspace resolution spec (docs/specs/<slug>-resolution.md) or directly into
-  an implementation_plan.md. Also triggered by /flow-research-resolve.
+  Read-only code trace ("As-Is" Mermaid flow + file:line evidence) and solution
+  comparison outputting a resolution spec or implementation plan (/flow-research-resolve).
 ---
 
 # Flow Research & Resolve (`/flow-research-resolve`)
@@ -24,10 +18,10 @@ Investigate how an existing feature, bug, or workflow actually works in code rig
   1. The live **Research & Resolution Board** artifact (`<appDataDir>/brain/<conversation-id>/research-resolution-board.md`)
   2. Upon user sign-off in **Step 4**, either:
      - **Wrap-Up Choice A**: `<workspace>/docs/specs/<slug>-resolution.md`
-     - **Wrap-Up Choice B**: `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (immediately followed by `ask_question` for user approval before any application code is touched)
+     - **Wrap-Up Choice B**: `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (immediately followed by `ask_question` with neutral `Approve` / `More to discuss` before any application code is touched)
 - **Read-Only Plan Mode Handling**:
   - During active research and discussion turns (Steps 0–3), if Antigravity's read-only Plan Mode hook denies `write_file` for `research-resolution-board.md`, present the structured Board inline in chat so Plan Mode stays active until Step 4.
-  - At **Step 4 Choice B**, if Plan Mode denies `write_file` for `implementation_plan.md`, perform the strict **Artifact-Only `exit_plan_mode` Hand-Off**: instruct the execution turn to **ONLY** write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`), make zero workspace edits or shell commands, and end the turn so `implementation_plan.md` opens in the left-hand Artifacts column for user review. **NEVER** call `exit_plan_mode` to start code/workspace execution before explicit user approval.
+  - At **Step 4 Choice B**, if Plan Mode denies `write_file` for `implementation_plan.md`, perform the strict **Artifact-Only `exit_plan_mode` Hand-Off**: instruct the execution turn to **ONLY** write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`) AND immediately call `ask_question` (`"Do you approve this implementation plan?"` with `["Approve", "More to discuss"]`, or plain-text fallback if unavailable), make zero workspace edits or shell commands, and end the turn so `implementation_plan.md` opens in the left-hand Artifacts column for user review. Stay strictly read-only through any `"More to discuss"` pause (re-entering Plan Mode if supported; inline fallback if `write_file`/`exit_plan_mode` fails), and **NEVER** start execution before explicit `Approve`.
 
 ---
 
@@ -46,12 +40,11 @@ Use `ask_question` as the primary interactive UI across Steps 0, 2, 3, and 4 ins
 1. **Verify Active Codebase Workspace**:
    - Check `<user_information>` for an active project workspace folder.
    - If **no workspace is open** (or the workspace has no code to investigate): Stop immediately, explain that `/flow-research-resolve` investigates existing project code (whereas `/flow-discuss-design` handles greenfield app design), and ask the user to open the target project workspace first.
-2. **Consult Fast-Path Lookup Tables & Multi-Package Roots First**:
+2. **Consult Fast-Path Registries & Multi-Package Roots First**:
    - Before running broad filesystem or grep searches, inspect the project's fast-lookup files if present:
-     - `GEMINI.md` (**Screen ID Lookup Table** `SCR-xxx` / `W-SCR-xxx` and **Shared Capabilities Registry**)
-     - `DEBUG_SCREEN_ID_MAP.csv`
-     - `~/.gemini/config/rules/screen_id_navigation.md` (when working in `FitLog`, `BiteLog`, or `log_core`)
-     - `docs/specs/` (existing requirements or resolution specs) and `docs/audit-history.md`
+     - `docs/PROJECT_MAP.md` first (`SCR-001`+ screens, Shared Front-Door modules, and Smart Doc Index)
+     - `GEMINI.md` (**Screen ID Lookup Table** and **Shared Capabilities Registry**) and `docs/specs/`
+     - Legacy/workspace-specific maps only if present (e.g., `DEBUG_SCREEN_ID_MAP.csv` or `W-SCR-xxx` web screen IDs)
    - **Sibling Shared Package Awareness**: If the workspace imports a sibling shared package (such as `../log_core` in `FitLog`/`BiteLog` or a monorepo shared package), include the shared package in your read-only trace whenever execution or shared Front Doors cross package boundaries.
 3. **Verify Target Clarity**:
    - **Default (Trace First)**: If the user's prompt identifies a screen (`SCR-xxx`), feature, symptom, file, or workflow well enough to locate in code, proceed immediately to **Step 1** without asking preliminary questions.
@@ -93,7 +86,7 @@ Before writing your first substantive explanation, trace the relevant execution 
      - **Blast Radius (Files & Shared Front Doors Impacted)**: Specific files, `SCR-xxx` screens, shared modules (`GEMINI.md` / `log_core`), or schemas/rules affected.
      - **Trade-Offs & Regression Risk**: Pros, cons, and what existing behavior must be protected (`Low` / `Medium` / `High` regression risk).
    - **Engineering Stewardship (`(Recommended)` Badge)**:
-     - Highlight **one option as `(Recommended)`** with a one-sentence plain-English *"Why"* whenever an option clearly wins on engineering best practices (per `~/.gemini/config/rules/architecture_guardrails.md`: reusing an existing Shared Front Door, using explicit state unions instead of extra booleans, protecting async concurrency/idempotency, or minimizing regression blast radius).
+     - Highlight **one option as `(Recommended)`** with a one-sentence plain-English *"Why"* whenever an option clearly wins on engineering best practices (per `plugins/flow-refactor-audit/rules/AGENTS.md`: reusing an existing Shared Front Door, using explicit state unions instead of extra booleans, protecting async concurrency/idempotency, or minimizing regression blast radius).
      - Stay **neutral** on purely product or UX trade-offs so the user decides the desired user experience.
 4. **Present Findings & Launch Clickable Decision Cards**:
    - Do **not** repeat the entire Board verbatim in chat (unless read-only Plan Mode denied `write_file`), but **do** present a full plain-language explanation of the "As-Is" mechanics, Mermaid/Board context, option trade-offs & blast radius, and a concise mirrored summary of your questions in chat right above an `ask_question` call (1 Solution Option picker card + 1–3 focused decision questions, up to 4 cards total; drop to 1 card if a foundational choice gates everything downstream).
@@ -108,14 +101,14 @@ Conduct a focused back-and-forth discussion using the **Interactive Clickable Qu
    - Whenever a question arises during discussion (*"What else calls that method?"*, *"Does the backup restore or Wear OS companion touch this state?"*, *"Does the SDK support X?"*), **automatically run a targeted read-only code trace or `search_web` technical documentation lookup** right away.
    - Update `research-resolution-board.md` with the newly verified findings and `file:line` citations (or note the update inline in chat if read-only Plan Mode blocks `write_file`).
 2. **Steward the 4-Point Foundation & Reuse Check**:
-   - As the user converges on a preferred option, verify and fill in the **4-Point Foundation & Reuse Check** on the Board (matching the always-on `rules/AGENTS.md` plan approval rule and `~/.gemini/config/rules/implementation_protocol.md`):
-     1. *Shared Front Doors & UI Consistency* (`GEMINI.md` Shared Capabilities Registry, central Theme/UI kit, shared packages like `log_core`)
+   - As the user converges on a preferred option, verify and fill in the **4-Point Foundation & Reuse Check** on the Board (matching the always-on `plugins/flow-research-resolve/rules/AGENTS.md` plan approval rule):
+     1. *Shared Front Doors & UI Consistency* (`docs/PROJECT_MAP.md` / `GEMINI.md` Shared Capabilities Registry, central Theme/UI kit, shared packages like `log_core`)
      2. *Screen / Workflow States* (happy path, empty, loading/saving, error, explicit state unions)
      3. *Interruptions, Concurrency & Idempotency* (Back/dismiss mid-flow, double-tap/re-entrancy, offline/retry safety, background sync)
-     4. *Evolution, Backward Compatibility & Security Sync* (clean refactoring vs. bolting on flags, DB/backup compatibility, `firestore-rules-author` delegation if Firestore rules change, `GEMINI.md` / `DEBUG_SCREEN_ID_MAP.csv` updates)
+     4. *Evolution, Backward Compatibility & Security Sync* (clean refactoring vs. bolting on flags, DB/backup compatibility, `firestore-rules-author` delegation if Firestore rules change, `docs/PROJECT_MAP.md` / `GEMINI.md` updates, and legacy `DEBUG_SCREEN_ID_MAP.csv` only if present)
    - Use `is_multi_select: true` on `ask_question` cards whenever multiple edge cases, states, or behaviors apply together; fall back to plain text *only* for open-ended prompts with no sensible preset options.
 3. **Proactive Readiness Check**:
-   - As soon as the "As-Is" mechanics are clear and the user has selected (or converged on) a solution approach, include a clickable readiness card via `ask_question` offering Wrap-Up **Choice B** (generate `implementation_plan.md`), Wrap-Up **Choice A** (save `docs/specs/<slug>-resolution.md`), or `Keep exploring`.
+   - As soon as the "As-Is" mechanics are clear and the user has selected (or converged on) a solution approach, include a clickable readiness card via `ask_question` offering **`Save resolution spec`** (Choice A), **`Generate implementation_plan.md`** (Choice B), or **`More to discuss`** (which emits a brief plain-chat prompt with no `ask_question` cards and zero edits, waits for the user's free-text reply, discusses freely, and returns cleanly when ready).
 
 ---
 
@@ -127,14 +120,14 @@ When the user confirms the chosen solution, present the **Choice A** vs. **Choic
 - Best when the user wants a permanent, version-controlled technical resolution record in the repository or plans to run `/plan` in a separate session.
 - Read [resolution-template.md](references/resolution-template.md) and write `<workspace>/docs/specs/<slug>-resolution.md` (creating `docs/specs/` if needed).
 - Preserve all verified "As-Is" `file:line` citations, the Mermaid flow diagram, the locked solution design, exact file touchpoints, the 4-point Foundation & Reuse Check, verification cases, and any remaining open questions.
-- Provide a clickable link to `docs/specs/<slug>-resolution.md` and note that `/plan` can now be run against it at any time.
+- Provide a clickable link to `docs/specs/<slug>-resolution.md` and note that `/plan` can now be run against it at any time (in long sessions, run `/compact keep docs/specs/<slug>-resolution.md, chosen option, and touchpoint paths` in CLI or start `/plan` in a fresh chat referencing `@docs/specs/<slug>-resolution.md`).
 
 ### Choice B: Generate `implementation_plan.md` Directly (Ready to Build Now)
 - Best when the user wants to move immediately into implementation after approving the plan.
-- Read [resolution-template.md](references/resolution-template.md) (Section 2), the always-on `rules/AGENTS.md` plan approval rule, and `~/.gemini/config/rules/implementation_protocol.md`.
-- Write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`). If read-only Plan Mode denies `write_file`, perform the strict **Artifact-Only `exit_plan_mode` Hand-Off**: instruct the execution turn to **ONLY** write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`) with zero workspace file edits or shell commands, and end the turn so it opens in the left-hand Artifacts column for review. Ensure `implementation_plan.md` contains:
+- Read [resolution-template.md](references/resolution-template.md) (Section 2) and the always-on `plugins/flow-research-resolve/rules/AGENTS.md` plan approval rule.
+- Write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`). If read-only Plan Mode denies `write_file`, perform the strict **Artifact-Only `exit_plan_mode` Hand-Off**: instruct the execution turn to **ONLY** write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`) AND immediately call `ask_question` (`"Do you approve this implementation plan?"` with neutral `["Approve", "More to discuss"]`, or plain-text fallback if unavailable) with zero workspace file edits or shell commands, and end the turn so it opens in the left-hand Artifacts column for review. Ensure `implementation_plan.md` contains:
   1. Brief **"As-Is" Root Cause / Architecture Context** (with key `file:line` citations from the Board)
   2. The **4-Point Foundation & Reuse Check**
   3. **Ordered File-by-File Implementation Steps** (sequenced `shared_core -> app` when multi-package, and delegating any `firestore.rules` changes to `firestore-rules-author`)
-  4. **Verification & Regression Test Plan** (including characterization tests if refactoring fragile under-tested code, plus `GEMINI.md` / `DEBUG_SCREEN_ID_MAP.csv` sync)
-- **Immediately call `ask_question`**: `"Do you approve this implementation plan?"` with `"(Recommended) Approve"` and `"Request changes"`, and **STOP AND WAIT** — **NEVER** call `exit_plan_mode` to start code/workspace execution or modify any workspace files until the user explicitly approves in a subsequent turn (even after a `/grill-me` interview).
+  4. **Verification & Regression Test Plan** (including characterization tests if refactoring fragile under-tested code, plus `docs/PROJECT_MAP.md` / `GEMINI.md` sync)
+- **Immediately call `ask_question`**: `"Do you approve this implementation plan?"` with neutral 2 options `["Approve", "More to discuss"]` (no `(Recommended)` badge, plain-text fallback if `ask_question` is unavailable), and **STOP AND WAIT**. If `"More to discuss"` is selected, emit a brief plain-chat prompt (no cards, zero workspace edits or shell commands; re-enter Plan Mode if supported), wait for the user's free-text reply, discuss freely, and then update or keep the plan and re-present the approval gate, switch to Choice A (`docs/specs/<slug>-resolution.md`), or cancel. **NEVER** execute workspace edits until explicit `Approve` arrives in a subsequent turn (even after `/grill-me`).
