@@ -49,6 +49,8 @@ flowchart LR
     A -.->|"Doc Index\nreminder"| M
 ```
 
+> **Presentation & Quick-Reference Flowchart**: Download or embed the full mode-by-mode slide diagram in vector ([`docs/flow-skills-modes-flowchart.svg`](docs/flow-skills-modes-flowchart.svg)) or 4K PNG ([`docs/flow-skills-modes-flowchart.png`](docs/flow-skills-modes-flowchart.png)) format.
+
 ---
 ## Repository Directory Structure
 
@@ -57,6 +59,9 @@ Gemini-Skills/
 ├── README.md                                          # Suite overview & usage guide
 ├── .gitignore
 ├── docs/
+│   ├── PROJECT_MAP.md                                 # Low-token module & spec routing index
+│   ├── flow-skills-modes-flowchart.svg                # 16:9 vector workflow & modes reference chart
+│   ├── flow-skills-modes-flowchart.png                # 4K (3840x2160) raster presentation export
 │   └── specs/
 │       ├── flow-discuss-design-requirements.md          # Spec for /flow-discuss-design
 │       ├── flow-spec-check-requirements.md              # Spec for /flow-spec-check

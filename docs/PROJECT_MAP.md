@@ -36,6 +36,7 @@
 | Doc Path | 1-Line Summary | Read ONLY When... |
 | :--- | :--- | :--- |
 | `README.md` | Suite overview, `/flow-*` diagram, folder tree, sync commands, and Quota, Caching & Plugin Hygiene Playbook. | Onboarding, adding/renaming a plugin, or reviewing caching/quota/plugin hygiene practices. |
+| `docs/flow-skills-modes-flowchart.svg` | Widescreen `16:9` vector reference flowchart (plus `docs/flow-skills-modes-flowchart.png` 4K PNG export) mapping all 7 `/flow-*` skills, their modes/paths, and launch triggers. | Presenting, referencing, or updating `/flow-*` skill modes and workflow routing diagrams. |
 | `docs/specs/flow-discuss-design-requirements.md` | Requirements spec for `/flow-discuss-design` collaborative design & spec export workflow. | Modifying, revising, or auditing `plugins/flow-discuss-design/`. |
 | `docs/specs/flow-spec-check-requirements.md` | Requirements spec for `/flow-spec-check` Goldfish stress-test, drift check, doubt diff & Floor Guard rule. | Modifying, revising, or auditing `plugins/flow-spec-check/`. |
 | `docs/specs/flow-research-resolve-requirements.md` | Requirements spec for `/flow-research-resolve` code investigation & solution exploration workflow. | Modifying, revising, or auditing `plugins/flow-research-resolve/`. |
