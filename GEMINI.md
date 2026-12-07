@@ -11,7 +11,7 @@
 - **Spec Traceability**: Keep requirements IDs immutable when revising `docs/specs/*-requirements.md` and keep `README.md` in sync when adding/removing plugins.
 
 ## Low-Token Search Discipline & Routing
-1. **Check `docs/PROJECT_MAP.md` FIRST** before listing directories, running broad codebase greps, or opening docs in `docs/specs/`.
+1. **Check `docs/PROJECT_MAP.md` FIRST** before listing directories, running broad codebase greps, or opening docs in `docs/specs/` (except active `/flow-debug` error-anchor lookups or bounded live probes).
 2. Jump straight to the mapped shared module or plugin entry point listed in `docs/PROJECT_MAP.md`.
 3. Open a spec in `docs/specs/` **only** when its `"Read ONLY When..."` trigger in the **Smart Doc Index** matches your current task.
 4. Auto-update `docs/PROJECT_MAP.md` **only** on structural changes (new/renamed/deleted plugins, shared scripts, or specs)—using 1-line table rows, current truth only, verified disk paths, and staying under ~200 lines.

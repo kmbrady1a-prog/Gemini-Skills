@@ -15,6 +15,7 @@
 | `Flow Refactor Audit Plugin` | `plugins/flow-refactor-audit/skills/flow-refactor-audit/SKILL.md` | Core `/flow-refactor-audit` 17-lens architectural audit workflow (lenses & report template in `references/`). |
 | `Flow Security Audit Plugin` | `plugins/flow-security-audit/skills/flow-security-audit/SKILL.md` | Core `/flow-security-audit` 3-mode attacker red-team & local exploit verification workflow (lenses & overlays in `references/`). |
 | `Flow Project Map Plugin` | `plugins/flow-project-map/skills/flow-project-map/SKILL.md` | Core `/flow-project-map` 3-mode setup/audit skill (templates in `references/`). |
+| `Flow Debug Plugin` | `plugins/flow-debug/skills/flow-debug/SKILL.md` | Core `/flow-debug` fast-start bug triage workflow (manifest: `plugins/flow-debug/plugin.json`, cold-path playbook in `references/`). |
 | `Global Project Map Rule` | `plugins/flow-project-map/rules/AGENTS.md` | Always-on Antigravity rule for workspace auto-detection, low-token routing, and 4-guardrail auto-updates. |
 | `Global Plan Approval Gate Rule` | `plugins/flow-research-resolve/rules/AGENTS.md` | Always-on Antigravity rule requiring a reviewable Implementation Plan, 4-point check, neutral `Approve` / `More to discuss` gate, and Artifact-Only `exit_plan_mode` hand-off before execution. |
 | `Global Execution Floor Guard Rule` | `plugins/flow-spec-check/rules/AGENTS.md` | Always-on Antigravity rule enforcing Floor Guard, Evidence-Before-Done, Prove-It/Stop-the-Line, Thin Slices, and Anti-Rationalization. |
@@ -41,3 +42,4 @@
 | `docs/specs/flow-refactor-audit-requirements.md` | Requirements spec for `/flow-refactor-audit` 17-lens audit & phased execution workflow. | Modifying, revising, or auditing `plugins/flow-refactor-audit/`. |
 | `docs/specs/flow-security-audit-requirements.md` | Requirements spec for `/flow-security-audit` red-team audit, local-only safety boundary & overlays. | Modifying, revising, or auditing `plugins/flow-security-audit/`. |
 | `docs/specs/flow-project-map-requirements.md` | Requirements spec for `/flow-project-map` global rule, 2-file Context Kit, `SCR-001` standard, and guardrails. | Modifying, revising, or auditing `plugins/flow-project-map/` or its reminder tie-ins. |
+| `docs/specs/flow-debug-requirements.md` | Requirements spec for `/flow-debug` fast-start bug triage, 4-line Diagnosis Card, auto-escalation, and rule carve-outs. | Modifying, revising, or auditing `plugins/flow-debug/` or implementing its rule carve-outs. |

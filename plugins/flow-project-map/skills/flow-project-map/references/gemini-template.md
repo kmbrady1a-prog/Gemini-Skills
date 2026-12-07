@@ -27,7 +27,7 @@ Keep `GEMINI.md` strictly concise (**~100–120 lines max**). Store detailed scr
 - Shared cards/dialogs used across multiple screens live once under **Shared "Front-Door" Modules & Components** in `docs/PROJECT_MAP.md`.
 
 ## Low-Token Search Discipline & Routing
-1. **Check `docs/PROJECT_MAP.md` FIRST** before listing directories, running broad codebase greps, or opening docs in `docs/specs/`.
+1. **Check `docs/PROJECT_MAP.md` FIRST** before listing directories, running broad codebase greps, or opening docs in `docs/specs/` (except active `/flow-debug` error-anchor lookups or bounded live probes).
 2. Jump straight to the mapped Screen ID, sub-view, or shared module path listed in `docs/PROJECT_MAP.md`.
 3. Open a spec in `docs/specs/` **only** when its `"Read ONLY When..."` trigger in the **Smart Doc Index** matches your current task.
 4. Auto-update `docs/PROJECT_MAP.md` **only** on structural changes (new/renamed/deleted screens, notable sub-views, shared modules, or specs)—using 1-line table rows, current truth only, verified disk paths, and staying under ~200 lines.
@@ -43,7 +43,7 @@ When onboarding a repository that already has a `GEMINI.md`, **preserve all exis
 ---
 
 ## Low-Token Search Discipline & Project Map (`flow-project-map`)
-1. **Consult `docs/PROJECT_MAP.md` FIRST** before running broad directory listings, codebase-wide greps, or opening files in `docs/specs/`.
+1. **Consult `docs/PROJECT_MAP.md` FIRST** before running broad directory listings, codebase-wide greps, or opening files in `docs/specs/` (except active `/flow-debug` error-anchor lookups or bounded live probes).
 2. Resolve Screen IDs (`SCR-001`+), parent-owned sub-views (cards/modals), and shared "Front-Door" modules directly from `docs/PROJECT_MAP.md`.
 3. Open specs in `docs/specs/` **only** when their `"Read ONLY When..."` trigger in the **Smart Doc Index** matches your task.
 4. Keep `docs/PROJECT_MAP.md` current automatically **only** on structural changes (new/renamed/deleted screen, sub-view, shared module, or spec): use 1-line table rows, replace/remove stale rows (current truth only), verify paths exist on disk, and keep the map <= ~200 lines.

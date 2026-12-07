@@ -12,6 +12,7 @@ All skills in this repository follow the **`/flow-*` prefix standard** so typing
 | :--- | :--- | :--- | :--- |
 | **`/flow-discuss-design`** | [`plugins/flow-discuss-design/`](plugins/flow-discuss-design/) | **Product & Feature Requirements Discovery**: Plain-language design interview, engineering best-practice stewardship, live Requirements Board, user-controlled external research, and traceable `docs/specs/<slug>-requirements.md` output ready for `/flow-spec-check` or `/plan`. | [`docs/specs/flow-discuss-design-requirements.md`](docs/specs/flow-discuss-design-requirements.md) |
 | **`/flow-spec-check`** | [`plugins/flow-spec-check/`](plugins/flow-spec-check/) | **Goldfish Spec Stress-Test, Spec Drift & Execution Floor Guard**: Always-on `rules/AGENTS.md` Floor Guard & Evidence-Before-Done discipline + 3-mode verification (*Goldfish Spec Stress-Test*, *Spec-vs-Code Drift & Floor Check*, *High-Stakes Doubt Diff Check*). | [`docs/specs/flow-spec-check-requirements.md`](docs/specs/flow-spec-check-requirements.md) |
+| **`/flow-debug`** | [`plugins/flow-debug/`](plugins/flow-debug/) | **Fast-Start Bug Triage & Minimal Fixes**: Anchor-First routing (`<= 4` reads), bounded live probes for silent UI bugs, 4-line Diagnosis Card + 1-click confirmation (skipping `implementation_plan.md`), Prove-It verification, 2-attempt circuit breaker, and automatic escalation to `/flow-research-resolve` (`<= 2` prod files). | [`docs/specs/flow-debug-requirements.md`](docs/specs/flow-debug-requirements.md) |
 | **`/flow-research-resolve`** | [`plugins/flow-research-resolve/`](plugins/flow-research-resolve/) | **Deep Code Research, Solution Exploration & Global Plan Approval Gate**: Always-on `rules/AGENTS.md` approval gate + read-only code trace ("As-Is" Mermaid flow + `file:line` links), source-driven version checks, 2–3 concrete solution options, and `docs/specs/<slug>-resolution.md` or direct `implementation_plan.md` output. | [`docs/specs/flow-research-resolve-requirements.md`](docs/specs/flow-research-resolve-requirements.md) |
 | **`/flow-refactor-audit`** | [`plugins/flow-refactor-audit/`](plugins/flow-refactor-audit/) | **17-Lens Architectural & Health Audit**: Stack-agnostic 17-lens audit (plus Android/Flutter and Web/Firestore overlays) with 3 modes (*Module Lock-In*, *Pit-Stop*, *Deep Overhaul*), 4 parallel read-only specialist subagents, plain-English reports, Git restore tags, characterization tests, and phased execution. | [`docs/specs/flow-refactor-audit-requirements.md`](docs/specs/flow-refactor-audit-requirements.md) |
 | **`/flow-security-audit`** | [`plugins/flow-security-audit/`](plugins/flow-security-audit/) | **Attacker-Mindset Red-Team & Local Security Audit**: 3 modes (*Design Threat Model*, *Targeted Red-Team Check*, *Full Pre-Launch Audit*) with zero-history Red-Team subagents, Web/Firebase & Android/Flutter overlays, strict local-only safety boundary, `firestore-rules-author` delegation, and Prove-It negative exploit tests. | [`docs/specs/flow-security-audit-requirements.md`](docs/specs/flow-security-audit-requirements.md) |
@@ -28,12 +29,14 @@ All skills in this repository follow the **`/flow-*` prefix standard** so typing
 
 ---
 
-## How the 6 Skills Fit Together
+## How the 7 Skills Fit Together
 
 ```mermaid
 flowchart LR
     M["/flow-project-map\n(Shared Low-Token Project Map,\nSCR-001 IDs & Smart Doc Index)"] --> A["/flow-discuss-design\n(What to build:\nProduct & Feature Specs)"]
     M --> B["/flow-research-resolve\n(How code works now &\nbest technical solution)"]
+    M --> D["/flow-debug\n(Fast-Start Bug Triage,\n4-Line Card & <= 2 Prod Files)"]
+    D -.->|"3+ prod files, Front Door,\nor unclear"| B
     A --> SC1["/flow-spec-check (Mode 1)\n(Goldfish Spec Stress-Test)"]
     A --> SA1["/flow-security-audit (Mode 1)\n(Design Threat Model)"]
     SC1 --> P["/plan & Build\n(Protected by Execution Floor Guard)"]
@@ -60,8 +63,16 @@ Gemini-Skills/
 │       ├── flow-research-resolve-requirements.md        # Spec for /flow-research-resolve
 │       ├── flow-refactor-audit-requirements.md          # Spec for /flow-refactor-audit
 │       ├── flow-security-audit-requirements.md          # Spec for /flow-security-audit
-│       └── flow-project-map-requirements.md             # Spec for /flow-project-map
+│       ├── flow-project-map-requirements.md             # Spec for /flow-project-map
+│       └── flow-debug-requirements.md                   # Spec for /flow-debug
 ├── plugins/
+│   ├── flow-debug/                                      # Standalone plugin bundle (zero always-on rules)
+│   │   ├── plugin.json
+│   │   ├── README.md
+│   │   ├── assets/logo.svg
+│   │   └── skills/flow-debug/
+│   │       ├── SKILL.md
+│   │       └── references/cold-paths.md
 │   ├── flow-discuss-design/                             # Standalone plugin bundle
 │   │   ├── plugin.json
 │   │   ├── README.md
@@ -155,7 +166,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction P
 Antigravity re-sends your active prefix (system prompt, enabled MCP tools, `always_on` rules, skill descriptions, and conversation history) on every turn. Keeping that prefix stable enables Gemini prompt caching (~90–95% savings), while bloated always-on context or cache breaks can burn **4×** more of a 5-hour quota for the same work:
 
 ### 5 Daily Habits for Maximum Quota Efficiency
-1. **Monitor & Right-Size Effort**: Check remaining quota and token breakdown with `/usage` and `/context` (CLI) or Settings (App). Use `/effort` (`low` / `medium` / `high` / `extra`) matched to task complexity instead of running maximum thinking on routine edits.
+1. **Monitor & Right-Size Effort**: Check remaining quota and token breakdown with `/usage` and `/context` (CLI) or Settings (App). Use `/effort` (`low` / `medium` / `high` / `extra`) matched to task complexity instead of running maximum thinking on routine edits (pair `/flow-debug` with `Low` or `Medium` thinking effort for routine bugs).
 2. **Keep Long Chats Clean & Cache-Warm**: Reference exact targets with `@file` or `Ctrl+L` (`Cmd+L` on macOS) instead of letting the agent search blindly (`docs/PROJECT_MAP.md` automates this across sessions). Use `/btw <question>` for side questions that shouldn't pollute main history, and **Hover → Undo to this point** when a branch goes wrong instead of arguing over bad turns.
 3. **Compact Deliberately at Milestones**: Turn off automatic compaction surprises when working in CLI and trigger `/compact` explicitly at natural handoffs (after exporting a spec in `/flow-discuss-design`, saving a resolution in `/flow-research-resolve`, or between `/flow-refactor-audit` phases)—e.g.:
    `/compact keep the key decisions, modified file paths, and failing tests, then do the next step`
@@ -167,6 +178,6 @@ Toggling plugins or MCP servers *mid-chat* breaks prompt caching—adjust them *
 
 | Category | Installed Plugins | Guidance |
 | :--- | :--- | :--- |
-| **Core Always-On** | `flow-project-map`, `flow-discuss-design`, `flow-spec-check`, `flow-research-resolve`, `flow-refactor-audit`, `flow-security-audit` | Keep enabled across projects; `always_on` rules are trimmed to lean core invariants + `model_decision` topic rules. |
+| **Core Always-On** | `flow-project-map`, `flow-discuss-design`, `flow-spec-check`, `flow-research-resolve`, `flow-refactor-audit`, `flow-security-audit`, `flow-debug` | Keep enabled across projects; `flow-debug` adds zero always-on rules, and remaining `always_on` rules are trimmed to lean core invariants + `model_decision` topic rules. |
 | **Stack-Specific (Toggle Between Chats)** | `firebase`, `chrome-devtools-plugin`, `android-cli-plugin`, `flutter`, `modern-web-guidance-plugin`, `gemini-api` *(has MCP)*, `google-antigravity-sdk`, `gdrive` | Enable only when working on that stack (especially `gemini-api` with its MCP tool schema and `firebase` with its 2.5 KB always-on rule) to shrink per-turn prompt & tool overhead. |
 | **On-Demand Specialty** | `deep-research`, `gemini-frontend-design` | Low baseline cost (`SKILL.md` descriptions only, no always-on rules or MCPs); toggle off if you rarely use them. |

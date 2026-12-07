@@ -6,7 +6,7 @@
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Trace how an existing feature works in code right now and help me evaluate ways to change or extend it",
-    "Investigate why a bug or unexpected behavior is happening in our code and discuss the cleanest fix",
+    "Investigate a complex, multi-file, or ambiguous bug in our code and compare the cleanest fix options (use /flow-debug for obvious 1-2 file errors)",
     "Map out a complex workflow or bottleneck in our codebase and compare better architectural solutions"
   ]
 }

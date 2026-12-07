@@ -9,6 +9,8 @@ description: >-
 
 Investigate how an existing feature, bug, or workflow actually works in code right now, explain the "As-Is" mechanics in plain language with visual flows and verified `file:line` citations, collaboratively evaluate concrete solution options, and transition cleanly to a workspace resolution spec or a direct `implementation_plan.md`.
 
+*(Note: For obvious, localized `<= 2` production-file error messages, stack traces, build/lint errors, or failing tests, use **`/flow-debug`** instead for Anchor-First fast triage.)*
+
 ---
 
 ## Hard Guardrail: 100% Read-Only During Research & Discussion
@@ -63,7 +65,7 @@ Before writing your first substantive explanation, trace the relevant execution 
    - **Data & External Boundary**: Repository / SQLite / Firestore / REST API / hardware or OS bridge.
 2. **Adapt the Investigation Lens to the User's Scenario**:
    - **Mode A — Feature Change / Extension**: Trace how the feature works today, which shared Front Doors (`GEMINI.md`) it uses, where state and data live, and what constraints or coupling affect the desired change.
-   - **Mode B — Bug / Unexpected Behavior**: Trace the exact symptom back through state transitions, async concurrency guards (`RequestGuard`, `AsyncSerialQueue`, `AbortController`, listeners), error handling, and data queries/writes to isolate the verified root cause.
+   - **Mode B — Complex / Multi-File Bug or Unexpected Behavior**: *(For obvious `<= 2` production-file errors or failing tests, defer to `/flow-debug`.)* Trace the exact symptom back through state transitions, async concurrency guards (`RequestGuard`, `AsyncSerialQueue`, `AbortController`, listeners), error handling, and data queries/writes to isolate the verified root cause.
    - **Mode C — Complex Workflow / Architectural Bottleneck**: Map the end-to-end data and state lifecycle across modules, pinpointing duplicated logic, layer-boundary leaks, or state-machine fragility.
 3. **Source-Driven Doc Verification**:
    - Before relying on framework/SDK behavior or recommending version-sensitive fixes, check exact installed versions in workspace manifests (`pubspec.yaml`, `package.json`, `pyproject.toml`, `build.gradle*`, etc.) and verify official docs via `search_web` rather than trusting stale memory.

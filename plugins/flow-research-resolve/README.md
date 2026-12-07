@@ -7,7 +7,8 @@ An Antigravity plugin for **deep read-only code investigation and plain-language
 | Command | When to Use It | Primary Focus |
 | :--- | :--- | :--- |
 | **`/flow-discuss-design`** | Greenfield apps, brand-new features, or product spec revisions | *"What should we build?"* — Plain-language product requirements (`REQ-*`/`NFR-*`) exported to `docs/specs/<slug>-requirements.md`. |
-| **`/flow-research-resolve`** | Changing an existing feature, diagnosing a bug, or untangling a complex workflow in code | *"How does the code work right now, and how should we change/fix it?"* — Deep read-only code trace, visual "As-Is" flow, and 2–3 concrete solution options leading to `docs/specs/<slug>-resolution.md` or directly to `implementation_plan.md`. |
+| **`/flow-debug`** | Obvious error messages, stack traces, build/lint errors, or failing tests (`<= 2` prod files) | *"What broke here and what's the minimal fix?"* — Anchor-First fast triage, 4-line Diagnosis Card, and 1-click confirmation (escalating complex bugs here). |
+| **`/flow-research-resolve`** | Changing an existing feature, diagnosing a complex/multi-file/ambiguous bug, or untangling a workflow in code | *"How does the code work right now, and how should we change/fix it?"* — Deep read-only code trace, visual "As-Is" flow, and 2–3 concrete solution options leading to `docs/specs/<slug>-resolution.md` or directly to `implementation_plan.md`. |
 | **`/flow-refactor-audit`** | Periodic Pit-Stop health checks, Module Lock-In hardening, or full Deep-Overhaul sweeps | *"Where is our codebase fragile or drifting from standards?"* — 17-lens architectural, state-machine, concurrency, and security audit. |
 
 ## Key Capabilities
