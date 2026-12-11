@@ -17,6 +17,7 @@ All skills in this repository follow the **`/flow-*` prefix standard** so typing
 | **`/flow-refactor-audit`** | [`plugins/flow-refactor-audit/`](plugins/flow-refactor-audit/) | **17-Lens Architectural & Health Audit**: Stack-agnostic 17-lens audit (plus Android/Flutter and Web/Firestore overlays) with 3 modes (*Module Lock-In*, *Pit-Stop*, *Deep Overhaul*), 4 parallel read-only specialist subagents, plain-English reports, Git restore tags, characterization tests, and phased execution. | [`docs/specs/flow-refactor-audit-requirements.md`](docs/specs/flow-refactor-audit-requirements.md) |
 | **`/flow-security-audit`** | [`plugins/flow-security-audit/`](plugins/flow-security-audit/) | **Attacker-Mindset Red-Team & Local Security Audit**: 3 modes (*Design Threat Model*, *Targeted Red-Team Check*, *Full Pre-Launch Audit*) with zero-history Red-Team subagents, Web/Firebase & Android/Flutter overlays, strict local-only safety boundary, `firestore-rules-author` delegation, and Prove-It negative exploit tests. | [`docs/specs/flow-security-audit-requirements.md`](docs/specs/flow-security-audit-requirements.md) |
 | **`/flow-project-map`** | [`plugins/flow-project-map/`](plugins/flow-project-map/) | **Low-Token Project Continuity & Routing Kit**: Always-on global rule + 3-mode skill (*New Project Scaffold*, *Existing Project Scan*, *Health Check / Prune*) maintaining `GEMINI.md` + `docs/PROJECT_MAP.md` with standardized `SCR-001` IDs, parent-owned sub-views, shared Front-Door modules, and `"Read ONLY When..."` doc triggers. | [`docs/specs/flow-project-map-requirements.md`](docs/specs/flow-project-map-requirements.md) |
+| **`/flow-qa`** | [`plugins/flow-qa/`](plugins/flow-qa/) | **Automated End-to-End Functional, Data & Visual QA**: Stack-agnostic 3-mode QA (*Live Checklist QA*, *Repeatable E2E Suite*, *Visual & Viewport Smoke Sweep*) with 3-tier Test Oracles, production hard-block & DB-binding gate, synthetic `QA_SYNTH_*` fixtures, human checkpoints, on-demand Web/Firebase/Mobile overlays, and `/flow-debug`-ready reports (zero always-on rules). | [`docs/specs/flow-qa-requirements.md`](docs/specs/flow-qa-requirements.md) |
 
 ---
 
@@ -30,7 +31,7 @@ All skills in this repository follow the **`/flow-*` prefix standard** so typing
 
 ---
 
-## How the 7 Skills Fit Together
+## How the 8 Skills Fit Together
 
 ```mermaid
 flowchart LR
@@ -44,6 +45,8 @@ flowchart LR
     SA1 --> P
     B --> P
     P --> SC2["/flow-spec-check (Modes 2–3)\n(Spec-vs-Code Drift & Doubt Diff)"]
+    P --> QA["/flow-qa\n(Live Checklist, E2E Suite,\nor Visual & Viewport Sweep)"]
+    QA -.->|"App failures"| D
     P --> C["/flow-refactor-audit\n(Module Lock-In, Pit-Stop,\nor Deep-Overhaul Audit)"]
     P --> SA2["/flow-security-audit (Modes 2–3)\n(Red-Team & Pre-Launch Audit)"]
     C -.->|"Health Check\nreminder"| M
@@ -70,7 +73,8 @@ Gemini-Skills/
 │       ├── flow-refactor-audit-requirements.md          # Spec for /flow-refactor-audit
 │       ├── flow-security-audit-requirements.md          # Spec for /flow-security-audit
 │       ├── flow-project-map-requirements.md             # Spec for /flow-project-map
-│       └── flow-debug-requirements.md                   # Spec for /flow-debug
+│       ├── flow-debug-requirements.md                   # Spec for /flow-debug
+│       └── flow-qa-requirements.md                      # Spec for /flow-qa
 ├── plugins/
 │   ├── flow-debug/                                      # Standalone plugin bundle (zero always-on rules)
 │   │   ├── plugin.json
@@ -131,6 +135,13 @@ Gemini-Skills/
 │   │   ├── rules/
 │   │   │   └── AGENTS.md
 │   │   └── skills/flow-project-map/
+│   │       ├── SKILL.md
+│   │       └── references/
+│   ├── flow-qa/                                         # Standalone plugin bundle (zero always-on rules)
+│   │   ├── plugin.json
+│   │   ├── README.md
+│   │   ├── assets/logo.svg
+│   │   └── skills/flow-qa/
 │   │       ├── SKILL.md
 │   │       └── references/
 │   ├── deep-research/                                   # Imported upstream plugin (Apache-2.0)
@@ -194,6 +205,6 @@ Toggling plugins or MCP servers *mid-chat* breaks prompt caching—adjust them *
 
 | Category | Installed Plugins | Guidance |
 | :--- | :--- | :--- |
-| **Core Always-On** | `flow-project-map`, `flow-discuss-design`, `flow-spec-check`, `flow-research-resolve`, `flow-refactor-audit`, `flow-security-audit`, `flow-debug` | Keep enabled across projects; `flow-debug` adds zero always-on rules, and remaining `always_on` rules are trimmed to lean core invariants + `model_decision` topic rules. |
+| **Core Always-On** | `flow-project-map`, `flow-discuss-design`, `flow-spec-check`, `flow-research-resolve`, `flow-refactor-audit`, `flow-security-audit`, `flow-debug`, `flow-qa` | Keep enabled across projects; `flow-debug` and `flow-qa` add zero always-on rules, and remaining `always_on` rules are trimmed to lean core invariants + `model_decision` topic rules. |
 | **Stack-Specific (Toggle Between Chats)** | `firebase`, `chrome-devtools-plugin`, `android-cli-plugin`, `flutter`, `modern-web-guidance-plugin`, `gemini-api` *(has MCP)*, `google-antigravity-sdk`, `gdrive` | Enable only when working on that stack (especially `gemini-api` with its MCP tool schema and `firebase` with its 2.5 KB always-on rule) to shrink per-turn prompt & tool overhead. |
 | **On-Demand Specialty** | `deep-research`, `gemini-frontend-design` | Low baseline cost (`SKILL.md` descriptions only, no always-on rules or MCPs); toggle off if you rarely use them. |
