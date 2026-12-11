@@ -26,6 +26,7 @@
 | `Day-0 Greenfield Rule` | `plugins/flow-refactor-audit/rules/day-0-greenfield.md` | `model_decision` rule for bootstrapping a new repo before Feature #1 (Law 6). |
 | `Deep Research Plugin` | `plugins/deep-research/skills/deep-research/SKILL.md` | Upstream Google Gemini `/deep-research` multi-agent research workflow (Apache-2.0, manifest: `plugins/deep-research/plugin.json`). |
 | `Gemini Frontend Design Plugin` | `plugins/gemini-frontend-design/skills/gemini-frontend-design/SKILL.md` | Upstream Google Gemini `/gemini-frontend-design` web UI & visual craft workflow (Apache-2.0, manifest: `plugins/gemini-frontend-design/plugin.json`). |
+| `Floorplan Plugin` | `plugins/floorplan/skills/floorplan/SKILL.md` | Upstream `/floorplan` interactive codebase map, PRD blueprint, static health check & recent-work viewer (MIT, manifest: `plugins/floorplan/plugin.json`). |
 
 ---
 

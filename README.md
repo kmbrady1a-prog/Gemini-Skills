@@ -20,12 +20,13 @@ All skills in this repository follow the **`/flow-*` prefix standard** so typing
 
 ---
 
-## Imported Upstream Plugins (Google Gemini Demolab)
+## Imported Upstream Plugins
 
 | Slash Command | Plugin Folder | Purpose & Workflow Role | Upstream Source |
 | :--- | :--- | :--- | :--- |
 | **`/deep-research`** | [`plugins/deep-research/`](plugins/deep-research/) | **Multi-Agent Deep Research**: Orchestrates parallel research subagents across non-overlapping tracks, verifies claims against primary sources, resolves gaps, and synthesizes a grounded report with inline citations. | [`google-gemini/demolab/skills/deep-research`](https://github.com/google-gemini/demolab/tree/main/skills/deep-research) (Apache-2.0) |
 | **`/gemini-frontend-design`** | [`plugins/gemini-frontend-design/`](plugins/gemini-frontend-design/) | **Web UI & Visual Craft**: Guides tailored visual direction, 3-size body typography discipline, opening format fit, art-directed imagery/motion, copy hygiene, and multi-viewport visual verification. | [`google-gemini/demolab/skills/gemini-frontend-design`](https://github.com/google-gemini/demolab/tree/main/skills/gemini-frontend-design) (Apache-2.0) |
+| **`/floorplan`** | [`plugins/floorplan/`](plugins/floorplan/) | **Interactive Codebase Map & PRD Blueprint**: Scans repos (or PRDs) to generate a zoomable, plain-English HTML architecture map (`floorplan/index.html`) with HTTP/import links, static health checks, and recent-work highlights. | [`haydenschmitty/floorplan`](https://github.com/haydenschmitty/floorplan) (MIT) |
 
 ---
 
@@ -138,12 +139,22 @@ Gemini-Skills/
 │   │   ├── assets/logo.svg
 │   │   └── skills/deep-research/
 │   │       └── SKILL.md
-│   └── gemini-frontend-design/                          # Imported upstream plugin (Apache-2.0)
+│   ├── gemini-frontend-design/                          # Imported upstream plugin (Apache-2.0)
+│   │   ├── plugin.json
+│   │   ├── README.md
+│   │   ├── assets/logo.svg
+│   │   └── skills/gemini-frontend-design/
+│   │       └── SKILL.md
+│   └── floorplan/                                       # Imported upstream plugin (MIT)
 │       ├── plugin.json
 │       ├── README.md
+│       ├── LICENSE
 │       ├── assets/logo.svg
-│       └── skills/gemini-frontend-design/
-│           └── SKILL.md
+│       └── skills/floorplan/
+│           ├── SKILL.md
+│           ├── scripts/
+│           ├── assets/
+│           └── references/
 └── scripts/
     └── sync-plugins.ps1                               # Syncs plugins between this repo and ~/.gemini/config/plugins/
 ```
