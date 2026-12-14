@@ -10,6 +10,7 @@
 | :--- | :--- | :--- |
 | `Plugin Sync Script` | `scripts/sync-plugins.ps1` | Syncs all repo plugins (`flow-*` and imported plugins) between this Git repo and `~/.gemini/config/plugins/` (`PushToGlobal` / `PullFromGlobal`). |
 | `Suite Validator Script` | `scripts/validate-suite.ps1` | Read-only PowerShell validator checking plugin manifests, rule frontmatter/line caps, SVG XML, `PROJECT_MAP.md` paths, and optional `-CheckGlobalParity`. |
+| `Showcase Shared Stylesheet` | `docs/styles.css` | Shared `:root` design tokens, 2-font typography, 3-size body scale, and responsive layout shared across `index.html`, `security.html`, and `install.html`. |
 | `Flow Discuss Design Plugin` | `plugins/flow-discuss-design/skills/flow-discuss-design/SKILL.md` | Core `/flow-discuss-design` workflow (manifest: `plugins/flow-discuss-design/plugin.json`, templates in `references/`). |
 | `Flow Spec Check Plugin` | `plugins/flow-spec-check/skills/flow-spec-check/SKILL.md` | Core `/flow-spec-check` 3-mode Goldfish stress-test, drift & doubt workflow (manifest: `plugins/flow-spec-check/plugin.json`, rubrics/templates in `references/`). |
 | `Flow Research Resolve Plugin` | `plugins/flow-research-resolve/skills/flow-research-resolve/SKILL.md` | Core `/flow-research-resolve` read-only code investigation & option comparison workflow (templates in `references/`). |
@@ -40,6 +41,11 @@
 | Doc Path | 1-Line Summary | Read ONLY When... |
 | :--- | :--- | :--- |
 | `README.md` | Suite overview, `/flow-*` diagram, folder tree, sync commands, and Quota, Caching & Plugin Hygiene Playbook. | Onboarding, adding/renaming a plugin, or reviewing caching/quota/plugin hygiene practices. |
+| `docs/index.html` | GitHub Pages showcase website (`styles.css`, `data.js`, `app.js`) covering `/flow-*` skills, Vibe Slop, Front Doors, Tokens, flowcharts, playbook & credits. | Updating the GitHub Pages home showcase or embedded Vibe Slop / Tokens sections. |
+| `docs/security.html` | Dedicated GitHub Pages subpage (`security.js`) covering `/flow-security-audit` modes, 3 zero-history Red-Team lenses, safeguards & Prove-It negative tests. | Updating the `/flow-security-audit` web documentation page. |
+| `docs/install.html` | Dedicated GitHub Pages subpage (`install.js`) covering native Antigravity install/sync commands and the universal import-and-convert prompt for other agents. | Updating installation or cross-agent conversion instructions. |
+| `docs/ai-development-playbook.md` | Complete plain-English AI Development Playbook & copy-paste prompts across Stages 1–4 and Day-2 Ops. | Referencing, sharing, or updating the full playbook and copy-paste prompts. |
+| `docs/vibe-coding-research.md` | Cleaned 2024–2026 Vibe Coding failure-modes empirical research & `/flow-*` countermeasures report. | Inspecting or updating research citations, stats, or Honest Caveats shown on the web showcase. |
 | `docs/flow-skills-modes-flowchart.png` | Widescreen `16:9` 4K PNG reference flowchart mapping all 9 `/flow-*` skills, their modes/paths (including `/flow-plan` modes & close-out), and launch triggers. | Presenting, referencing, or updating `/flow-*` skill modes and workflow routing diagrams. |
 | `docs/ai-development-playbook-flowchart.png` | Page 1 of 2 of the Personal AI Development Playbook (4K PNG): Stage 1–4 workflow rhythm across `/flow-plan`, `/flow-debug`, `/flow-qa`, and all `/flow-*` skills. | Onboarding or referencing when to use each `/flow-*` skill across project stages. |
 | `docs/ai-development-playbook-flowchart-page2.png` | Page 2 of 2 of the Personal AI Development Playbook (4K PNG): 8 Shared Front Doors, 4 always-on global rules, 4 `model_decision` rules & 3-layer precedence. | Checking Shared Front Door buckets, global rule layers, or zero-rule plugin hygiene. |

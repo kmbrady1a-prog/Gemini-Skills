@@ -57,7 +57,8 @@ flowchart LR
 
 > **Note**: Built-in `/plan` remains available for ad-hoc, non-feature housekeeping (dependency bumps, CI tweaks, folder cleanup).
 
-> **Presentation & Quick-Reference Flowcharts (PNG)**:
+> **Presentation, Web Showcase & Quick-Reference Flowcharts**:
+> - **GitHub Pages Showcase**: [`docs/index.html`](docs/index.html), [`docs/security.html`](docs/security.html), & [`docs/install.html`](docs/install.html) (hosted at `https://kmbrady1a-prog.github.io/Gemini-Skills/` when GitHub Pages is set to `main` / `/docs`) & full [`docs/ai-development-playbook.md`](docs/ai-development-playbook.md)
 > - **Workflow & Mode Reference**: [`docs/flow-skills-modes-flowchart.png`](docs/flow-skills-modes-flowchart.png) (all 9 `/flow-*` skills, modes, and `/flow-plan` cycle loop)
 > - **Personal AI Development Playbook (2 Pages)**: Page 1 — Stages 1–4 Workflow ([`docs/ai-development-playbook-flowchart.png`](docs/ai-development-playbook-flowchart.png)) · Page 2 — Shared Front Doors & Global Rules ([`docs/ai-development-playbook-flowchart-page2.png`](docs/ai-development-playbook-flowchart-page2.png))
 
@@ -69,6 +70,17 @@ Gemini-Skills/
 ├── README.md                                          # Suite overview & usage guide
 ├── .gitignore
 ├── docs/
+│   ├── .nojekyll                                      # Disables Jekyll on GitHub Pages
+│   ├── index.html                                     # GitHub Pages showcase site
+│   ├── security.html                                  # Dedicated /flow-security-audit page
+│   ├── install.html                                   # Dedicated Antigravity & cross-agent install page
+│   ├── styles.css                                     # Showcase design tokens & responsive layout
+│   ├── data.js                                        # Structured suite data & research extension slot
+│   ├── app.js                                         # Interactive showcase controller
+│   ├── security.js                                    # Interactive security page controller
+│   ├── install.js                                     # Interactive installation page controller
+│   ├── ai-development-playbook.md                     # Full AI Development Playbook & copy-paste prompts
+│   ├── vibe-coding-research.md                        # 2024–2026 Vibe Coding failure-modes research report
 │   ├── PROJECT_MAP.md                                 # Low-token module & spec routing index
 │   ├── audit-history.md                               # Completed /flow-refactor-audit logs & accepted deferrals
 │   ├── flow-skills-modes-flowchart.png                # HiDPI PNG workflow & modes reference chart

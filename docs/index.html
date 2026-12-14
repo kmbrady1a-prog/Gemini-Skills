@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gemini-Skills | Build Fast with AI, Curb the Slop, and Save Tokens</title>
+  <meta name="description" content="How the /flow-* Antigravity skill suite, Shared Front Doors, and cache-smart global rules curb vibe-coding slop while cutting token waste and costs.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">Gemini-Skills</a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#problem">Problem</a>
+        <a href="#vibe-pitfalls">Vibe Slop</a>
+        <a href="#front-doors">Front Doors</a>
+        <a href="#tokens">Tokens</a>
+        <a href="#process">Process</a>
+        <a href="#flowcharts">Flowcharts</a>
+        <a href="#playbook">Playbook</a>
+        <a href="./security.html">Security</a>
+        <a href="./install.html">Install</a>
+        <a href="#credits">Credits</a>
+      </nav>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-drawer">Menu</button>
+    </div>
+    <div class="mobile-drawer" id="mobile-drawer">
+      <a href="#problem">Problem</a>
+      <a href="#vibe-pitfalls">Vibe Slop</a>
+      <a href="#front-doors">Front Doors</a>
+      <a href="#tokens">Tokens</a>
+      <a href="#process">Process</a>
+      <a href="#flowcharts">Flowcharts</a>
+      <a href="#playbook">Playbook</a>
+      <a href="./security.html">Security</a>
+      <a href="./install.html">Install</a>
+      <a href="#credits">Credits</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <h1>Build fast with AI, curb the slop, and save your tokens</h1>
+        <p class="hero-lead">Nine <code>/flow-*</code> skills, Shared Front Doors, and cache-smart global rules keep rapid prototyping maintainable while cutting token waste and API costs.</p>
+        <a class="btn-primary" href="#process">Explore the workflow</a>
+
+        <div class="workbench" aria-label="Interactive 4-stage development workbench">
+          <div class="segmented" id="hero-stage-tabs" role="tablist" aria-label="Lifecycle stages"></div>
+          <div class="workbench-body" id="hero-stage-panel" role="tabpanel"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="problem">
+      <div class="container">
+        <h2>Why AI prototyping breaks down after feature five</h2>
+        <p class="section-intro">Prototyping freely and discovering features as you build is a superpower. Maintenance and security headaches appear when early speed locks messy habits into every later AI conversation.</p>
+
+        <div class="two-col">
+          <div>
+            <h3>What breaks without shared engineering structure</h3>
+            <ul>
+              <li><strong>Messy patterns multiply:</strong> Prototype #1 puts raw database calls, hardcoded colors, and ad-hoc fetches directly inside UI screens, and every future chat copies that pattern.</li>
+              <li><strong>Quiet quality shortcuts:</strong> Agents silence compiler warnings, skip failing tests, or swallow errors in empty <code>catch</code> blocks just to report green.</li>
+              <li><strong>Cross-session drift:</strong> Fresh chats do not know about intentional pivots or existing helpers, so they reinvent utilities or undo previous decisions.</li>
+              <li><strong>Missing seams and security gates:</strong> Months pass without spec-drift audits, automated end-to-end QA, or attacker-mindset security reviews.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Four Day-0 questions settle what hurts to change later</h3>
+            <p class="muted">You do not need every future feature on Day 0. Answering these four foundation questions before Feature #1 prevents costly rewrites later:</p>
+            <ol>
+              <li><strong>Devices:</strong> Web browser, mobile iOS/Android, desktop, companion device, or CLI/backend.</li>
+              <li><strong>Users and roles:</strong> Single-user local app or multi-user authentication with role permissions (Admin, Editor, Viewer).</li>
+              <li><strong>Internet and offline reality:</strong> Always connected or resilient offline and spotty mobile data support.</li>
+              <li><strong>Storage and backups:</strong> Relational SQL, NoSQL/Firestore, or local files with a tested restore skeleton.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="vibe-pitfalls">
+      <div class="container">
+        <h2>How pure vibe programming creates complex, repetitive slop</h2>
+        <p class="section-intro">Prompting screen by screen without architectural boundaries makes code look fast on demo day, then collapse under duplicated plumbing, flag soup, and silent regressions.</p>
+
+        <div class="comparator-controls" id="vibe-tabs" role="tablist" aria-label="Vibe vs Flow code scenarios"></div>
+        <p id="vibe-summary" class="muted"></p>
+
+        <div class="code-compare" id="vibe-compare-panel" role="tabpanel">
+          <article class="code-pane code-pane-bad">
+            <div class="code-head" id="vibe-bad-title"></div>
+            <pre><code id="vibe-bad-code"></code></pre>
+            <div class="code-foot" id="vibe-bad-cost"></div>
+          </article>
+          <article class="code-pane code-pane-good">
+            <div class="code-head" id="vibe-good-title"></div>
+            <pre><code id="vibe-good-code"></code></pre>
+            <div class="code-foot" id="vibe-good-benefit"></div>
+          </article>
+        </div>
+
+        <div class="failure-list" id="vibe-failure-list"></div>
+
+        <div class="research-slot" id="research-evidence-slot" hidden>
+          <h3 id="research-slot-title"></h3>
+          <p id="research-slot-intro" class="muted"></p>
+          <ul class="research-list" id="research-slot-list"></ul>
+          <p id="research-slot-caveat" class="small muted" style="margin-top: 1rem;"></p>
+          <div id="research-slot-link-wrap" class="playbook-actions" style="margin-top: 1.25rem;" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="front-doors">
+      <div class="container">
+        <h2>Front Doors, lean global rules, and four-layer enforcement</h2>
+        <p class="section-intro">Every shared capability belongs behind a single Front Door tracked in <code>docs/PROJECT_MAP.md</code> and protected by lean always-on rules plus on-demand domain rules.</p>
+
+        <h3>The eight Shared Front-Door areas</h3>
+        <div class="grid-4" id="front-doors-grid"></div>
+
+        <div class="callout-row">
+          <div>
+            <h3>Consult, Reuse, Register (Rule of Two)</h3>
+            <p>Check <code>docs/PROJECT_MAP.md</code> before creating helpers. Keep screen-specific layout cards local until 2 to 3 screens genuinely share them, then extract once and register the Front Door in the same task.</p>
+          </div>
+          <div class="callout-security">
+            <h3>Golden Security Boundary</h3>
+            <p>UI permission checks are for usability only. Real access locks (<code>firestore.rules</code> via <code>firestore-rules-author</code>, SQL RLS, server <code>requireAuthAndRole</code> wrappers) and private API keys stay strictly server/DB-side.</p>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 2.75rem;">Two-tier global rule backbone and three-layer precedence</h3>
+        <p class="muted">Layer 1 Universal SSOT (<code>AGENTS.md</code>) flows into Layer 2 On-Demand Topic Overlays (<code>model_decision</code>), while Layer 3 Project <code>GEMINI.md</code> overrides adapt to each codebase. Execution Floor Guard and Law 4 Security are non-negotiable.</p>
+        <div class="two-col" id="rules-backbone" style="margin-top: 1.5rem;"></div>
+
+        <h3 style="margin-top: 2.75rem;">How rules are enforced from Day 0 to production</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Enforcement Layer</th>
+                <th>How It Operates Across the Lifecycle</th>
+                <th>Enforcement Type</th>
+              </tr>
+            </thead>
+            <tbody id="enforcement-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="tokens">
+      <div class="container">
+        <h2>Cut token burn, compact cleanly, and keep prompt caching warm</h2>
+        <p class="section-intro">Antigravity re-sends your active prefix (rules, MCP schemas, and chat history) on every turn. Repetitive live coding without cache hygiene can burn 4x more of a 5-hour quota for the exact same app (as <a href="https://www.youtube.com/watch?v=Xj8qsdO79SU" target="_blank" rel="noopener">AI with Surya</a> demonstrated).</p>
+
+        <div class="two-col">
+          <div>
+            <h3>Why repetitive live coding drains tokens fast</h3>
+            <ul>
+              <li><strong>Growing history causes context rot:</strong> Re-prompting tiny fixes inside one endless thread re-sends everything while accuracy drops (<a href="https://research.trychroma.com/context-rot" target="_blank" rel="noopener">Chroma 2025</a>).</li>
+              <li><strong>Blind codebase scanning:</strong> Without a map, each fresh chat greps and reads 20 to 40 unrelated files before making a 10-line change.</li>
+              <li><strong>Arguing over bad turns:</strong> Debating a wrong turn inflates noisy history; using <strong>Hover -> Undo to this point</strong> restores a clean branch immediately.</li>
+              <li><strong>Breaking ~90 to 95% prompt caching:</strong> Switching models or toggling MCP servers mid-chat invalidates your cached prefix and re-ingests everything at full cost.</li>
+              <li><strong>Bloated always-on overhead:</strong> Idle stack rules and unused MCP tool schemas charge tokens on every single message even when untouched.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>How multiple conversations and /compact save quota</h3>
+            <ul>
+              <li><strong>Stay warm for tight tweaks:</strong> Keep the same chat for immediate <code>&lt;= 2</code>-file fixes (<code>/flow-plan</code> Step 4 or <code>/flow-debug</code>) while the prefix cache is hot.</li>
+              <li><strong>Rotate to fresh chats at milestones:</strong> Because durable context lives on disk in <code>GEMINI.md</code>, <code>docs/PROJECT_MAP.md</code>, and <code>docs/specs/</code>, a new chat starts fast without carrying old trial-and-error chatter.</li>
+              <li><strong>Compact deliberately on your terms:</strong> Auto-compaction loses edited file paths (scoring 2.19 to 2.45/5 in <a href="https://factory.com/news/evaluating-compression" target="_blank" rel="noopener">Factory 2025</a>). At phase handoffs, run <code>/compact keep the key decisions, modified file paths, and failing tests, then do the next step</code>.</li>
+              <li><strong>Keep main history surgical:</strong> Isolate side questions with <code>/btw &lt;question&gt;</code> and point directly at exact files with <code>@file</code> or <code>Ctrl+L</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 style="margin-top: 2.75rem;">When to stay warm, compact, or open a fresh chat</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Situation</th>
+                <th>Best Session Move</th>
+                <th>Why It Saves Tokens &amp; Keeps Quality High</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Immediate 1 to 2 file tweak</strong> (<code>/flow-plan</code> Step 4 or follow-up <code>/flow-debug</code>)</td>
+                <td><strong>Stay in the warm chat</strong></td>
+                <td>Reuses the ~90 to 95% cached prefix and already-loaded files without re-orienting.</td>
+              </tr>
+              <tr>
+                <td><strong>Milestone handoff</strong> (spec exported, Phase 1 to Phase 2, or between audit phases)</td>
+                <td><strong>Run targeted <code>/compact</code></strong></td>
+                <td>Drops noisy intermediate diffs while keeping exact decisions, file paths, and failing tests.</td>
+              </tr>
+              <tr>
+                <td><strong>Next vertical slice or unrelated bug</strong></td>
+                <td><strong>Start a fresh conversation</strong></td>
+                <td>Clears accumulated retry clutter; point straight to <code>@docs/specs/...</code> or <code>docs/PROJECT_MAP.md</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Switching stacks or enabling MCPs</strong> (<code>firebase</code>, <code>gemini-api</code>, <code>flutter</code>)</td>
+                <td><strong>Toggle plugins between chats only</strong></td>
+                <td>Prevents mid-chat cache invalidation and drops idle MCP schemas when working on other stacks.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="margin-top: 2.75rem;">How the <code>/flow-*</code> suite minimizes tokens and costs</h3>
+        <div class="grid-3" id="token-grid" style="margin-top: 1.5rem;"></div>
+      </div>
+    </section>
+
+    <section class="section" id="process">
+      <div class="container">
+        <h2>The iterative design-and-build process</h2>
+        <p class="section-intro">From greenfield kickoff to daily thin-slice cycles, periodic Pit-Stops, and pre-launch red-teaming, every stage pairs fast iteration with clear verification gates.</p>
+
+        <div class="workbench">
+          <div class="segmented" id="process-stage-tabs" role="tablist" aria-label="Detailed process stages"></div>
+          <div class="workbench-body" id="process-stage-panel" role="tabpanel"></div>
+        </div>
+
+        <h3 style="margin-top: 2.75rem;">The nine <code>/flow-*</code> skills and three imported plugins</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Command</th>
+                <th>Workflow Role</th>
+                <th>Operating Modes</th>
+                <th>Rule Footprint</th>
+              </tr>
+            </thead>
+            <tbody id="skills-tbody"></tbody>
+          </table>
+        </div>
+        <div class="grid-3" id="imported-grid" style="margin-top: 2rem;"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="flowcharts">
+      <div class="container">
+        <h2>Playbook and workflow reference charts</h2>
+        <p class="section-intro">Inspect our three 4K visual reference diagrams directly below, or open any chart in the full-resolution lightbox.</p>
+
+        <div class="segmented" id="chart-tabs" role="tablist" aria-label="Select reference flowchart"></div>
+        <div class="chart-stage">
+          <div class="chart-frame" id="chart-preview-trigger" role="button" tabindex="0" aria-label="Open selected flowchart in fullscreen zoom">
+            <img id="chart-preview-img" src="./ai-development-playbook-flowchart.png" alt="">
+          </div>
+          <div class="chart-bar">
+            <div>
+              <h3 id="chart-preview-title"></h3>
+              <p id="chart-preview-caption"></p>
+            </div>
+            <div class="chart-actions">
+              <button class="btn-primary" id="chart-zoom-btn" type="button">Inspect full 4K chart</button>
+              <a class="btn-secondary" id="chart-raw-link" href="./ai-development-playbook-flowchart.png" target="_blank" rel="noopener">Open PNG</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="playbook">
+      <div class="container">
+        <h2>AI Development Playbook and copy-paste prompts</h2>
+        <p class="section-intro">Practical plain-English prompts from our playbook guide each stage, paired with four daily prompt habits and a Day-2 operations checklist.</p>
+
+        <div class="segmented" id="prompt-filter-tabs" role="tablist" aria-label="Filter playbook prompts by stage"></div>
+        <div class="prompt-grid" id="prompt-grid"></div>
+
+        <div class="two-col" style="margin-top: 2.75rem;">
+          <div>
+            <h3>Four everyday habits while describing a feature</h3>
+            <ul>
+              <li><strong>Halfway exit:</strong> Save a draft or discard cleanly if someone hits Back, refreshes, or closes mid-flow.</li>
+              <li><strong>Clumsy taps and slow networks:</strong> Guard Save and outbound calls so double-clicks never create duplicates.</li>
+              <li><strong>Permissions:</strong> State exact role boundaries upfront (Admin and Editor vs. read-only Viewer) for server enforcement.</li>
+              <li><strong>Shared Front Doors:</strong> Explicitly name the central theme, gateway, or repository module so the agent never builds a duplicate.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Prototype to production Day-2 checklist</h3>
+            <p class="muted">Before opening an app to real users, document a 1-page <code>docs/RUNBOOK.md</code> alongside Git restore tags (<code>pre-refactor-*</code>, <code>pre-security-*</code>):</p>
+            <ul>
+              <li><strong>Dev vs. prod isolation:</strong> Explicit commands and env flags preventing experiments from touching live data.</li>
+              <li><strong>Crash and error visibility:</strong> Error boundary and structured logging active in production.</li>
+              <li><strong>Pre-migration backups and deploy order:</strong> Snapshot live data first, then deploy rules/indexes, backend, client, and 5-minute smoke test.</li>
+              <li><strong>Decision memory:</strong> Track accepted trade-offs in <code>docs/audit-history.md</code> and <code>docs/security-history.md</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="playbook-actions">
+          <button class="btn-primary" id="open-playbook-btn" type="button">Read full AI Development Playbook</button>
+          <a class="btn-secondary" href="./ai-development-playbook.md" target="_blank" rel="noopener">Open raw Markdown</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="credits">
+      <div class="container">
+        <h2>Open-source foundations and borrowed repositories</h2>
+        <p class="section-intro">Our <code>/flow-*</code> suite selectively adapts proven open-source isolation protocols, floor guards, spec-driven patterns, and upstream Antigravity plugins.</p>
+        <div class="grid-3" id="credits-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="small muted" style="margin: 0;">Gemini-Skills <code>/flow-*</code> Engineering Workflow Suite</p>
+      <div class="footer-links">
+        <a href="./security.html">Security Audit</a>
+        <a href="./install.html">Install</a>
+        <a href="https://github.com/kmbrady1a-prog/Gemini-Skills" target="_blank" rel="noopener">GitHub Repository</a>
+        <a href="./ai-development-playbook.md" target="_blank" rel="noopener">Playbook Markdown</a>
+        <a href="#top">Back to top</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="chart-lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="modal-dialog lightbox-dialog">
+      <div class="modal-head">
+        <h3 id="lightbox-title" style="margin: 0;"></h3>
+        <div class="chart-actions">
+          <button class="btn-secondary" id="lightbox-prev" type="button">Prev</button>
+          <button class="btn-secondary" id="lightbox-next" type="button">Next</button>
+          <button class="modal-close" id="lightbox-close" type="button">Close</button>
+        </div>
+      </div>
+      <div class="modal-body lightbox-body">
+        <img id="lightbox-img" src="" alt="">
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="playbook-modal" role="dialog" aria-modal="true" aria-labelledby="playbook-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="playbook-modal-title" style="margin: 0;">AI Development Playbook and Copy-Paste Prompts</h3>
+        <div class="chart-actions">
+          <a class="btn-secondary" id="playbook-download-link" href="./ai-development-playbook.md" download="AI_Development_Playbook_and_Prompts.md">Download .md</a>
+          <button class="modal-close" id="playbook-close" type="button">Close</button>
+        </div>
+      </div>
+      <div class="modal-body playbook-rendered" id="playbook-modal-body"></div>
+    </div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
