@@ -1,0 +1,220 @@
+<#
+.SYNOPSIS
+    Read-only suite validator verifying Gemini-Skills manifests, rule hygiene,
+    line caps, PROJECT_MAP.md path integrity, SVG XML, and optional global mirror parity.
+
+.PARAMETER CheckGlobalParity
+    When set, verifies file-set and SHA-256 parity between repo plugins/* and
+    $env:USERPROFILE\.gemini\config\plugins\*.
+#>
+[CmdletBinding()]
+param(
+    [switch]$CheckGlobalParity
+)
+
+$ErrorActionPreference = 'Stop'
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+$failures = New-Object System.Collections.Generic.List[string]
+
+function Add-Failure {
+    param([string]$Message)
+    $failures.Add($Message)
+    Write-Host "[FAIL] $Message" -ForegroundColor Red
+}
+
+function Pass-Check {
+    param([string]$Message)
+    Write-Host "[OK]   $Message" -ForegroundColor Green
+}
+
+# 1. PowerShell AST syntax check on scripts/*.ps1
+$psScripts = Get-ChildItem -Path (Join-Path $RepoRoot 'scripts') -Filter '*.ps1' -File
+foreach ($script in $psScripts) {
+    $tokens = $null
+    $errs = $null
+    [void][System.Management.Automation.Language.Parser]::ParseFile($script.FullName, [ref]$tokens, [ref]$errs)
+    if ($errs -and $errs.Count -gt 0) {
+        Add-Failure "PS1 parse error(s) in scripts/$($script.Name): $($errs.Count)"
+    }
+    else {
+        Pass-Check "scripts/$($script.Name) AST valid (0 parse errors)"
+    }
+}
+
+# 2. Manifest validation across plugins/*/plugin.json
+$allowedKeys = @('name', 'displayName', 'version', 'description', 'logo', 'suggestedPrompts')
+$manifests = Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Directory | ForEach-Object {
+    Join-Path $_.FullName 'plugin.json'
+}
+foreach ($manifestPath in $manifests) {
+    $pluginDir = Split-Path -Parent $manifestPath
+    $pluginName = Split-Path -Leaf $pluginDir
+    if (-not (Test-Path $manifestPath)) {
+        Add-Failure "Missing plugin.json in plugins/$pluginName"
+        continue
+    }
+    try {
+        $json = Get-Content -Path $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    }
+    catch {
+        Add-Failure "Invalid JSON in plugins/$pluginName/plugin.json: $($_.Exception.Message)"
+        continue
+    }
+    $keys = @($json.PSObject.Properties.Name)
+    $extra = @($keys | Where-Object { $allowedKeys -notcontains $_ })
+    if ($extra.Count -gt 0) {
+        Add-Failure "Unsupported key(s) in plugins/$pluginName/plugin.json: $($extra -join ', ')"
+    }
+    if (-not $json.name -or $json.name -ne $pluginName) {
+        Add-Failure "Manifest name '$($json.name)' does not match folder '$pluginName'"
+    }
+    if (-not $json.logo -or -not (Test-Path (Join-Path $pluginDir $json.logo))) {
+        Add-Failure "Missing logo '$($json.logo)' for plugins/$pluginName"
+    }
+}
+Pass-Check "Validated $($manifests.Count) plugin.json manifests and logo files"
+
+# 3. flow-plan zero-rule and progressive-disclosure caps
+$flowPlanRules = Join-Path $RepoRoot 'plugins\flow-plan\rules'
+if (Test-Path $flowPlanRules) {
+    Add-Failure "plugins/flow-plan/rules must not exist (PLAN-NFR-01)"
+}
+else {
+    Pass-Check "plugins/flow-plan ships zero rules/ (PLAN-NFR-01)"
+}
+
+$flowPlanSkill = Join-Path $RepoRoot 'plugins\flow-plan\skills\flow-plan\SKILL.md'
+$flowPlanLines = @(Get-Content -Path $flowPlanSkill -Encoding UTF8).Count
+if ($flowPlanLines -gt 200) {
+    Add-Failure "plugins/flow-plan/skills/flow-plan/SKILL.md is $flowPlanLines lines (limit <= 200)"
+}
+else {
+    Pass-Check "flow-plan SKILL.md is $flowPlanLines lines (<= 200)"
+}
+
+# 4. Global AGENTS.md & topic rule frontmatter hygiene
+$flowDirs = Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Directory -Filter 'flow-*'
+foreach ($dir in $flowDirs) {
+    $rulesDir = Join-Path $dir.FullName 'rules'
+    if (-not (Test-Path $rulesDir)) { continue }
+    $agentsPath = Join-Path $rulesDir 'AGENTS.md'
+    if (Test-Path $agentsPath) {
+        $lines = @(Get-Content -Path $agentsPath -Encoding UTF8)
+        if ($lines.Count -gt 0 -and $lines[0].Trim() -eq '---') {
+            Add-Failure "plugins/$($dir.Name)/rules/AGENTS.md must NOT contain YAML frontmatter"
+        }
+        if ($lines.Count -gt 40) {
+            Add-Failure "plugins/$($dir.Name)/rules/AGENTS.md is $($lines.Count) lines (limit <= 40)"
+        }
+    }
+    Get-ChildItem -Path $rulesDir -Filter '*.md' -File | Where-Object { $_.Name -ne 'AGENTS.md' } | ForEach-Object {
+        $raw = Get-Content -Path $_.FullName -Raw -Encoding UTF8
+        if ($raw -notmatch '(?s)^---\r?\n.*?trigger:\s*(model_decision|glob).*?\r?\n---') {
+            Add-Failure "Topic rule plugins/$($dir.Name)/rules/$($_.Name) lacks valid YAML trigger frontmatter"
+        }
+    }
+}
+Pass-Check "Verified AGENTS.md plain-Markdown/line caps and topic rule YAML frontmatter"
+
+# 5. All 9 flow-* SKILL.md files match folder name and include Next Steps & Session Hygiene
+$flowSkills = Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Directory -Filter 'flow-*' | ForEach-Object {
+    Join-Path $_.FullName "skills\$($_.Name)\SKILL.md"
+}
+foreach ($skillPath in $flowSkills) {
+    $expectedName = Split-Path -Leaf (Split-Path -Parent $skillPath)
+    if (-not (Test-Path $skillPath)) {
+        Add-Failure "Missing SKILL.md at $skillPath"
+        continue
+    }
+    $raw = Get-Content -Path $skillPath -Raw -Encoding UTF8
+    if ($raw -notmatch "(?m)^name:\s*$([regex]::Escape($expectedName))\s*$") {
+        Add-Failure "SKILL.md frontmatter name mismatch in $skillPath"
+    }
+    if ($raw -notmatch 'Next Steps' -or $raw -notmatch 'Session Hygiene') {
+        Add-Failure "Missing Next Steps or Session Hygiene in $skillPath"
+    }
+}
+Pass-Check "Verified all $($flowSkills.Count) flow-* SKILL.md names and Next Steps / Session Hygiene blocks"
+
+# 6. GEMINI.md and docs/PROJECT_MAP.md line caps + disk path integrity
+$geminiPath = Join-Path $RepoRoot 'GEMINI.md'
+$geminiLines = @(Get-Content -Path $geminiPath -Encoding UTF8).Count
+if ($geminiLines -gt 120) {
+    Add-Failure "GEMINI.md is $geminiLines lines (limit <= 120)"
+}
+else {
+    Pass-Check "GEMINI.md is $geminiLines lines (<= 120)"
+}
+
+$mapPath = Join-Path $RepoRoot 'docs\PROJECT_MAP.md'
+$mapRaw = Get-Content -Path $mapPath -Raw -Encoding UTF8
+$mapLines = @(Get-Content -Path $mapPath -Encoding UTF8).Count
+if ($mapLines -gt 200) {
+    Add-Failure "docs/PROJECT_MAP.md is $mapLines lines (limit <= 200)"
+}
+$pathMatches = [regex]::Matches($mapRaw, '`([^`]+\.(?:md|ps1|svg|png))`')
+$checkedPaths = 0
+foreach ($m in $pathMatches) {
+    $rel = $m.Groups[1].Value
+    if ($rel -match '/') {
+        $checkedPaths++
+        $diskPath = Join-Path $RepoRoot ($rel -replace '/', '\')
+        if (-not (Test-Path $diskPath)) {
+            Add-Failure "docs/PROJECT_MAP.md references missing path: $rel"
+        }
+    }
+}
+Pass-Check "docs/PROJECT_MAP.md is $mapLines lines (<= 200) and $checkedPaths/$checkedPaths paths exist on disk"
+
+# 7. SVG XML validity for existing plugin assets and any docs/*.svg
+$svgFiles = @()
+$svgFiles += Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Recurse -Filter '*.svg' -File | Where-Object { $_.Directory.Name -eq 'assets' }
+$docsSvg = Get-ChildItem -Path (Join-Path $RepoRoot 'docs') -Filter '*.svg' -File -ErrorAction SilentlyContinue
+if ($docsSvg) { $svgFiles += $docsSvg }
+foreach ($svg in $svgFiles) {
+    try {
+        [void][xml](Get-Content -Path $svg.FullName -Raw -Encoding UTF8)
+    }
+    catch {
+        Add-Failure "Invalid SVG XML in $($svg.FullName): $($_.Exception.Message)"
+    }
+}
+Pass-Check "Validated $($svgFiles.Count) SVG XML file(s)"
+
+# 8. Optional global plugin mirror parity check
+if ($CheckGlobalParity) {
+    $globalDir = Join-Path $env:USERPROFILE '.gemini\config\plugins'
+    $repoPluginDirs = Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Directory
+    foreach ($pDir in $repoPluginDirs) {
+        $gDir = Join-Path $globalDir $pDir.Name
+        if (-not (Test-Path $gDir)) {
+            Add-Failure "Global plugin missing: $gDir"
+            continue
+        }
+        $srcFiles = Get-ChildItem -Path $pDir.FullName -Recurse -File | Sort-Object FullName
+        $dstFiles = Get-ChildItem -Path $gDir -Recurse -File | Sort-Object FullName
+        $srcRel = @($srcFiles | ForEach-Object { $_.FullName.Substring($pDir.FullName.Length + 1) })
+        $dstRel = @($dstFiles | ForEach-Object { $_.FullName.Substring($gDir.Length + 1) })
+        $diff = Compare-Object -ReferenceObject $srcRel -DifferenceObject $dstRel
+        if ($diff) {
+            Add-Failure "File list mismatch between repo and global for $($pDir.Name)"
+            continue
+        }
+        foreach ($rel in $srcRel) {
+            $h1 = (Get-FileHash -Path (Join-Path $pDir.FullName $rel) -Algorithm SHA256).Hash
+            $h2 = (Get-FileHash -Path (Join-Path $gDir $rel) -Algorithm SHA256).Hash
+            if ($h1 -ne $h2) {
+                Add-Failure "SHA-256 mismatch in $($pDir.Name)/$rel"
+            }
+        }
+    }
+    Pass-Check "Global mirror parity verified across $($repoPluginDirs.Count) plugins"
+}
+
+if ($failures.Count -gt 0) {
+    Write-Host "`nSuite validation FAILED with $($failures.Count) issue(s)." -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "`nSuite validation PASSED (0 issues)." -ForegroundColor Cyan
+exit 0

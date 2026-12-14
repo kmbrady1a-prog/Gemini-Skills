@@ -9,6 +9,7 @@
 | Module / Component | File Path | Purpose / Reuse When... |
 | :--- | :--- | :--- |
 | `Plugin Sync Script` | `scripts/sync-plugins.ps1` | Syncs all repo plugins (`flow-*` and imported plugins) between this Git repo and `~/.gemini/config/plugins/` (`PushToGlobal` / `PullFromGlobal`). |
+| `Suite Validator Script` | `scripts/validate-suite.ps1` | Read-only PowerShell validator checking plugin manifests, rule frontmatter/line caps, SVG XML, `PROJECT_MAP.md` paths, and optional `-CheckGlobalParity`. |
 | `Flow Discuss Design Plugin` | `plugins/flow-discuss-design/skills/flow-discuss-design/SKILL.md` | Core `/flow-discuss-design` workflow (manifest: `plugins/flow-discuss-design/plugin.json`, templates in `references/`). |
 | `Flow Spec Check Plugin` | `plugins/flow-spec-check/skills/flow-spec-check/SKILL.md` | Core `/flow-spec-check` 3-mode Goldfish stress-test, drift & doubt workflow (manifest: `plugins/flow-spec-check/plugin.json`, rubrics/templates in `references/`). |
 | `Flow Research Resolve Plugin` | `plugins/flow-research-resolve/skills/flow-research-resolve/SKILL.md` | Core `/flow-research-resolve` read-only code investigation & option comparison workflow (templates in `references/`). |
@@ -39,7 +40,9 @@
 | Doc Path | 1-Line Summary | Read ONLY When... |
 | :--- | :--- | :--- |
 | `README.md` | Suite overview, `/flow-*` diagram, folder tree, sync commands, and Quota, Caching & Plugin Hygiene Playbook. | Onboarding, adding/renaming a plugin, or reviewing caching/quota/plugin hygiene practices. |
-| `docs/flow-skills-modes-flowchart.svg` | Widescreen `16:9` vector reference flowchart (plus `docs/flow-skills-modes-flowchart.png` 4K PNG export) mapping all 9 `/flow-*` skills, their modes/paths, and launch triggers. | Presenting, referencing, or updating `/flow-*` skill modes and workflow routing diagrams. |
+| `docs/flow-skills-modes-flowchart.png` | Widescreen `16:9` 4K PNG reference flowchart mapping all 9 `/flow-*` skills, their modes/paths (including `/flow-plan` modes & close-out), and launch triggers. | Presenting, referencing, or updating `/flow-*` skill modes and workflow routing diagrams. |
+| `docs/ai-development-playbook-flowchart.png` | Page 1 of 2 of the Personal AI Development Playbook (4K PNG): Stage 1–4 workflow rhythm across `/flow-plan`, `/flow-debug`, `/flow-qa`, and all `/flow-*` skills. | Onboarding or referencing when to use each `/flow-*` skill across project stages. |
+| `docs/ai-development-playbook-flowchart-page2.png` | Page 2 of 2 of the Personal AI Development Playbook (4K PNG): 8 Shared Front Doors, 4 always-on global rules, 4 `model_decision` rules & 3-layer precedence. | Checking Shared Front Door buckets, global rule layers, or zero-rule plugin hygiene. |
 | `docs/specs/flow-discuss-design-requirements.md` | Requirements spec for `/flow-discuss-design` collaborative design & spec export workflow. | Modifying, revising, or auditing `plugins/flow-discuss-design/`. |
 | `docs/specs/flow-spec-check-requirements.md` | Requirements spec for `/flow-spec-check` Goldfish stress-test, drift check, doubt diff & Floor Guard rule. | Modifying, revising, or auditing `plugins/flow-spec-check/`. |
 | `docs/specs/flow-research-resolve-requirements.md` | Requirements spec for `/flow-research-resolve` code investigation & solution exploration workflow. | Modifying, revising, or auditing `plugins/flow-research-resolve/`. |
@@ -49,3 +52,4 @@
 | `docs/specs/flow-debug-requirements.md` | Requirements spec for `/flow-debug` fast-start bug triage, 4-line Diagnosis Card, auto-escalation, and rule carve-outs. | Modifying, revising, or auditing `plugins/flow-debug/` or implementing its rule carve-outs. |
 | `docs/specs/flow-qa-requirements.md` | Requirements spec for `/flow-qa` 3-mode automated QA, 3-tier Test Oracle, prod block, synthetic data & stack overlays. | Modifying, revising, or auditing `plugins/flow-qa/`. |
 | `docs/specs/flow-plan-requirements.md` | Requirements spec for `/flow-plan` iterative cycle planning, build, and living-spec close-out workflow. | Creating, modifying, or auditing `plugins/flow-plan/`, iterative `/flow-plan` handoffs, or suite-wide `Next Steps` closing blocks. |
+| `docs/audit-history.md` | Decision memory log of completed `/flow-refactor-audit` runs, restore tags, resolved `REF-xxx` items, and accepted deferrals. | Running `/flow-refactor-audit` or reviewing previously accepted architectural trade-offs. |

@@ -1,6 +1,6 @@
 # Flow Discuss Design (`/flow-discuss-design`)
 
-An Antigravity plugin for **collaborative software design and requirements discovery**. It sits upstream of `/plan`, helping you work through a new application, a new feature, or an existing design problem before any application code is written.
+An Antigravity plugin for **collaborative software design and requirements discovery**. It sits upstream of `/flow-plan`, helping you work through a new application, a new feature, or an existing design problem before any application code is written.
 
 *(Note: When you need to deeply trace how an existing feature, bug, or workflow operates in code and compare technical solution options, use the companion **`/flow-research-resolve`** skill.)*
 
@@ -10,7 +10,8 @@ An Antigravity plugin for **collaborative software design and requirements disco
 - **Plain-Language Facilitator + Technical Steward**: Asks ~2–4 clear, jargon-free questions per turn while remaining neutral on product choices—and proactively supplies modern software engineering best practices and tech-stack recommendations under the hood.
 - **Live Requirements Board**: Maintains a visible whiteboard artifact tracking Locked Requirements, Decisions, Parking Lot / Non-Goals, Unconfirmed Assumptions, Open Questions, and Pending Research (with Mermaid diagrams where helpful).
 - **User-Controlled Outside-World Research**: Flags when domain rules, calculations, external datasets/APIs, pricing, or licensing need research—letting you choose **Research Now** or **Come Back Later**.
-- **Traceable, Evolvable Specs**: Exports to `docs/specs/<slug>-requirements.md` with immutable `REQ-*` / `NFR-*` IDs, verifiable Acceptance Criteria, preserved open items, and revision tracking ready to hand directly to `/plan`.
+- **Adaptive 2-Pace Discovery & Vertical Slices**: Offers **Quick Outline** (~2–3 turns) alongside **Deep Spec**, organizing requirements into `Now / Next / Later` slices (`[ ]`/`[x]` + Given/When/Then) with compact inline **Key Entities & Rules** and an active-slice 10-category ambiguity readiness scan.
+- **Traceable, Evolvable Specs**: Exports to `docs/specs/<slug>-requirements.md` with immutable `REQ-*` / `NFR-*` IDs, verifiable Acceptance Criteria, preserved open items, and revision tracking ready to hand directly to `/flow-plan` (with built-in `/plan` reserved for ad-hoc housekeeping).
 
 ## Usage
 

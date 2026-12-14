@@ -57,7 +57,9 @@ flowchart LR
 
 > **Note**: Built-in `/plan` remains available for ad-hoc, non-feature housekeeping (dependency bumps, CI tweaks, folder cleanup).
 
-> **Presentation & Quick-Reference Flowchart**: Download or embed the full mode-by-mode slide diagram in vector ([`docs/flow-skills-modes-flowchart.svg`](docs/flow-skills-modes-flowchart.svg)) or 4K PNG ([`docs/flow-skills-modes-flowchart.png`](docs/flow-skills-modes-flowchart.png)) format.
+> **Presentation & Quick-Reference Flowcharts (PNG)**:
+> - **Workflow & Mode Reference**: [`docs/flow-skills-modes-flowchart.png`](docs/flow-skills-modes-flowchart.png) (all 9 `/flow-*` skills, modes, and `/flow-plan` cycle loop)
+> - **Personal AI Development Playbook (2 Pages)**: Page 1 — Stages 1–4 Workflow ([`docs/ai-development-playbook-flowchart.png`](docs/ai-development-playbook-flowchart.png)) · Page 2 — Shared Front Doors & Global Rules ([`docs/ai-development-playbook-flowchart-page2.png`](docs/ai-development-playbook-flowchart-page2.png))
 
 ---
 ## Repository Directory Structure
@@ -68,8 +70,10 @@ Gemini-Skills/
 ├── .gitignore
 ├── docs/
 │   ├── PROJECT_MAP.md                                 # Low-token module & spec routing index
-│   ├── flow-skills-modes-flowchart.svg                # 16:9 vector workflow & modes reference chart
-│   ├── flow-skills-modes-flowchart.png                # 4K (3840x2160) raster presentation export
+│   ├── audit-history.md                               # Completed /flow-refactor-audit logs & accepted deferrals
+│   ├── flow-skills-modes-flowchart.png                # HiDPI PNG workflow & modes reference chart
+│   ├── ai-development-playbook-flowchart.png          # Playbook Page 1: Stages 1–4 workflow chart
+│   ├── ai-development-playbook-flowchart-page2.png    # Playbook Page 2: Shared Front Doors & Global Rules
 │   └── specs/
 │       ├── flow-discuss-design-requirements.md          # Spec for /flow-discuss-design
 │       ├── flow-spec-check-requirements.md              # Spec for /flow-spec-check
@@ -175,11 +179,14 @@ Gemini-Skills/
 │       ├── assets/logo.svg
 │       └── skills/floorplan/
 │           ├── SKILL.md
+│           ├── workflow.json
+│           ├── agents/
 │           ├── scripts/
 │           ├── assets/
 │           └── references/
 └── scripts/
-    └── sync-plugins.ps1                               # Syncs plugins between this repo and ~/.gemini/config/plugins/
+    ├── sync-plugins.ps1                               # Staging-atomic plugin sync (PushToGlobal / PullFromGlobal)
+    └── validate-suite.ps1                             # Read-only suite validator (manifests, rules, caps, paths & parity)
 ```
 
 ---
@@ -219,4 +226,4 @@ Toggling plugins or MCP servers *mid-chat* breaks prompt caching—adjust them *
 | :--- | :--- | :--- |
 | **Core Always-On** | `flow-project-map`, `flow-discuss-design`, `flow-spec-check`, `flow-research-resolve`, `flow-refactor-audit`, `flow-security-audit`, `flow-plan`, `flow-debug`, `flow-qa` | Keep enabled across projects; `flow-plan`, `flow-debug`, and `flow-qa` add zero always-on rules, and remaining `always_on` rules are trimmed to lean core invariants + `model_decision` topic rules. |
 | **Stack-Specific (Toggle Between Chats)** | `firebase`, `chrome-devtools-plugin`, `android-cli-plugin`, `flutter`, `modern-web-guidance-plugin`, `gemini-api` *(has MCP)*, `google-antigravity-sdk`, `gdrive` | Enable only when working on that stack (especially `gemini-api` with its MCP tool schema and `firebase` with its 2.5 KB always-on rule) to shrink per-turn prompt & tool overhead. |
-| **On-Demand Specialty** | `deep-research`, `gemini-frontend-design` | Low baseline cost (`SKILL.md` descriptions only, no always-on rules or MCPs); toggle off if you rarely use them. |
+| **On-Demand Specialty** | `deep-research`, `gemini-frontend-design`, `floorplan` | Low baseline cost (`SKILL.md` descriptions only, no always-on rules or MCPs); toggle off if you rarely use them. |

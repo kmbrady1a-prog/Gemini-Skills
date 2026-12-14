@@ -66,7 +66,7 @@ Pay the discovery token cost **once** so future independent task conversations d
 5. **Write / Non-Destructively Merge**:
    - **`GEMINI.md`**: If `GEMINI.md` already exists, **never overwrite or delete existing user rules**—merge/append only the `Low-Token Search Discipline & Project Map` block (and Screen ID note if UI) while keeping total file size concise (~100–120 lines target). If none exists, generate from the full starter template.
    - **`docs/PROJECT_MAP.md`**: Write using 1-line table rows, keeping total length <= ~200 lines.
-6. **Confirm with the user**: Summarize what was mapped (screen count, shared modules, indexed specs, and any `GEMINI.md` merge) with clickable links, and invite quick corrections.
+6. **Confirm with the user**: Summarize what was mapped (screen count, shared modules, indexed specs, and any `GEMINI.md` merge) with clickable links, invite quick corrections, and end with the `Next Steps` & Session Hygiene block below.
 
 ---
 
@@ -86,6 +86,12 @@ Keep existing maps accurate, lean, and ghost-free without touching source code o
    - Check line and byte counts: `GEMINI.md` <= ~120 lines (flag oversized `GEMINI.md` > ~120 lines or > ~6 KB carrying screen/module tables that belong on-demand in `docs/PROJECT_MAP.md`); `docs/PROJECT_MAP.md` <= ~200 lines.
    - Collapse verbose descriptions into crisp 1-line rows, remove duplicate entries, and strip any appended changelog/history prose.
    - Remind the user they can run `/context` and `/usage` (CLI) to inspect live always-on rule/tool token overhead.
-5. **Report Summary & Next Steps (`PLAN-REQ-08`)**: Present a concise bullet summary of fixed ghost paths, newly mapped items, lines trimmed, and clickable links to the updated files, then close with:
-   - **Next Steps**: *Mode 1* -> run **`/flow-discuss-design`** (Quick Outline or Deep Spec) or **`/flow-plan`** (auto-bundles remaining Slice #0 items as Phase 0); *Modes 2–3* -> run **`/flow-discuss-design`** for new features or **`/flow-plan`** to build the next slice.
-   - **Session Hygiene**: *Tip: start `/flow-discuss-design` or `/flow-plan` in a fresh chat now that `GEMINI.md` and `docs/PROJECT_MAP.md` carry your routing context.*
+5. **Report Summary**: Present a concise bullet summary of fixed ghost paths, newly mapped items, lines trimmed, and clickable links to the updated files, then close with the section below.
+
+---
+
+## End-of-Run `Next Steps` & Session Hygiene (`PLAN-REQ-08`)
+
+End every completed Mode 1, Mode 2, or Mode 3 run with this concise 2–3 line block:
+- **Next Steps**: *Mode 1* -> run **`/flow-discuss-design`** (Quick Outline or Deep Spec) or **`/flow-plan`** (auto-bundles remaining Slice #0 items as Phase 0); *Modes 2–3* -> run **`/flow-discuss-design`** for new features or **`/flow-plan`** to build the next slice.
+- **Session Hygiene**: *Tip: start `/flow-discuss-design` or `/flow-plan` in a fresh chat now that `GEMINI.md` and `docs/PROJECT_MAP.md` carry your routing context.*

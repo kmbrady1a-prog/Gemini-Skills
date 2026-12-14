@@ -15,7 +15,7 @@
     When set during PushToGlobal, removes superseded 'my-*' plugin directories from
     ~/.gemini/config/plugins/ so duplicate slash commands and duplicate global rules do not load.
 #>
-[CmdletBinding()]
+[CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [ValidateSet('PushToGlobal', 'PullFromGlobal')]
     [string]$Direction = 'PushToGlobal',
@@ -31,25 +31,66 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 $RepoPluginsDir = Join-Path $RepoRoot 'plugins'
 $GlobalPluginsDir = Join-Path $env:USERPROFILE '.gemini\config\plugins'
 
+function Sync-PluginDirectory {
+    param(
+        [string]$SourcePath,
+        [string]$TargetPath,
+        [string]$Label,
+        [ConsoleColor]$Color
+    )
+
+    if (-not $PSCmdlet.ShouldProcess($TargetPath, $Label)) {
+        return
+    }
+
+    $stagePath = "$TargetPath.staging.$PID"
+    $backupPath = "$TargetPath.bak.$PID"
+    $movedOldToBackup = $false
+
+    if (Test-Path $stagePath) { Remove-Item -Path $stagePath -Recurse -Force }
+    if (Test-Path $backupPath) { Remove-Item -Path $backupPath -Recurse -Force }
+
+    Copy-Item -Path $SourcePath -Destination $stagePath -Recurse -Force
+
+    try {
+        if (Test-Path $TargetPath) {
+            Move-Item -Path $TargetPath -Destination $backupPath -Force
+            $movedOldToBackup = $true
+        }
+        Move-Item -Path $stagePath -Destination $TargetPath -Force
+        if ($movedOldToBackup -and (Test-Path $backupPath)) {
+            Remove-Item -Path $backupPath -Recurse -Force
+        }
+        Write-Host "[$Label] Synced $SourcePath -> $TargetPath" -ForegroundColor $Color
+    }
+    catch {
+        if ($movedOldToBackup -and (-not (Test-Path $TargetPath)) -and (Test-Path $backupPath)) {
+            Move-Item -Path $backupPath -Destination $TargetPath -Force
+        }
+        if (Test-Path $stagePath) {
+            Remove-Item -Path $stagePath -Recurse -Force
+        }
+        throw
+    }
+}
+
 if (-not (Test-Path $GlobalPluginsDir)) {
-    New-Item -ItemType Directory -Path $GlobalPluginsDir -Force | Out-Null
+    if ($PSCmdlet.ShouldProcess($GlobalPluginsDir, 'Create global plugins directory')) {
+        New-Item -ItemType Directory -Path $GlobalPluginsDir -Force | Out-Null
+    }
 }
 
 if ($Direction -eq 'PushToGlobal') {
     $pluginDirs = Get-ChildItem -Path $RepoPluginsDir -Directory
     foreach ($dir in $pluginDirs) {
         $targetPath = Join-Path $GlobalPluginsDir $dir.Name
-        if (Test-Path $targetPath) {
-            Remove-Item -Path $targetPath -Recurse -Force
-        }
-        Copy-Item -Path $dir.FullName -Destination $targetPath -Recurse -Force
-        Write-Host "[PushToGlobal] Synced $($dir.Name) -> $targetPath" -ForegroundColor Green
+        Sync-PluginDirectory -SourcePath $dir.FullName -TargetPath $targetPath -Label 'PushToGlobal' -Color Green
     }
 
     if ($RemoveLegacyUnprefixed) {
         foreach ($legacy in @('discuss-design', 'refactor-audit')) {
             $legacyPath = Join-Path $GlobalPluginsDir $legacy
-            if (Test-Path $legacyPath) {
+            if ((Test-Path $legacyPath) -and $PSCmdlet.ShouldProcess($legacyPath, 'Remove legacy unprefixed plugin folder')) {
                 Remove-Item -Path $legacyPath -Recurse -Force
                 Write-Host "[Cleanup] Removed legacy unprefixed plugin folder: $legacyPath" -ForegroundColor Yellow
             }
@@ -59,8 +100,10 @@ if ($Direction -eq 'PushToGlobal') {
     if ($RemoveLegacyMyPrefixed) {
         $legacyMyDirs = Get-ChildItem -Path $GlobalPluginsDir -Directory -Filter 'my-*'
         foreach ($legacyDir in $legacyMyDirs) {
-            Remove-Item -Path $legacyDir.FullName -Recurse -Force
-            Write-Host "[Cleanup] Removed superseded my-* plugin folder: $($legacyDir.FullName)" -ForegroundColor Yellow
+            if ($PSCmdlet.ShouldProcess($legacyDir.FullName, 'Remove superseded my-* plugin folder')) {
+                Remove-Item -Path $legacyDir.FullName -Recurse -Force
+                Write-Host "[Cleanup] Removed superseded my-* plugin folder: $($legacyDir.FullName)" -ForegroundColor Yellow
+            }
         }
     }
 }
@@ -71,10 +114,6 @@ else {
     }
     foreach ($dir in $globalDirs) {
         $targetPath = Join-Path $RepoPluginsDir $dir.Name
-        if (Test-Path $targetPath) {
-            Remove-Item -Path $targetPath -Recurse -Force
-        }
-        Copy-Item -Path $dir.FullName -Destination $targetPath -Recurse -Force
-        Write-Host "[PullFromGlobal] Synced $($dir.FullName) -> $targetPath" -ForegroundColor Cyan
+        Sync-PluginDirectory -SourcePath $dir.FullName -TargetPath $targetPath -Label 'PullFromGlobal' -Color Cyan
     }
 }

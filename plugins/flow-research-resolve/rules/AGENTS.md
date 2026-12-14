@@ -1,7 +1,7 @@
 # Mandatory Implementation Plan & Approval Gate (`flow-research-resolve`)
 
 1. **When Required**: Before file edits or mutating commands on non-trivial tasks (multi-file edits, new features, logic/state fixes, refactors, migrations, or `/flow-plan`, `/plan`, `/grill-me`, `/flow-research-resolve`, `/flow-discuss-design`, `/flow-refactor-audit`). Preserve planning timing.
-   - **Skip Gate For**: Q&A/read-only analysis; single-file copy/typo/comment/doc/formatting edits without logic/state changes; rerunning checks; concrete changes settled/approved in an earlier turn; or an active `/flow-debug` turn with a confirmed `<= 2` production-file, non-Front-Door fix (expires immediately on feature/refactor pivots).
+   - **Skip Gate For**: Q&A/read-only analysis; single-file copy/typo/comment/doc/formatting edits without logic/state changes; rerunning checks; concrete changes settled/approved in an earlier turn; an active `/flow-debug` turn with a confirmed `<= 2` production-file, non-Front-Door fix (expires immediately on feature/refactor pivots); or `/flow-plan` Step 4 micro-tweaks (`<= 2` cumulative touched slice files, non-Front-Door, non-structural) under the active cycle `Approve`.
 2. **4-Point Foundation & Reuse Check** (with Goal, ordered file changes, and verification steps):
    1. *Front Doors & UI*: Reuse `GEMINI.md` / `docs/PROJECT_MAP.md` / theme / shared packages; register new Front Doors.
    2. *States*: Happy path, empty, loading/saving, error, explicit state unions.

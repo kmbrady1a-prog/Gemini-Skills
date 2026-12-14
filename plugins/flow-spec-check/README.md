@@ -6,8 +6,8 @@ An Antigravity plugin for **zero-history Goldfish spec stress-testing**, **spec-
 
 | Mode | When to Use | What It Does | Output Artifact |
 | :--- | :--- | :--- | :--- |
-| **1. Goldfish Spec Stress-Test** | After `/flow-discuss-design` or before `/plan` | Spawns 3 parallel zero-history read-only `research` subagents (Comprehension, Contrarian/YAGNI, Blind-Spot & TRIZ) with spec path only; synthesizes findings and offers clickable spec revisions | `spec_stress_test_report.md` |
-| **2. Spec-vs-Code Drift & Floor Check** | After implementing features or before a milestone | Routes via `docs/PROJECT_MAP.md`, verifies every active `REQ-*`/`NFR-*` criterion (`Implemented`, `Partial`, `Missing`, `Diverged`, `Built But Unspecified`), and scans for Floor Guard violations | `spec_drift_report.md` |
+| **1. Goldfish Spec Stress-Test** | After `/flow-discuss-design` or before `/flow-plan` | Spawns 3 parallel zero-history read-only `research` subagents (Comprehension, Contrarian/YAGNI, Blind-Spot & TRIZ) with spec path only; synthesizes findings and offers clickable spec revisions | `spec_stress_test_report.md` |
+| **2. Spec-vs-Code Drift & Floor Check** | After implementing features or before a milestone | Routes via `docs/PROJECT_MAP.md`, treats `[x]` checkboxes as unverified claims (recognizing `(automated checks + user visual confirmation)`), splits **Real Gaps** (`-> /flow-plan`) vs. **Intentional Evolution** (`-> living-spec sync`), and scans for Floor Guard violations | `spec_drift_report.md` |
 | **3. High-Stakes Doubt Diff Check** | Before committing risky auth, migration, concurrency, or invariant changes | Extracts isolated `ARTIFACT + CONTRACT` (stripping author reasoning), runs an adversarial fresh-context Doubt reviewer biased to disprove claims, and verifies the Standing Definition of Done | `doubt_diff_report.md` |
 
 ## Always-On Execution Floor Guard (`rules/AGENTS.md`)

@@ -60,7 +60,7 @@ Run a systematic, multi-lens health audit and safe refactoring workflow across a
 2. Call `ask_question` with clear scope options:
    - `(Recommended) Plan Full Phased Refactor (Phase 1: Characterization Tests & P0/P1 Fixes -> Phase 2: Shared Front Doors, State Unions & Structural Cleanup)`
    - `Plan P0 & P1 Stabilization Only (Critical & High-priority defects/security risks only)`
-   - `Audit Report Only (Record any accepted deferrals in docs/audit-history.md — make zero code changes)`
+   - `Audit Report Only (Record any accepted deferrals in docs/audit-history.md — make zero code changes, then close with End-of-Run Next Steps below)`
    - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero edits/plan drafting, waits for the user's free-text reply, discusses freely, and returns to scope selection or exits cleanly)*
 
 ---
@@ -80,6 +80,11 @@ If the user opts to proceed with fixes:
 2. End every sub-phase with a mandatory green verification gate (static analyzer/linter at `0` issues + passing test suite) before advancing. If a sub-phase breaks baseline tests or fails verification, halt and offer user-confirmed rollback guidance to the restore tag. When moving between major phases (`Phase 1` → `Phase 2`) in a long session, suggest a focused `/compact keep pre-refactor tag, Phase 1 verified files, and Phase 2 plan steps` (CLI) or starting Phase 2 in a fresh chat pointing at `implementation_plan.md`.
 3. Synchronize `docs/PROJECT_MAP.md` (`SCR-001`+) and `GEMINI.md` (**Screen ID Lookup Table** + **Shared Capabilities Registry**; and legacy `DEBUG_SCREEN_ID_MAP.csv` only if present) for all added, split, or updated modules.
 4. Create or append an entry in `<workspace>/docs/audit-history.md` recording the audit date, mode, `pre-refactor-YYYYMMDD` tag, resolved `REF-xxx` items, and any items the user explicitly accepted/deferred.
-5. **Next Steps & Session Hygiene (`PLAN-REQ-08`)**: End completed runs with:
-   - **Next Steps**: Run **`/flow-qa`** to verify end-to-end behavior, or **`/flow-project-map`** (*Mode 3: Health Check*) if files/modules moved.
-   - **Session Hygiene**: *Tip: stay in this warm chat for immediate follow-up fixes in the same files, or `/compact keep pre-refactor tag, verified files, and remaining items` / start a fresh chat for the next feature.*
+
+---
+
+## End-of-Run `Next Steps` & Session Hygiene (`PLAN-REQ-08`)
+
+End every completed run (both `Audit Report Only` and Step 4 execution) with this concise 2–3 line block:
+- **Next Steps**: *After execution* -> run **`/flow-qa`** to verify end-to-end behavior, or **`/flow-project-map`** (*Mode 3: Health Check*) if files/modules moved; *Audit Report Only* -> revisit deferred items in `docs/audit-history.md` or run **`/flow-plan`** when ready.
+- **Session Hygiene**: *Tip: stay in this warm chat for immediate follow-up fixes in the same files, or `/compact keep pre-refactor tag, verified files, and remaining items` / start a fresh chat for the next feature.*

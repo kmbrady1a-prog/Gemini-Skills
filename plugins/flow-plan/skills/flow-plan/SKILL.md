@@ -11,7 +11,7 @@ Default iterative **"Plan & Build a Cycle"** workflow covering Slice #0 foundati
 
 ## Hard Guardrails (Non-Negotiable)
 
-1. **Strict Read-Only Before Explicit `Approve` (`PLAN-NFR-02`)**: NEVER create, modify, or delete workspace source, config, tests, or `docs/specs/` files before explicit `Approve` arrives in a subsequent turn (only `<appDataDir>/brain/<conversation-id>/implementation_plan.md` may be written). Post-build micro-tweaks in Step 4 operate under the cycle's existing `Approve` strictly within the `<= 2` touched-files / non-structural boundary.
+1. **Strict Read-Only Before Explicit `Approve` (`PLAN-NFR-02`)**: NEVER create, modify, or delete workspace source, config, tests, or `docs/specs/` files—or run mutating commands—before explicit `Approve` arrives in a subsequent turn (only `<appDataDir>/brain/<conversation-id>/implementation_plan.md` may be written). Post-build micro-tweaks in Step 4 operate under the cycle's existing `Approve` strictly within the `<= 2` cumulative touched-files / non-Front-Door / non-structural boundary.
 2. **Hard Floors (Zero Shortcut Exemptions)**: Execution Floor Guard (`flow-spec-check/rules/AGENTS.md`) and Law 4 Security (`flow-refactor-audit/rules/AGENTS.md`) may **never** be bent via an *Intentional Prototype Shortcut*.
 3. **Firestore Rules Delegation**: Pre-flight `firestore-rules-author` availability in Step 2 whenever `firestore.rules` is in scope, and strictly delegate all `firestore.rules` edits in Step 3 (never edit directly).
 
@@ -19,6 +19,7 @@ Default iterative **"Plan & Build a Cycle"** workflow covering Slice #0 foundati
 
 ## Step 1: 1-Hop Orientation, Disambiguation & Slice #0 Check
 
+0. **Workspace Precondition**: Verify an active workspace exists in `<user_information>`; if none is open, stop and ask the user to open a project workspace folder first.
 1. **Consult Registries & Active Specs First**:
    - Check `docs/PROJECT_MAP.md` (when present) and `GEMINI.md` before broad directory scans.
    - Load the active `docs/specs/*-requirements.md` and/or `docs/specs/*-resolution.md` matching the prompt.
@@ -42,7 +43,7 @@ Default iterative **"Plan & Build a Cycle"** workflow covering Slice #0 foundati
 2. **Mandatory Neutral Approval Gate (`plugins/flow-research-resolve/rules/AGENTS.md`)**:
    - Immediately call `ask_question` (`"Do you approve this implementation plan?"`, neutral `["Approve", "More to discuss"]`, or plain-text fallback if unavailable).
    - If read-only Plan Mode blocks `write_file`, use an **Artifact-Only `exit_plan_mode`** hand-off to ONLY write `implementation_plan.md` + present the approval gate (or an inline-chat fallback if both fail).
-   - On `More to discuss`, enter a quiet free-text pause (no cards, zero edits/commands) supporting plan revision or a clean cancel exit confirming zero workspace files were modified.
+   - On `More to discuss`, enter a quiet free-text pause (no cards, zero edits/commands) supporting plan revision or a clean cancel exit (confirming zero workspace files were modified on initial Step 2 entry, or reporting prior dirty files + zero *new* edits if re-entered from Step 3/4).
 
 ---
 
@@ -66,17 +67,17 @@ Default iterative **"Plan & Build a Cycle"** workflow covering Slice #0 foundati
 1. **Conditional `docs/PROJECT_MAP.md` Sync**: When `docs/PROJECT_MAP.md` exists, sync structural changes (and `GEMINI.md` only if workspace Golden Rules changed) under the 4 guardrails (structural only, 1-line rows, current truth only, verified disk paths & `GEMINI.md <= ~120` / `PROJECT_MAP.md <= ~200` lines). If absent, skip map sync and offer `/flow-project-map` in `Next Steps`.
 2. **Shipped vs. Outline / Entities Summary**: Present a concise summary highlighting live deviations, partial-slice status, and any active **Intentional Prototype Shortcuts**.
 3. **1-Click Cycle Close-Out Gate**: Call `ask_question` (or plain-text fallback) with:
-   1. `Update living spec & check off verified slice` *(or on zero-spec cycles: `Capture Quick Outline (docs/specs/<slug>-requirements.md)` drafted via `/flow-discuss-design` template in [plan-template.md](references/plan-template.md))*
+   1. `Update living spec & check off verified slice` *(dynamically adjusted: on partial-slice delivery -> `Update living spec notes (leave slice [ ] unchecked)`; on `*-resolution.md`-only cycles -> `Update resolution spec notes`; on zero-spec cycles -> `Capture Quick Outline (docs/specs/<slug>-requirements.md)` drafted via `/flow-discuss-design` template in [plan-template.md](references/plan-template.md), then immediately register the new Quick Outline in `docs/PROJECT_MAP.md`'s Smart Doc Index if present)*
    2. `Keep tweaking first`
    3. `Skip spec update for now`
-   4. `Run /flow-spec-check Mode 2`
+   4. `Run /flow-spec-check Mode 2` *(omit Option 4—or swap to `Run /flow-spec-check Mode 3` Doubt Diff—when no `docs/specs/*-requirements.md` exists)*
 4. **Tiered Warm Live-Tweak Loop (`Keep tweaking first`)**:
-   - **Micro-tweaks** (`<= 2` already-touched slice files, zero schema/entity/boundary-contract/security changes): permitted under the cycle's existing `Approve`; must re-run targeted verification before close-out. While tweaking, append a 1-line text reminder instead of nagging `ask_question` cards every turn; when the user signals completion (`"looks good"`, `"done"`, `"wrap up"`, or moving on), re-run refreshed `PROJECT_MAP.md` sync + `Shipped vs. Outline` summary + 1-click Close-Out card.
-   - **Structural/logic tweaks** (new screens/entities, boundary contract edits, `firestore.rules`, or `> 2` files): escalate back to Step 2 (`implementation_plan.md` + Approval Gate).
+   - **Micro-tweaks** (`<= 2` **cumulative** distinct already-touched, **non-Front-Door** slice files across sequential tweak turns, zero schema/entity/boundary-contract/security changes): permitted under the cycle's existing `Approve`; must re-run targeted verification before close-out (if a micro-tweak hits an unresolvable red check or mid-tweak cancel, apply Step 3.4's halt/reporting exits cleanly). While tweaking, append a 1-line text reminder instead of nagging `ask_question` cards every turn; when the user signals completion (`"looks good"`, `"done"`, `"wrap up"`, or moving on), re-run refreshed `PROJECT_MAP.md` sync + `Shipped vs. Outline` summary + 1-click Close-Out card.
+   - **Structural/logic tweaks** (any **Shared Front-Door Module**, new screens/entities, boundary contract edits, `firestore.rules`, or `> 2` cumulative files): escalate back to Step 2 (`implementation_plan.md` + Approval Gate).
 5. **Verification-Backed `[x]` & Immutable-ID Spec Sync (`PLAN-REQ-06`)**:
    - Treat `[x]` checkboxes strictly as unverified claims. Require directly observed CLI build/lint/test output for all automatable criteria before checking `[x]`. For non-automatable visual/device UI criteria (e.g., physical rendering, gestures, live OAuth), permit `[x]` **only** after explicit user confirmation + inline annotation `(automated checks + user visual confirmation)`; otherwise leave `[ ]` unchecked with verified automated sub-items noted.
-   - **Partial-Slice & Legacy Specs**: On partial delivery, sync `docs/PROJECT_MAP.md` for verified files and update spec notes while leaving `[ ]` unchecked with remaining criteria listed. On older specs lacking `[ ]` slice checkboxes, update `REQ-*`/`NFR-*` notes and Revision History without inventing unsolicited checkboxes.
-   - **Immutable Traceability**: Never renumber existing `REQ-*`/`NFR-*` IDs; assign next unused sequential IDs to additions; strike through removed items with *Deprecated / Superseded*; preserve target spec **Section 7** (*Open Questions / Unconfirmed Assumptions / Pending Research*) verbatim and persist any still-open **Intentional Prototype Shortcut** cleanup triggers into target spec **Section 7**; append a dated entry to target spec **Section 8** (*Revision History*).
-6. **Next Steps & Session Hygiene (`PLAN-REQ-08`)**: After close-out resolves (sync, skip, or Mode 2 handoff), end with a concise 2–3 line block:
+   - **Partial-Slice, Resolution & Legacy Specs**: On partial delivery, sync `docs/PROJECT_MAP.md` for verified files and update spec notes while leaving `[ ]` unchecked with remaining criteria listed. On `*-resolution.md` runs, update `RES-*` notes and Revision History cleanly. On older specs lacking `[ ]` slice checkboxes, update `REQ-*`/`NFR-*` notes and Revision History without inventing unsolicited checkboxes.
+   - **Immutable Traceability (Heading-Based Lookup)**: Never renumber existing `REQ-*`/`NFR-*`/`RES-*` IDs; assign next unused sequential IDs to additions; strike through removed items with *Deprecated / Superseded*; locate the target spec's *Open Questions / Unconfirmed Assumptions / Pending Research* (or *Preserved Open Questions / Deferred Items*) and *Revision History* sections **by heading regardless of section number** (appending the heading cleanly if absent on legacy specs), preserving open items verbatim, persisting any still-open **Intentional Prototype Shortcut** cleanup triggers there, and appending a dated Revision History row.
+6. **Next Steps & Session Hygiene (`PLAN-REQ-08`)**: After close-out resolves (sync, skip, or Mode 2/3 handoff), end with a concise 2–3 line block:
    - **Next Steps**: Logical follow-up (`/flow-plan` next slice, `/flow-qa`, `/flow-refactor-audit` Mode 1 Lock-In, or `/flow-project-map` if unmapped).
-   - **Session Hygiene**: *Tip: stay in this warm chat for direct follow-up tweaks in the same files, or run `/compact keep docs/specs/<slug>-requirements.md, shipped files, and open shortcuts` / start a fresh chat referencing `@docs/specs/<slug>-requirements.md`.*
+   - **Session Hygiene**: *Tip: stay in this warm chat for direct follow-up tweaks in the same files, or run `/compact keep shipped files, decisions, and open shortcuts` / start a fresh chat (referencing `@<active-spec-or-resolution-path>` when a spec/resolution exists).*

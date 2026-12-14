@@ -14,12 +14,14 @@ Use **only** on brand-new repositories with no existing production feature scree
 - [ ] **Clean Layer Boundaries**: Canonical layout (`UI/Entry -> State/Controller -> Front-Door Service/Repository -> DB/API`) with initial shared Front Door registered in `docs/PROJECT_MAP.md`.
 - [ ] **1 Passing Smoke Test + Fixtures Folder**: 1 working unit/smoke test verifying local test execution + `test/fixtures/` folder ready for frozen sample/old-version fixtures.
 - [ ] **Environment & Backup Skeleton**: Explicit `dev` vs. `prod` configuration separation and basic recovery/backup approach matching the storage model.
+- [ ] **Project Context Kit**: Initialize `GEMINI.md` + `docs/PROJECT_MAP.md` scaffold (for low-token routing and Front-Door registration).
 - [ ] **Central Security Front Doors *(Matched to Scope)***: Auth/role guards (client usability guard **plus** server-side enforcement + default-deny DB rules for multi-user apps), shared input validation/sanitization, central secrets/secure-storage loader, outbound rate-limit/abuse guards, and redacted logging.
 
 ### UI Applications Only *(Include ONLY When a UI Framework / Entrypoint Is Present)*
 - [ ] **Central Theme & Design Tokens**: Single authoritative tokens/theme file (colors, typography, spacing)—no hardcoded hex colors or inline styles in screens.
 - [ ] **3 Shared UI Primitives + `DebugScreenId` Overlay**: Reusable confirmation modal, error/success banner, busy/loading button, plus a shared `DebugScreenId` (debug screen identifier overlay/const, red background + bright white text) controlled by a Settings toggle.
-- [ ] **1 Canonical Anchor Screen (`SCR-001`)**: First Cycle 1 anchor screen wrapped in `DebugScreenId`, wired via explicit state union (`idle | loading | ready | error`), and registered in `docs/PROJECT_MAP.md`.
+
+*(Post-Checkpoint Cycle 1 Feature Scope: Build **1 Canonical Anchor Screen (`SCR-001`)** wrapped in `DebugScreenId` with an explicit state union (`idle | loading | ready | error`) and register it in `docs/PROJECT_MAP.md` **after** the Phase 0 Green Checkpoint passes.)*
 
 ### Quick Stack Reminders *(Select Matching Stack Only)*
 - **Web / React / TS / Firebase**: `tsc --strict` + ESLint; no secrets in `VITE_*`/`REACT_APP_*`; `AbortController` on async fetches; responsive breakpoints & keyboard a11y; local Firebase Emulator for auth/rules tests.
@@ -87,26 +89,28 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 ### Shipped vs. Outline / Entities Summary
 - **Verified Shipped**: <Files/screens/tests verified green + observed command results>
 - **Live Deviations / Partial Items**: <Any differences from plan/outline or unchecked remaining items>
-- **Active Prototype Shortcuts**: <None | Rule bent — cleanup trigger (to persist in Section 7 on sync)>
+- **Active Prototype Shortcuts**: <None | Rule bent — cleanup trigger (to persist under *Open Questions / Unconfirmed Assumptions / Pending Research* on sync)>
 ```
 
 ### Quick Outline Template (Zero-Spec Cycle Close-Out)
-When zero-spec mode selects `Capture Quick Outline (docs/specs/<slug>-requirements.md)`, write using `/flow-discuss-design`'s standard template (`docs/specs/<slug>-requirements.md`):
-- Sections 1–2: Problem Statement, Goals, Non-Goals, Tech Stack & Context
-- Section 3: Compact **Key Entities & Rules** table + **`Now (Slice 1 — MVP)`**, **`Next (Slice 2)`**, **`Later`** with `[x]`/`[ ]` checkboxes (strictly verified items only) and Given/When/Then scenarios + `REQ-*` IDs
-- Section 4: `NFR-*` items (security, error states, floor/verification)
-- Sections 6–8: Decision Rationale Log, Section 7 (*Open Questions / Unconfirmed Assumptions / Pending Research* — including open Prototype Shortcut cleanup triggers), and Section 8 (*Revision History*).
+When zero-spec mode selects `Capture Quick Outline (docs/specs/<slug>-requirements.md)`, write using `/flow-discuss-design`'s standard template (`docs/specs/<slug>-requirements.md`), then immediately register it in `docs/PROJECT_MAP.md`'s Smart Doc Index (if present):
+- **Problem Statement, Goals, Non-Goals & Architecture/Stack Context**
+- **Functional Requirements, Key Entities & Vertical Slices**: Compact **Key Entities & Rules** table + **`Now (Slice 1 — MVP)`**, **`Next (Slice 2)`**, **`Later`** with `[x]`/`[ ]` checkboxes (strictly verified items only) and Given/When/Then scenarios + `REQ-*` IDs
+- **Non-Functional Requirements**: `NFR-*` items (security, error states, floor/verification)
+- **Decision Rationale Log**
+- **Open Questions, Unconfirmed Assumptions & Pending Research** *(including any open Prototype Shortcut cleanup triggers)*
+- **Revision History**
 
-### Verification-Backed Checkbox & Section 7/8 Sync Rules
+### Verification-Backed Checkbox & Heading-Based Spec Sync Rules
 - **Automatable criterion**: Check `[x]` only with observed passing build/lint/test output.
 - **Non-automatable UI criterion**: Check `[x]` only after explicit user confirmation + inline annotation: `(automated checks + user visual confirmation)`.
-- **Open Prototype Shortcut Persistence (Target Spec Section 7)**:
+- **Open Prototype Shortcut Persistence** *(match target spec's `Open Questions / Unconfirmed Assumptions / Pending Research` heading regardless of section number; append heading if absent)*:
   `- [ ] **Prototype Shortcut Cleanup**: <Rule bent> — <Why needed now> — Trigger: <Cleanup trigger>`
-- **Revision History Append (Target Spec Section 8)**:
+- **Revision History Append** *(match target spec's `Revision History` heading regardless of section number; append heading if absent)*:
   `| YYYY-MM-DD | vX.Y | Shipped <Slice / Cycle summary> via /flow-plan; verified <checks>. |`
 
 ### Standardized `Next Steps` & Session Hygiene Footer
 ```markdown
 **Next Steps**: <Logical follow-up: e.g., run `/flow-plan` for Slice 2, `/flow-qa` to verify live journeys, `/flow-refactor-audit` Mode 1 Lock-In, or `/flow-project-map` to initialize the Context Kit.>
-**Session Hygiene**: Stay in this warm chat for direct follow-up tweaks in the same files, or run `/compact keep docs/specs/<slug>-requirements.md, shipped files, and open shortcuts` / start a fresh chat referencing `@docs/specs/<slug>-requirements.md`.
+**Session Hygiene**: Stay in this warm chat for direct follow-up tweaks in the same files, or run `/compact keep shipped files, decisions, and open shortcuts` / start a fresh chat *(referencing `@<active-spec-or-resolution-path>` when a spec/resolution exists)*.
 ```

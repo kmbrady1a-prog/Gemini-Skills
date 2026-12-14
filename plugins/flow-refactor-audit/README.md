@@ -4,7 +4,7 @@ A stack-agnostic, multi-lens architectural, state-machine, shared-code, concurre
 
 ## Key Capabilities
 
-- **Always-On Architectural Guardrails (`rules/AGENTS.md`)**: Automatically enforces the 6 universal Layer 1 invariants across every workspace (One Front Door / 7 shared-code buckets, explicit state unions, async concurrency & cleanup, data/security parity, ~500-line ceiling + `DebugScreenId` wrapper with Settings toggle, and Day-0 foundation).
+- **Always-On Architectural Guardrails (`rules/AGENTS.md`) + 4 On-Demand Topic Rules**: Enforces 5 universal Layer 1 core invariants (One Front Door & Reuse, explicit state unions, async safety & observability, data/security parity, and modularity) paired with 4 `model_decision` topic rules (`shared-code-buckets.md`, `storage-data-integrity.md`, `ui-screens-and-debug-ids.md`, and `day-0-greenfield.md`).
 - **Universal Core + Stack Overlays**: Works out of the box on *any* programming language (Dart, TypeScript/JavaScript, Python, C#, Kotlin, Rust, Go, etc.) and *any* storage structure (Relational SQL, Document/NoSQL, or Local Files & APIs), while automatically loading deep platform overlays for **Android / Flutter** and **Web / Firestore**.
 - **3 Audit Modes**:
   1. **Module Lock-In** — Fast 5-minute hardening check on a newly prototyped feature or screen before moving on.
