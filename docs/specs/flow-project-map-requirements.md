@@ -117,6 +117,13 @@ flowchart TD
     - When `/flow-discuss-design` exports a new or revised spec to `docs/specs/`, it includes a brief reminder to ensure the spec's `"Read ONLY When..."` row is added/updated in `docs/PROJECT_MAP.md` (if present).
     - When `/flow-refactor-audit` finishes a Pit-Stop or Deep-Overhaul audit, it includes a brief reminder to run `/flow-project-map` Health Check if files or modules were reorganized.
 
+- **`MAP-REQ-08` — Living Specification Aging, Retention Policy & `/flow-plan` Tie-In**
+  - **Description**: Prevent `docs/specs/` from turning into a stale "Spec Graveyard" across iterative cycles by formalizing a Living Spec retention policy and aligning Slice #0 handoffs with `/flow-plan`.
+  - **Acceptance Criteria**:
+    - Instructs `/flow-project-map` (and Smart Doc Index guidance) to favor evolving **one living specification per app or feature area** in place (with immutable IDs and Revision History) rather than spawning separate per-tweak spec files.
+    - Uses `docs/PROJECT_MAP.md`'s Smart Doc Index as the lightweight multi-spec index for larger apps, moves retired/superseded specs to `docs/specs/archive/`, and prunes or updates stale index rows during Mode 3 Health Check.
+    - Updates Slice #0 starter checklist (`references/slice-0-checklist.md`) handoff guidance to reference `/flow-plan` (bundling essential Slice #0 setup as Phase 0 on Cycle 1).
+
 ---
 
 ## 4. Non-Functional & Engineering Best-Practice Requirements
@@ -181,3 +188,4 @@ flowchart TD
 | :--- | :--- | :--- |
 | 2026-11-19 | `v1.0` | Initial specification created via `/flow-discuss-design`. |
 | 2026-12-03 | `v1.1` | Clarified `MAP-REQ-03` to require a shared `DebugScreenId` overlay wrapper + Settings toggle on top-level screens (and updated `gemini-template.md` / `slice-0-checklist.md` with Layer 3 override guidance and Native Android/Kotlin reminders). |
+| 2026-12-14 | `v1.2` | Added `MAP-REQ-08` (Living Specification Aging & Retention Policy, Smart Doc Index multi-spec indexing, archive/prune cleanup, and `/flow-plan` Slice #0 handoff alignment). |

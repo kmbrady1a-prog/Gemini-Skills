@@ -73,3 +73,6 @@ Automate end-to-end functional, data, and visual QA across **First Builds** and 
 1. Read [qa-report-template.md](references/qa-report-template.md) and write `<appDataDir>/brain/<conversation-id>/qa-report.md` (`UserFacing: true`, `RequestFeedback: false`) using exact statuses (`Pass`, `Pass (Flaky / Retried)`, `Fail`, `Blocked`, `Human-Verified`, `Human-Failed`, `Skipped`).
 2. Ensure every `Fail` includes a redacted `/flow-debug` hand-off block (exact repro steps, expected vs. observed, sanitized console/network/backend snippet, screenshot/evidence path, suspected `SCR-xxx`/module).
 3. Summarize run counts cleanly with a clickable link to `qa-report.md` and ask optionally whether to export a redacted copy to `<workspace>/docs/qa/`.
+4. **Next Steps & Session Hygiene (`PLAN-REQ-08`)**: End every completed QA run with:
+   - **Next Steps**: *Failures found* -> run **`/flow-debug`** (1–2 files) or **`/flow-research-resolve`** (3+ files / Front Doors); *All pass* -> run **`/flow-refactor-audit`** / **`/flow-security-audit`** or proceed to ship.
+   - **Session Hygiene**: *Tip: stay in this warm chat if re-running targeted journeys right after a fix, or start `/flow-debug` in a fresh chat passing the redacted hand-off block from `qa-report.md`.*

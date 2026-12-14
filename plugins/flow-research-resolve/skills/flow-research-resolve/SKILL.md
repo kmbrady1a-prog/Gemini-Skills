@@ -119,10 +119,12 @@ Conduct a focused back-and-forth discussion using the **Interactive Clickable Qu
 When the user confirms the chosen solution, present the **Choice A** vs. **Choice B** wrap-up fork via clickable `ask_question` (if not already selected in Step 3), then execute their chosen deliverable:
 
 ### Choice A: Save a Workspace Resolution Specification (`docs/specs/<slug>-resolution.md`)
-- Best when the user wants a permanent, version-controlled technical resolution record in the repository or plans to run `/plan` in a separate session.
+- Best when the user wants a permanent, version-controlled technical resolution record in the repository or plans to run `/flow-plan` in a separate session.
 - Read [resolution-template.md](references/resolution-template.md) and write `<workspace>/docs/specs/<slug>-resolution.md` (creating `docs/specs/` if needed).
 - Preserve all verified "As-Is" `file:line` citations, the Mermaid flow diagram, the locked solution design, exact file touchpoints, the 4-point Foundation & Reuse Check, verification cases, and any remaining open questions.
-- Provide a clickable link to `docs/specs/<slug>-resolution.md` and note that `/plan` can now be run against it at any time (in long sessions, run `/compact keep docs/specs/<slug>-resolution.md, chosen option, and touchpoint paths` in CLI or start `/plan` in a fresh chat referencing `@docs/specs/<slug>-resolution.md`).
+- Provide a clickable link to `docs/specs/<slug>-resolution.md` and end with this harmonized closing block:
+  - **Next Steps**: Run **`/flow-plan`** referencing `@docs/specs/<slug>-resolution.md` (or built-in `/plan` as fallback) to plan & build the resolution.
+  - **Session Hygiene**: *Tip: run `/compact keep docs/specs/<slug>-resolution.md, chosen option, and touchpoint paths` (CLI) or start `/flow-plan` in a fresh chat referencing `@docs/specs/<slug>-resolution.md`.*
 
 ### Choice B: Generate `implementation_plan.md` Directly (Ready to Build Now)
 - Best when the user wants to move immediately into implementation after approving the plan.
@@ -133,3 +135,6 @@ When the user confirms the chosen solution, present the **Choice A** vs. **Choic
   3. **Ordered File-by-File Implementation Steps** (sequenced `shared_core -> app` when multi-package, and delegating any `firestore.rules` changes to `firestore-rules-author`)
   4. **Verification & Regression Test Plan** (including characterization tests if refactoring fragile under-tested code, plus `docs/PROJECT_MAP.md` / `GEMINI.md` sync)
 - **Immediately call `ask_question`**: `"Do you approve this implementation plan?"` with neutral 2 options `["Approve", "More to discuss"]` (no `(Recommended)` badge, plain-text fallback if `ask_question` is unavailable), and **STOP AND WAIT**. If `"More to discuss"` is selected, emit a brief plain-chat prompt (no cards, zero workspace edits or shell commands; re-enter Plan Mode if supported), wait for the user's free-text reply, discuss freely, and then update or keep the plan and re-present the approval gate, switch to Choice A (`docs/specs/<slug>-resolution.md`), or cancel. **NEVER** execute workspace edits until explicit `Approve` arrives in a subsequent turn (even after `/grill-me`).
+- **Next Steps & Session Hygiene (`PLAN-REQ-08`)**: After execution & verification complete post-`Approve`, close with:
+  - **Next Steps**: Run **`/flow-qa`** or **`/flow-spec-check`** Mode 2 if validating against a spec, or continue with **`/flow-plan`** for the next slice.
+  - **Session Hygiene**: *Tip: stay in this warm chat for direct follow-up fixes in the same files, or `/compact keep verified changes and open decisions` / start a fresh chat for unrelated work.*

@@ -14,7 +14,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 ## Mandatory Guardrails (Non-Negotiable)
 
 1. **Read-Only Assessment Default**: During assessment in Modes 1, 2, and 3, NEVER create, edit, or delete application source code, tests, config, or specs. Write **only** report artifacts inside `<appDataDir>/brain/<conversation-id>/`.
-2. **Explicit Approval for Spec Revisions**: Only edit `docs/specs/*-requirements.md` in Mode 1 or Mode 2 after presenting the report and receiving explicit user selection via `ask_question`. Code fixes are never applied directly—hand them off to `/plan`.
+2. **Explicit Approval for Spec Revisions**: Only edit `docs/specs/*-requirements.md` in Mode 1 or Mode 2 after presenting the report and receiving explicit user selection via `ask_question`. Code fixes are never applied directly—hand them off to `/flow-plan` (or `/plan` for ad-hoc non-feature housekeeping).
 3. **Traceability Preservation (`SPEC-REQ-08`)**: Whenever revising a spec file, NEVER renumber existing `REQ-*` or `NFR-*` IDs. Keep modified IDs in place, assign added items the next sequential unused ID, strike through removed items with a deprecation note, preserve unresolved items in the spec's *Open Questions / Unconfirmed Assumptions / Pending Research* section (when present, regardless of section number), and append to its *Revision History* section.
 4. **Zero-History Isolation**: Never leak parent conversation reasoning, author justifications, or leading "is this good?" questions into Goldfish (Mode 1) or Doubt (Mode 3) subagent prompts.
 
@@ -28,7 +28,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
    - Find `docs/specs/*-requirements.md` (or target spec path named by the user).
    - Inspect `git status --short` and recent `git diff` / `git log -n 5 --oneline` when assessing code or diffs.
 4. **Select Mode** (auto-detect from the user's request; if ambiguous, call `ask_question` with these 3 options):
-   - **Mode 1 — Goldfish Spec Stress-Test**: Stress-test a spec with 3 parallel zero-history `research` subagents before `/plan`.
+   - **Mode 1 — Goldfish Spec Stress-Test**: Stress-test a spec with 3 parallel zero-history `research` subagents before `/flow-plan`.
    - **Mode 2 — Spec-vs-Code Drift & Floor Check**: Verify every active `REQ-*`/`NFR-*` Acceptance Criterion against real code/tests and scan for Execution Floor violations.
    - **Mode 3 — High-Stakes Doubt Diff Check**: Subject a targeted diff, risky change, or correctness claim to fresh-context adversarial disproof + Standing Definition of Done verification.
 
@@ -66,14 +66,15 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 2. **Route via `docs/PROJECT_MAP.md`**:
    - Open the target `docs/specs/<slug>-requirements.md` (or all active specs if auditing a milestone).
    - Use `docs/PROJECT_MAP.md` first to jump straight to mapped screens (`SCR-xxx`), Shared Front-Door modules, and tests; use targeted `rg`/`grep` only for unmapped symbols.
-3. **Verify Every Active `REQ-*` & `NFR-*` Acceptance Criterion**:
-   - Inspect real source files and test files (never rely on memory or docstrings alone).
+3. **Verify Every Active `REQ-*` & `NFR-*` Acceptance Criterion & Split Discrepancies (`SPEC-REQ-09`)**:
+   - **Treat `[x]` Checkboxes as Unverified Claims**: Never trust existing `[x]` slice/requirement checkboxes at face value—verify real source files and tests before confirming satisfaction. Recognize explicit `(automated checks + user visual confirmation)` annotations on non-automatable visual/device UI criteria once automated checks are verified.
    - Classify each criterion honestly with verified `file:line` citations:
      - **`Implemented`**: Fully present in code and backed by passing/relevant verification.
      - **`Partial`**: Core path exists, but specific acceptance criteria, edge states, or tests are missing.
      - **`Missing`**: Specified in the doc, absent from code.
      - **`Diverged`**: Implemented differently than specified (behavior, schema, or architecture mismatch).
      - **`Built But Unspecified`**: Substantial implemented behavior/module in scope with no corresponding spec requirement.
+   - Group findings cleanly into **Real Gaps to Fix** (missed/broken requirements or Floor Guard violations -> hand off to `/flow-plan` or `/flow-debug`) vs. **Intentional Evolution** (accepted live tweaks -> 1-click living-spec sync & verified `[x]` checkbox update preserving immutable IDs per Guardrail 3).
 4. **Run Execution Floor Guard Scan**:
    - Inspect `git diff` (or target module files if working tree is clean) for Floor Guard violations:
      - New lint/type/coverage/security suppressions (`@ts-ignore`, `eslint-disable`, `// ignore:`, `# noqa`, `# type: ignore`, `istanbul ignore`, `nosemgrep`).
@@ -83,10 +84,10 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 5. **Write Drift Report & Offer Next Steps**:
    - Write `<appDataDir>/brain/<conversation-id>/spec_drift_report.md` (`UserFacing: true`, `RequestFeedback: false`).
    - Call `ask_question` with clickable next steps:
-     - `(Recommended) Hand code gaps & Floor violations to /plan`
-     - `Sync spec to match intentional code changes (preserving immutable IDs)`
+     - `(Recommended) Hand Real Gaps & Floor violations to /flow-plan (or /flow-debug)`
+     - `Sync Intentional Evolution to living spec & update verified [x] checkboxes (immutable IDs)`
      - `Keep report only (no changes)`
-     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero spec edits or `/plan` hand-off, waits for free-text reply, discusses freely, and returns to this gate or exits cleanly)*
+     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero spec edits or `/flow-plan` hand-off, waits for free-text reply, discusses freely, and returns to this gate or exits cleanly)*
 
 ---
 
@@ -111,6 +112,14 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
    - *(Bounded Loop)*: Never exceed 3 review cycles on the same unit; escalate unresolved substantive findings to the user.
 5. **Write Doubt Diff Report**:
    - Write `<appDataDir>/brain/<conversation-id>/doubt_diff_report.md` (`UserFacing: true`, `RequestFeedback: false`) with a clear ship/hold verdict and clickable `ask_question` next step whenever `Valid + Actionable` findings or failed DoD/Floor gates remain:
-     - `Hand fixes to /plan`
+     - `Hand fixes to /flow-plan`
      - `Accept trade-offs & keep report`
-     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero edits or `/plan` hand-off, waits for free-text reply, discusses freely, and returns to this gate or exits cleanly)*
+     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero edits or `/flow-plan` hand-off, waits for free-text reply, discusses freely, and returns to this gate or exits cleanly)*
+
+---
+
+## End-of-Run `Next Steps` & Session Hygiene (`PLAN-REQ-08`)
+
+End every completed run with this concise 2–3 line block:
+- **Next Steps**: *Mode 1* -> run **`/flow-plan`** (or `/flow-security-audit` Mode 1 for auth/API specs); *Mode 2* -> run **`/flow-plan`** / **`/flow-debug`** for Real Gaps or **`/flow-qa`** if clean; *Mode 3* -> apply fixes via **`/flow-plan`** or proceed to ship.
+- **Session Hygiene**: *Tip: stay in this warm chat if applying spec revisions right here, or run `/compact keep <report/spec decisions>` / start `/flow-plan` in a fresh chat referencing `@docs/specs/<slug>-requirements.md`.*

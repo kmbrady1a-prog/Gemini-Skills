@@ -13,7 +13,7 @@ Write the active mode's report to `<appDataDir>/brain/<conversation-id>/` with `
 
 - **Target Spec**: [<filename>](file:///<abs-path>)
 - **Lenses Completed**: Goldfish A (Comprehension), Goldfish B (Contrarian/YAGNI), Goldfish C (Blind-Spot & TRIZ)
-- **Overall Verdict**: `Ready for /plan` | `Needs Revisions First`
+- **Overall Verdict**: `Ready for /flow-plan` | `Needs Revisions First`
 
 ---
 
@@ -63,15 +63,15 @@ Write the active mode's report to `<appDataDir>/brain/<conversation-id>/` with `
 
 - **Target Spec(s)**: [<filename>](file:///<abs-path>)
 - **Routing Source**: `docs/PROJECT_MAP.md` *(or direct workspace scan if absent)*
-- **Summary**: `X Implemented` | `Y Partial` | `Z Missing` | `W Diverged` | `U Built But Unspecified` | `F Floor Violations`
+- **Checkbox & Summary**: `<X Implemented | Y Partial | Z Missing | W Diverged | U Built But Unspecified | F Floor Violations | [x] Verified / (automated checks + user visual confirmation) / Unverified>`
 
 ---
 
-## 1. Requirement & Acceptance Criteria Traceability
+## 1. Requirement, Slice Checkbox & Evolution Traceability
 
-| ID | Requirement | Status | Code / Test Evidence | Discrepancy Summary |
+| ID | Requirement / Slice | Status | Code / Test Evidence | Classification (`Real Gap` vs. `Intentional Evolution`) |
 | :--- | :--- | :--- | :--- | :--- |
-| `REQ-01` | <Title> | `Implemented` / `Partial` / `Missing` / `Diverged` | [`file`](file:///<abs-path>#L10-L25) | <Exact gap or "Matches spec"> |
+| `REQ-01` | <Title / `[x]` claim> | `Implemented` / `Partial` / `Missing` / `Diverged` | [`file`](file:///<abs-path>#L10-L25) | <"Matches spec" / `Real Gap (-> /flow-plan or /flow-debug)` / `Intentional Evolution (-> sync spec)`> |
 
 ---
 

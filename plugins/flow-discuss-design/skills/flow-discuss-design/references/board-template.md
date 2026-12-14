@@ -11,6 +11,7 @@ Update the Board whenever decisions are made, assumptions are surfaced, or exter
 
 > [!NOTE]
 > **Mode**: <Greenfield App | New Feature in Existing Repo | Spec Revision (`docs/specs/...`) | Legacy Doc Import (`<source>`)>
+> **Pace**: <Quick Outline (~2–3 turns) | Deep Spec>
 > **Status**: In Discovery — *No application code will be modified during `/flow-discuss-design`.*
 
 ---
@@ -39,12 +40,17 @@ flowchart LR
 
 ---
 
-## 4. Locked Requirements
+## 4. Locked Requirements & Vertical Slices (`Now / Next / Later`)
 *(Use `REQ-01` / `NFR-01` for single-spec projects, or `<PREFIX>-REQ-01` when multiple specs exist in `docs/specs/`. Never renumber locked IDs when revising an existing spec.)*
 
-### Functional Requirements
-- **`REQ-01` — <Short Title>**: <Clear description>
-  - *Acceptance Criteria*: <Verifiable condition(s)>
+### Key Entities & Rules *(Compact Inline Constraints)*
+| Entity | Fields, Types & Nullability | Max Lengths / Enums | State Rules |
+| :--- | :--- | :--- | :--- |
+| `<Entity>` | `<field: type (required/nullable)>` | `<max N / enum [...]>` | `<Draft -> Active>` |
+
+### Functional Requirements (`Now` / `Next` / `Later`)
+- **`[Now — Slice 1]` `REQ-01` — <Short Title>**: <Clear description>
+  - *Acceptance Criteria*: `<Given / When / Then or verifiable condition(s)>`
 
 ### Non-Functional & Quality Requirements
 - **`NFR-01` — <Short Title>**: <Clear description + plain-English rationale>

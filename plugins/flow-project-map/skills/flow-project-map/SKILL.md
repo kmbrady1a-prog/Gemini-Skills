@@ -42,8 +42,8 @@ Inspect the workspace root (`GEMINI.md`, `docs/PROJECT_MAP.md`, and directory co
 3. Ask the user (only if missing/unknown) for a 1–2 sentence project summary and intended tech stack so starter entries aren't generic placeholders.
 4. Create `GEMINI.md` (non-destructively merging if one already exists) and `docs/PROJECT_MAP.md` (creating `docs/` automatically):
    - Keep **Section 1: UI Screens & Sub-Views (`SCR-001` Standard)** for UI apps; omit Section 1 completely for non-UI projects.
-5. Read [slice-0-checklist.md](references/slice-0-checklist.md) and include a brief, tailored **Slice #0: Golden Skeleton** checklist (omitting UI-only items for non-UI projects) so the user's very first `/plan` lays down strict linting, clean layer boundaries, shared Front Doors, and a passing test/fixture setup before Feature #1.
-6. Present clickable links to `GEMINI.md` and `docs/PROJECT_MAP.md` and note that the automatic global rule will keep the map updated on structural changes going forward.
+5. Read [slice-0-checklist.md](references/slice-0-checklist.md) and include a brief, tailored **Slice #0: Golden Skeleton** checklist (omitting UI-only items for non-UI projects) so `/flow-plan` automatically bundles any missing essential Slice #0 items as **Phase 0** inside Cycle 1 before Feature #1.
+6. Present clickable links to `GEMINI.md` and `docs/PROJECT_MAP.md`, note that the automatic global rule keeps the map updated on structural changes going forward, and end with the `Next Steps` & Session Hygiene block below.
 
 ---
 
@@ -57,7 +57,7 @@ Pay the discovery token cost **once** so future independent task conversations d
    - Detect whether the project has a **UI** or is **non-UI**.
    - **If UI app**: Identify top-level screens/pages/routes, their primary UI file, associated logic/state/service files, **screen-owned sub-views** (cards, modals, dialogs, bottom sheets), and any **shared multi-screen components**.
    - Identify **Shared "Front-Door" Modules** (auth, database/API clients, navigation/router, theme/design system, shared utilities).
-   - Catalog every key doc and `docs/specs/*.md` file with a crisp 1-line summary and concrete `"Read ONLY When..."` trigger.
+   - Catalog every key doc and `docs/specs/*.md` file with a crisp 1-line summary and concrete `"Read ONLY When..."` trigger (**Living Spec Policy — `MAP-REQ-08`**: favor evolving one living spec per app or feature area in place with immutable IDs and Revision History, using the Smart Doc Index for multi-spec apps rather than creating per-tweak spec files).
 3. **Standardize Screen IDs (`SCR-001`+)**:
    - Assign sequential hyphenated IDs (`SCR-001`, `SCR-002`, …) to top-level screens (normalizing ad-hoc legacy numbering unless the user explicitly asks to keep specific live debug codes, in which case record both cleanly).
    - List screen-owned cards/popups under their parent screen's `Sub-Views` column (e.g., `Rest Card (lib/.../rest_card.dart)`) rather than minting separate top-level IDs for minor cards. Use optional child IDs (e.g., `SCR-006.1`) only for complex standalone modals that warrant one.
@@ -78,11 +78,14 @@ Keep existing maps accurate, lean, and ghost-free without touching source code o
 2. **Path Verification (Ghost Detection)**:
    - Check every file path referenced in `docs/PROJECT_MAP.md` against disk.
    - Remove or update dead/moved paths (`current truth only`—never leave strikethrough history).
-3. **Drift & Gap Detection**:
+3. **Drift, Gap & Spec-Graveyard Detection (`MAP-REQ-08`)**:
    - Scan screen directories, shared service folders, and `docs/` (`docs/specs/*.md`) for newly added files missing from `docs/PROJECT_MAP.md`.
    - Ensure UI screens follow the `SCR-001` standard and parent-owned sub-views are grouped cleanly under their parent screen.
+   - Check `docs/specs/` for retired, superseded, or duplicate per-tweak spec files; recommend moving retired/superseded specs to `docs/specs/archive/` and prune or update stale Smart Doc Index rows cleanly.
 4. **Size Budget & Always-On Audit**:
    - Check line and byte counts: `GEMINI.md` <= ~120 lines (flag oversized `GEMINI.md` > ~120 lines or > ~6 KB carrying screen/module tables that belong on-demand in `docs/PROJECT_MAP.md`); `docs/PROJECT_MAP.md` <= ~200 lines.
    - Collapse verbose descriptions into crisp 1-line rows, remove duplicate entries, and strip any appended changelog/history prose.
    - Remind the user they can run `/context` and `/usage` (CLI) to inspect live always-on rule/tool token overhead.
-5. **Report Summary**: Present a concise bullet summary of fixed ghost paths, newly mapped items, lines trimmed, and clickable links to the updated files.
+5. **Report Summary & Next Steps (`PLAN-REQ-08`)**: Present a concise bullet summary of fixed ghost paths, newly mapped items, lines trimmed, and clickable links to the updated files, then close with:
+   - **Next Steps**: *Mode 1* -> run **`/flow-discuss-design`** (Quick Outline or Deep Spec) or **`/flow-plan`** (auto-bundles remaining Slice #0 items as Phase 0); *Modes 2–3* -> run **`/flow-discuss-design`** for new features or **`/flow-plan`** to build the next slice.
+   - **Session Hygiene**: *Tip: start `/flow-discuss-design` or `/flow-plan` in a fresh chat now that `GEMINI.md` and `docs/PROJECT_MAP.md` carry your routing context.*

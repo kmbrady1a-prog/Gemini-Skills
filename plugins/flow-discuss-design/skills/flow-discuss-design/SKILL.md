@@ -2,19 +2,19 @@
 name: flow-discuss-design
 description: >-
   Collaborative design discovery and live Requirements Board producing traceable
-  docs/specs/<slug>-requirements.md specs ready for /plan (/flow-discuss-design).
+  docs/specs/<slug>-requirements.md specs ready for /flow-plan (/flow-discuss-design).
 ---
 
 # Flow Discuss Design (`/flow-discuss-design`)
 
-Guide the user from an initial idea, feature concept, legacy doc, or design problem to a complete, traceable software requirements specification ready for `/plan`.
+Guide the user from an initial idea, feature concept, legacy doc, or design problem to a complete, traceable software requirements specification ready for `/flow-plan` *(with built-in `/plan` reserved for ad-hoc non-feature housekeeping)*.
 
 *(Note: If the user instead asks to trace how existing code works right now to diagnose a bug or compare technical solution options in code, recommend or use `/flow-research-resolve`.)*
 
 ## Hard Guardrail: Design-Only Boundary
 
 - **NEVER create, edit, or delete application source code, tests, scripts, or build/package configuration** during `/flow-discuss-design`.
-- **NEVER generate file-by-file coding implementation plans**; implementation planning belongs downstream to `/plan` (or `/flow-research-resolve` for code-level resolution).
+- **NEVER generate file-by-file coding implementation plans**; implementation planning belongs downstream to `/flow-plan` (or `/flow-research-resolve` for code-level resolution).
 - **Permitted file writes are strictly limited to**:
   1. The live **Requirements Board** artifact in `<appDataDir>/brain/<conversation-id>/`
   2. Exported specification files at `<workspace>/docs/specs/<slug>-requirements.md` (upon user sign-off)
@@ -51,6 +51,8 @@ Before asking domain questions, quietly inspect the active workspace using read-
 
 Read [board-template.md](references/board-template.md) and create the visible **Requirements Board** artifact on your first turn after discovery (with `UserFacing: true`, `RequestFeedback: false`).
 
+- **Adaptive 2-Pace Discovery Mode (`REQ-16`)**: Offer **Quick Outline** (~2–3 turns capturing core goal, rough screen/feature list, `Now / Next / Later` slices, and compact inline `Key Entities & Rules`) alongside **Deep Spec** (full 5-bucket interview). Default smoothly to Quick Outline when the user pitches an iterative build-and-tweak workflow, while letting the user switch depth or wrap up early at any time.
+- **Vertical Slices & Inline `Key Entities & Rules` (`REQ-17`)**: Organize workflows and user journeys into **`Now (Slice 1 — MVP)`**, **`Next (Slice 2)`**, and **`Later`** with `[ ]`/`[x]` completion checkboxes and **Given / When / Then** scenarios, plus a compact inline **`Key Entities & Rules`** block (entity names, required/nullable flags, max lengths, enums, state rules)—never a separate `data-model.md` file.
 - Update the Board dynamically as decisions, assumptions, best practices, and research outcomes emerge.
 - Include **Mermaid diagrams** (flowcharts, state transitions, sequence diagrams, entity relationships) on the Board whenever visual flows make logic or structure easier to verify than text alone.
 - **Do not repeat the full Board in chat**; briefly note what updated on the Board, give full plain-language context + a mirrored question summary in chat, and ask your next round of questions via `ask_question`.
@@ -83,7 +85,7 @@ Conduct an adaptive back-and-forth interview following two core roles simultaneo
   - Accessibility, responsive behavior & data integrity/backups
   - Clean, maintainable architecture
 - Tag each agent-supplied item with a one-sentence plain-English *"Why"* on the Board so the user understands its value and can question it if desired.
-- **Tech Stack Direction (Greenfield / Undecided)**: Recommend a practical, modern tech stack and platform direction matched to the user's goals, target devices, and budget (plus any relevant installed ecosystem tools like Firebase when appropriate), explained in plain English so `/plan` inherits clear architectural direction.
+- **Tech Stack Direction (Greenfield / Undecided)**: Recommend a practical, modern tech stack and platform direction matched to the user's goals, target devices, and budget (plus any relevant installed ecosystem tools like Firebase when appropriate), explained in plain English so `/flow-plan` inherits clear architectural direction.
 - **Stack-Aware Guardrails & Project Overrides (3-Layer Alignment)**: Once the target platform/stack is chosen (e.g., Web frontend, Phone/Mobile app, Dual Web + Mobile, or Backend/CLI), review the active universal Architectural Guardrails (`flow-refactor-audit/rules/AGENTS.md`) against that stack—without duplicating the universal laws—and surface any stack-specific NFRs or intentional project overrides on the Board (e.g., `DebugScreenId` + Settings toggle behavior, mobile offline-first/lifecycle/safe-area rules, web responsive/a11y/bundle-secret rules, or explicit exemptions like skipping debug markers on public marketing pages).
 
 ### C. User-Controlled Outside-World, Domain, Cost & Licensing Research
@@ -97,7 +99,8 @@ Whenever accurate requirements depend on **non-programming outside-world knowled
 
 ## Step 4: Proactive Readiness Check & User Control
 
-- **Suggest readiness when core buckets are solid**: Once the 5 breadth-first buckets in Step 3A have clear coverage, proactively let the user know in chat that the core specification looks ready to wrap up:
+- **Active-Slice 10-Category Ambiguity Readiness Scan (`REQ-18`)**: Before proposing readiness, quietly scan the active **`Now`** slice across 10 categories (Scope, Data Model, UX States, NFRs, Integrations, Edge Cases, Constraints, Terminology, Completion Signals, Vague Adjectives). Surface only high-impact gaps blocking the active slice, leaving `Next` / `Later` slices lightweight until reached.
+- **Suggest readiness when core buckets are solid**: Once the 5 breadth-first buckets in Step 3A (or the Quick Outline core) have clear coverage, proactively let the user know in chat that the core specification looks ready to wrap up:
   - Explicitly call out any remaining **Open Questions**, **Unconfirmed Assumptions**, or **Pending Research** items still on the Board, and mention 1–2 optional deeper areas if they want to discuss further.
   - Present a clickable `ask_question` card offering: **Export spec now**, **Resolve open/pending items first**, or **More to discuss**.
 - **Full user override**:
@@ -116,4 +119,6 @@ Once the user signs off to finalize/export:
    - Preserve any remaining **Open Questions**, **Unconfirmed Assumptions**, and **Pending Research** items verbatim in Section 7—never drop them or invent unapproved answers.
    - If revising an existing structured spec, keep all existing IDs **immutable** (never renumber; mark removed items *Deprecated / Superseded*; check ripple effects against existing requirements and code; append to **Revision History**).
    - If finishing a **Legacy Markdown Import**, record the source file in **Revision History** and ask the user via `ask_question` how to handle the superseded `.md` file: **Move superseded `.md` to `docs/specs/archive/`**, **Add pointer banner to original file** (`> Superseded by docs/specs/<slug>-requirements.md`), or **Leave untouched** (never silently delete original files).
-3. Provide a clickable link to the saved `docs/specs/<slug>-requirements.md` file and remind the user they can now run **`/flow-spec-check`** (*Mode 1: Goldfish Stress-Test*) to pressure-test the spec with fresh eyes—and **`/flow-security-audit`** (*Mode 1: Design Threat Model*) for apps handling auth, sensitive data, or external APIs—before moving into **`/plan`**. If `docs/PROJECT_MAP.md` exists in the workspace, briefly remind the user (or offer) to add/update the new spec's `"Read ONLY When..."` entry in its Smart Doc Index and sync any agreed stack-specific rules or guardrail overrides from the spec into the project's `GEMINI.md` (Layer 3). For long discovery chats, suggest running `/compact keep docs/specs/<slug>-requirements.md and key decisions` (CLI) or starting `/flow-spec-check` / `/plan` in a fresh chat referencing `@docs/specs/<slug>-requirements.md`.
+3. Provide a clickable link to the saved `docs/specs/<slug>-requirements.md` file, remind the user about `docs/PROJECT_MAP.md` Smart Doc Index + `GEMINI.md` (Layer 3) override sync when `docs/PROJECT_MAP.md` exists, and end with this harmonized closing block:
+   - **Next Steps**: Run **`/flow-plan`** to plan & build Slice 1 (or **`/flow-spec-check`** Mode 1 to Goldfish stress-test the spec first, and **`/flow-security-audit`** Mode 1 if handling auth, sensitive data, or external APIs).
+   - **Session Hygiene**: *Tip: run `/compact keep docs/specs/<slug>-requirements.md and key decisions` (CLI) or start `/flow-spec-check` / `/flow-plan` in a fresh chat referencing `@docs/specs/<slug>-requirements.md`.*

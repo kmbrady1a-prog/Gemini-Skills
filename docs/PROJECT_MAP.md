@@ -17,6 +17,7 @@
 | `Flow Project Map Plugin` | `plugins/flow-project-map/skills/flow-project-map/SKILL.md` | Core `/flow-project-map` 3-mode setup/audit skill (templates in `references/`). |
 | `Flow Debug Plugin` | `plugins/flow-debug/skills/flow-debug/SKILL.md` | Core `/flow-debug` fast-start bug triage workflow (manifest: `plugins/flow-debug/plugin.json`, cold-path playbook in `references/`). |
 | `Flow QA Plugin` | `plugins/flow-qa/skills/flow-qa/SKILL.md` | Core `/flow-qa` 3-mode automated QA workflow (manifest: `plugins/flow-qa/plugin.json`, Web/Firebase/Mobile overlays & report template in `references/`, zero always-on rules). |
+| `Flow Plan Plugin` | `plugins/flow-plan/skills/flow-plan/SKILL.md` | Core `/flow-plan` 4-step iterative cycle workflow (manifest: `plugins/flow-plan/plugin.json`, self-contained Phase 0 & plan templates in `references/`, zero always-on rules). |
 | `Global Project Map Rule` | `plugins/flow-project-map/rules/AGENTS.md` | Always-on Antigravity rule for workspace auto-detection, low-token routing, and 4-guardrail auto-updates. |
 | `Global Plan Approval Gate Rule` | `plugins/flow-research-resolve/rules/AGENTS.md` | Always-on Antigravity rule requiring a reviewable Implementation Plan, 4-point check, neutral `Approve` / `More to discuss` gate, and Artifact-Only `exit_plan_mode` hand-off before execution. |
 | `Global Execution Floor Guard Rule` | `plugins/flow-spec-check/rules/AGENTS.md` | Always-on Antigravity rule enforcing Floor Guard, Evidence-Before-Done, Prove-It/Stop-the-Line, Thin Slices, and Anti-Rationalization. |
@@ -38,7 +39,7 @@
 | Doc Path | 1-Line Summary | Read ONLY When... |
 | :--- | :--- | :--- |
 | `README.md` | Suite overview, `/flow-*` diagram, folder tree, sync commands, and Quota, Caching & Plugin Hygiene Playbook. | Onboarding, adding/renaming a plugin, or reviewing caching/quota/plugin hygiene practices. |
-| `docs/flow-skills-modes-flowchart.svg` | Widescreen `16:9` vector reference flowchart (plus `docs/flow-skills-modes-flowchart.png` 4K PNG export) mapping all 8 `/flow-*` skills, their modes/paths, and launch triggers. | Presenting, referencing, or updating `/flow-*` skill modes and workflow routing diagrams. |
+| `docs/flow-skills-modes-flowchart.svg` | Widescreen `16:9` vector reference flowchart (plus `docs/flow-skills-modes-flowchart.png` 4K PNG export) mapping all 9 `/flow-*` skills, their modes/paths, and launch triggers. | Presenting, referencing, or updating `/flow-*` skill modes and workflow routing diagrams. |
 | `docs/specs/flow-discuss-design-requirements.md` | Requirements spec for `/flow-discuss-design` collaborative design & spec export workflow. | Modifying, revising, or auditing `plugins/flow-discuss-design/`. |
 | `docs/specs/flow-spec-check-requirements.md` | Requirements spec for `/flow-spec-check` Goldfish stress-test, drift check, doubt diff & Floor Guard rule. | Modifying, revising, or auditing `plugins/flow-spec-check/`. |
 | `docs/specs/flow-research-resolve-requirements.md` | Requirements spec for `/flow-research-resolve` code investigation & solution exploration workflow. | Modifying, revising, or auditing `plugins/flow-research-resolve/`. |
@@ -47,3 +48,4 @@
 | `docs/specs/flow-project-map-requirements.md` | Requirements spec for `/flow-project-map` global rule, 2-file Context Kit, `SCR-001` standard, and guardrails. | Modifying, revising, or auditing `plugins/flow-project-map/` or its reminder tie-ins. |
 | `docs/specs/flow-debug-requirements.md` | Requirements spec for `/flow-debug` fast-start bug triage, 4-line Diagnosis Card, auto-escalation, and rule carve-outs. | Modifying, revising, or auditing `plugins/flow-debug/` or implementing its rule carve-outs. |
 | `docs/specs/flow-qa-requirements.md` | Requirements spec for `/flow-qa` 3-mode automated QA, 3-tier Test Oracle, prod block, synthetic data & stack overlays. | Modifying, revising, or auditing `plugins/flow-qa/`. |
+| `docs/specs/flow-plan-requirements.md` | Requirements spec for `/flow-plan` iterative cycle planning, build, and living-spec close-out workflow. | Creating, modifying, or auditing `plugins/flow-plan/`, iterative `/flow-plan` handoffs, or suite-wide `Next Steps` closing blocks. |

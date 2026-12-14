@@ -6,7 +6,7 @@ When the user locks in a solution in **Step 4**, present **Choice A** vs. **Choi
 
 ## 1. Wrap-Up Choice A: Workspace Resolution Document (`docs/specs/<slug>-resolution.md`)
 
-Write `<workspace>/docs/specs/<slug>-resolution.md` (creating `docs/specs/` if missing) using this structure so `/plan` can execute from it in any session without re-researching the codebase:
+Write `<workspace>/docs/specs/<slug>-resolution.md` (creating `docs/specs/` if missing) using this structure so `/flow-plan` (or built-in `/plan` as fallback) can execute from it in any session without re-researching the codebase:
 
 ```markdown
 # Technical Resolution Specification: <Title>
@@ -58,7 +58,7 @@ flowchart TD
 - **Shared Front Doors & UI Consistency**: <Which `docs/PROJECT_MAP.md` / `GEMINI.md` Shared Capabilities, central Theme tokens, or shared packages (`log_core`) are reused or registered>
 - **Screen / Workflow States**: <Exact states handled: happy path, empty, loading/saving, error, explicit tagged state union>
 - **Interruptions, Concurrency & Idempotency**: <Back/close mid-flow behavior, double-tap/re-entrancy locks (`RequestGuard`, `AsyncSerialQueue`, `AbortController`), retry/offline safety, background sync protection>
-- **Evolution, Backward Compatibility & Security Sync**: <Clean state refactor vs. bolt-on flags, existing DB/backup compatibility, `firestore-rules-author` delegation if Firestore rules change, and `docs/PROJECT_MAP.md` / `GEMINI.md` updates (legacy `DEBUG_SCREEN_ID_MAP.csv` if present)>
+- **Evolution, Backward Compatibility & Security Sync**: <Clean state refactor vs. bolt-on flags, existing DB/backup compatibility, `firestore-rules-author` delegation if Firestore rules change, and `docs/PROJECT_MAP.md` / `GEMINI.md` updates (legacy `DEBUG_SCREEN_ID_MAP.csv` if present); optional 1-line Intentional Prototype Shortcut (`Rule bent | Why needed now | Cleanup trigger` — never Floor Guard or Security)>
 
 ---
 

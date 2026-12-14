@@ -189,6 +189,24 @@ flowchart TD
   - Once target platforms/stack are chosen (e.g., Web Frontend, Phone/Mobile App, Dual Web + Mobile, or Backend/CLI), reviews Layer 1 universal Architectural Guardrails (`plugins/flow-refactor-audit/rules/AGENTS.md`) against that stack and records stack-specific NFRs or intentional project overrides on the Requirements Board and exported spec.
   - On spec export, reminds the user/agent to sync any agreed stack-specific rules or guardrail overrides into the project's `GEMINI.md` (Layer 3) alongside updating `docs/PROJECT_MAP.md`.
 
+### `REQ-16` — Adaptive 2-Pace Discovery Mode (Quick Outline vs. Deep Spec)
+- **Description**: Support both rapid iterative outlining and comprehensive upfront specification without forcing heavy ceremony on screen-by-screen iteration.
+- **Acceptance Criteria**:
+  - Offers **Quick Outline** (~2–3 turns capturing core goal, rough screen/feature list, `Now / Next / Later` slices, and compact inline `Key Entities & Rules`) alongside **Deep Spec** (full multi-bucket interview).
+  - Defaults to Quick Outline smoothly when the user pitches an iterative build-and-tweak workflow, while letting the user switch depth or wrap up early at any time.
+
+### `REQ-17` — Iterative Vertical Slices (`Now / Next / Later`) & Inline `Key Entities & Rules`
+- **Description**: Organize exported specifications into independently testable vertical slices and compact canonical entity constraints so multi-cycle builds stay consistent without extra design files.
+- **Acceptance Criteria**:
+  - Groups or tags requirements and user journeys into **`Now (Slice 1 — MVP)`**, **`Next (Slice 2)`**, and **`Later`** with `[ ]`/`[x]` completion checkboxes and concrete **Given / When / Then** acceptance scenarios.
+  - Captures a compact inline **`Key Entities & Rules`** block inside `docs/specs/<slug>-requirements.md` (entity names, required/nullable flags, max lengths, enums, and state transition rules) rather than spawning a separate `data-model.md` file.
+
+### `REQ-18` — Active-Slice 10-Category Ambiguity Readiness Scan
+- **Description**: Quietly verify spec completeness for the immediate build slice while leaving future slices intentionally rough.
+- **Acceptance Criteria**:
+  - Before proposing readiness in Step 4, performs a lightweight internal scan across 10 ambiguity categories (Scope, Data Model, UX States, NFRs, Integrations, Edge Cases, Constraints, Terminology, Completion Signals, and Vague Adjectives) scoped strictly to the active **`Now`** slice.
+  - Surfaces only high-impact gaps blocking the active slice, leaving `Next` / `Later` slices lightweight until reached.
+
 ---
 
 ## 4. Non-Functional Requirements & Guardrails
@@ -197,7 +215,7 @@ flowchart TD
   1. The session's **Requirements Board** artifact
   2. Spec files under `docs/specs/<slug>-requirements.md`
   3. User-approved archiving/pointer notes for imported legacy `.md` docs (`docs/specs/archive/`)
-- **`NFR-02` — Self-Contained `/plan` Hand-Off**: Exported specifications must contain enough context (chosen stack, verified domain formulas, API URLs/constraints, non-goals, and acceptance criteria) that `/plan` can execute from the spec in a brand-new session without re-litigating design choices.
+- **`NFR-02` — Self-Contained `/flow-plan` Hand-Off**: Exported specifications must contain enough context (chosen stack, active vertical slices, inline `Key Entities & Rules`, verified domain formulas, API URLs/constraints, non-goals, and acceptance criteria) that `/flow-plan` (or built-in `/plan` as fallback) can execute from the spec in a brand-new session without re-litigating design choices.
 - **`NFR-03` — Progressive Context Disclosure**: Keep `skills/flow-discuss-design/SKILL.md` concise by storing detailed Markdown templates (for the live Requirements Board and exported Spec) in `skills/flow-discuss-design/references/` so long design conversations remain responsive and focused.
 - **`NFR-04` — Tool & Subagent Routing Accuracy**: Route local codebase exploration to read-only file/codebase tools (noting Antigravity's built-in `research` subagent runs offline) and route outside-world domain, API, cost, and documentation lookups to `search_web` (either directly or via a web-capable subagent for multi-query research).
 
@@ -231,3 +249,4 @@ flowchart TD
 | 2026-12-03 | `v1.3` | Added `REQ-15`: stack-aware Architectural Guardrails review in Step 3B and Layer 3 `GEMINI.md` override sync reminder in Step 5. |
 | 2026-12-04 | `v1.4` | Updated `REQ-11` and workflow diagram to rename readiness option `Keep exploring` to `More to discuss` (with quiet pause waiting for user input) for suite-wide consistency. |
 | 2026-12-04 | `v1.5` | Applied Goldfish Mode 1 Must-Fix revisions (`SC-02`, `SC-04`, `SC-10`, `SC-12`): fixed `More to discuss` diagram/resume loop, added `docs/PROJECT_MAP.md` priority in `REQ-03`, clarified 3-layer model in `REQ-15` and prefix immutability in `REQ-14`, defined `/grill-me`, and added rejected alternatives to Section 5. |
+| 2026-12-14 | `v1.6` | Added `REQ-16` (Adaptive 2-Pace Mode: Quick Outline vs. Deep Spec), `REQ-17` (Iterative Vertical Slices `Now / Next / Later` with `[ ]`/`[x]` & Given/When/Then + inline `Key Entities & Rules`), `REQ-18` (Active-Slice 10-Category Ambiguity Readiness Scan), and updated `NFR-02` for `/flow-plan` hand-off. |

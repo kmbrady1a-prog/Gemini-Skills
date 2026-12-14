@@ -32,7 +32,7 @@
 
 ## 3. Smart Doc Index
 
-*Read a specification or guide **ONLY** when its trigger matches the active task.*
+*Read a specification or guide **ONLY** when its trigger matches the active task. Favor evolving one living spec per app or feature area in place (immutable IDs + Revision History); move retired/superseded specs to `docs/specs/archive/`.*
 
 | Doc Path | 1-Line Summary | Read ONLY When... |
 | :--- | :--- | :--- |

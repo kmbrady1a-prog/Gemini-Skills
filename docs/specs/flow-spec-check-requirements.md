@@ -122,6 +122,12 @@ flowchart TD
     - Existing `REQ-*` and `NFR-*` IDs are never renumbered or deleted silently; removed items remain struck-through with deprecation notes, added items receive the next sequential unused ID, and modified items keep their original ID.
     - Preserves unresolved items in the target spec's *Open Questions / Unconfirmed Assumptions / Pending Research* section (when present, regardless of section number) and appends the date, version increment, and summary of applied `/flow-spec-check` updates to the spec's *Revision History* section.
 
+- **`SPEC-REQ-09` — Iterative Mode 2 Convergence Split & Unverified-Checkbox Rule**
+  - **Description**: Support iterative screen-by-screen cycles in Mode 2 by distinguishing accidental implementation gaps from intentional live evolution and treating existing `[x]` slice checkboxes as unverified claims until checked against real code.
+  - **Acceptance Criteria**:
+    - Mode 2 treats any `[x]` slice/requirement checkboxes in `docs/specs/*-requirements.md` strictly as unverified claims and verifies actual source files and tests before confirming satisfaction (recognizing explicit `(automated checks + user visual confirmation)` annotations for non-automatable visual/device UI criteria once automated checks are verified).
+    - Explicitly splits Mode 2 discrepancies into **Real Gaps to Fix** (missed/broken requirements or Floor Guard violations -> hand off to `/flow-plan` or `/flow-debug`) vs. **Intentional Evolution** (live tweaks accepted by the user -> 1-click living-spec sync & verified slice checkbox update preserving immutable IDs per `SPEC-REQ-08`).
+
 ---
 
 ## 4. Non-Functional & Engineering Best-Practice Requirements
@@ -195,3 +201,5 @@ flowchart TD
 | 2026-11-30 | `v1.0` | Initial specification created for `/flow-spec-check` (`SPEC-REQ-01`..`08`, `SPEC-NFR-01`..`05`). |
 | 2026-12-04 | `v1.1` | Updated `SPEC-REQ-05`, `SPEC-REQ-06`, `SPEC-REQ-07`, and workflow diagram to add `More to discuss` (quiet pause) to Mode 1, Mode 2, and Mode 3 report gates. |
 | 2026-12-04 | `v1.2` | Applied Goldfish Mode 1 Must-Fix revisions (`SC-02`, `SC-06`, `SC-09`..`SC-11`): fixed `Pause` diagram loops (including Mode 3), segmented Goldfish B search away from `docs/specs/*` with total-failure handling, replaced hardcoded `Section 7/8` in `SPEC-REQ-08` with heading-based references, defined `<user_information>` and `CLAIM` inline, and added rejected alternatives to Section 6. |
+| 2026-12-14 | `v1.3` | Added `SPEC-REQ-09` (Iterative Mode 2 Convergence Split: Real Gaps -> `/flow-plan` vs. Intentional Evolution -> 1-click living-spec sync, plus unverified `[x]` checkbox verification rule). |
+| 2026-12-14 | `v1.4` | Updated `SPEC-REQ-09` per `flow-plan-requirements.md` Goldfish review (`SC-12`) so Mode 2 recognizes explicit `(automated checks + user visual confirmation)` annotations on non-automatable UI criteria. |

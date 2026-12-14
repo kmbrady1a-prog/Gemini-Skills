@@ -2,6 +2,8 @@
 
 Write finalized specifications to `docs/specs/<slug>-requirements.md` inside the active project workspace (automatically creating `docs/specs/` if missing).
 
+*(Quick Outline Mode uses this same structure concisely—capturing core goal, `Now / Next / Later` slices, and compact inline `Key Entities & Rules` while omitting inapplicable deep sections—so `/flow-plan` consumes Quick Outlines and Deep Specs uniformly.)*
+
 ---
 
 ## Traceability & Revision Rules (`REQ-14`)
@@ -57,13 +59,21 @@ flowchart TD
 
 ---
 
-## 3. Functional Requirements
+## 3. Functional Requirements, Key Entities & Vertical Slices
 
-- **`REQ-01` — <Requirement Title>**
-  - **Description**: <What the system must do>
-  - **Acceptance Criteria**:
-    - <Concrete, testable condition 1>
-    - <Concrete, testable condition 2>
+### Key Entities & Rules *(Compact Inline Constraints — omit separate `data-model.md`)*
+| Entity | Fields, Types & Nullability | Max Lengths / Enums | State Transition Rules |
+| :--- | :--- | :--- | :--- |
+| `<Entity>` | `<id: string (req), note: string (nullable)>` | `<note <= 280; status: draft \| active>` | `<draft -> active -> archived>` |
+
+### Iterative Vertical Slices (`Now / Next / Later`)
+- **`Now (Slice 1 — MVP)`**:
+  - [ ] **`REQ-01` — <Requirement Title>**: <What the system must do>
+    - **Given** <initial state>, **When** <user/system action>, **Then** <verifiable outcome>.
+- **`Next (Slice 2)`**:
+  - [ ] **`REQ-02` — <Requirement Title>**: <Lightweight outline until reached>
+- **`Later`**:
+  - [ ] <Deferred future slice note>
 
 ---
 

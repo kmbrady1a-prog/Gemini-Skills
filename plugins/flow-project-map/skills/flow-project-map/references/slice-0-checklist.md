@@ -1,6 +1,6 @@
 # Slice #0: Golden Architecture Skeleton Checklist (`flow-project-map`)
 
-Present this tailored starter checklist right after **Mode 1 (New Project Scaffold)** creates `GEMINI.md` and `docs/PROJECT_MAP.md`. Completing Slice #0 in the first `/plan` before Feature #1 ensures every future AI session copies clean patterns instead of quick prototype shortcuts.
+Present this tailored starter checklist right after **Mode 1 (New Project Scaffold)** creates `GEMINI.md` and `docs/PROJECT_MAP.md`. Completing Slice #0 via `/flow-plan` (which automatically bundles missing essential items as **Phase 0** inside Cycle 1 on brand-new repos, or via built-in `/plan`) before Feature #1 ensures every future AI session copies clean patterns instead of quick prototype shortcuts.
 
 ---
 

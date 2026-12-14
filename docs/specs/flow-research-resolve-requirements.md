@@ -148,6 +148,12 @@ flowchart TD
     - Plain Markdown with NO YAML frontmatter, preserving current planning timing (zero extra pre-planning confirmation friction), enforcing the **4-Point Foundation & Reuse Check** in every plan: (1) *Shared Front Doors & UI Consistency* (`docs/PROJECT_MAP.md` / `GEMINI.md` / Theme reuse), (2) *Screen / Workflow States* (happy, empty, loading/saving, error, explicit state unions), (3) *Interruptions, Concurrency & Idempotency* (back/close mid-flow, double-tap/re-entrancy, offline/retry safety, sync), and (4) *Evolution, Backward Compatibility & Security Sync* (clean refactors vs. bolt-on flags, DB/backup compatibility, `firestore-rules-author` delegation, `docs/PROJECT_MAP.md` / `GEMINI.md` sync).
     - Enforces normal `write_file` -> `ask_question` (`"Do you approve this implementation plan?"` with neutral 2 options **`Approve`** [no `(Recommended)` badge] and **`More to discuss`**, dropping `"Request changes"`; plain-text fallback if `ask_question` is unavailable), quiet pause behavior on **`More to discuss`** (brief plain-chat prompt, no cards, zero workspace edits or shell commands, wait for free-text input, then update or keep the plan and re-present the approval gate, switch to spec export, or cancel), and the strict **Read-Only Plan Mode Artifact-Only Hand-Off** (`NFR-04`—including after `/plan` and `/grill-me`, an interactive design-interview slash command).
 
+- **`REQ-11` — Optional 1-Line Intentional Prototype Shortcut in `rules/AGENTS.md` & `/flow-plan` Choice A Handoff**
+  - **Description**: Support rapid iterative prototyping inside the 4-Point Foundation Check without bloating `rules/AGENTS.md`, and route saved `*-resolution.md` specs to `/flow-plan`.
+  - **Acceptance Criteria**:
+    - Adds an optional 1-line **Intentional Prototype Shortcut / Rule Exception** note (`Rule bent | Why needed now | Cleanup trigger`) inside Point 4 (*Evolution, Backward Compatibility & Security Sync*) of the 4-Point Check in `plugins/flow-research-resolve/rules/AGENTS.md` while keeping the rule concise.
+    - Updates Choice A (`docs/specs/<slug>-resolution.md`) handoff messaging in `SKILL.md` and `references/resolution-template.md` to recommend `/flow-plan` as the default next step (with built-in `/plan` as fallback).
+
 ---
 
 ## 4. Non-Functional & Engineering Best-Practice Requirements
@@ -231,3 +237,4 @@ flowchart TD
 | 2026-11-26 | `v1.2` | Added Interactive Clickable Questioning Protocol (`ask_question` across Steps 0, 2, 3, and 4) and strict Artifact-Only `exit_plan_mode` Hand-Off for `implementation_plan.md`; bumped `plugin.json` to `0.3.0`. |
 | 2026-12-04 | `v1.3` | Updated `REQ-04`, `REQ-08`, `REQ-10`, and `NFR-04` to standardize the neutral `Approve` / `More to discuss` approval gate (dropping `Request changes` and `(Recommended)` on `Approve`), quiet pause behavior, Plan Mode approval-card parity, Step 3 `More to discuss` label, and replacement of stale `implementation_protocol.md` pointer. |
 | 2026-12-04 | `v1.4` | Applied Goldfish Mode 1 Must-Fix revisions (`SC-01`..`SC-05`, `SC-10`): fixed `my-`/3-plugin claims, prioritized `docs/PROJECT_MAP.md` and `flow-refactor-audit/rules/AGENTS.md`, defined the 4-Point Foundation & Reuse Check and Step 3 Readiness options, tightened read-only Plan Mode & `More to discuss` exit/resume flows, and added rejected alternatives to Section 6. |
+| 2026-12-14 | `v1.5` | Added `REQ-11` (Optional 1-line Intentional Prototype Shortcut inside the 4-Point Check in `rules/AGENTS.md` and `/flow-plan` hand-off alignment for Choice A `*-resolution.md` specs). |

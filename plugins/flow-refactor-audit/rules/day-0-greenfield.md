@@ -5,7 +5,7 @@ description: "Apply when bootstrapping a new greenfield repository or establishi
 
 # Day-0 Greenfield Foundation (`flow-refactor-audit`)
 
-Before building Feature #1 in a new repo, establish:
+Before building Feature #1 in a new repo, establish (auto-bundled as Phase 0 inside Cycle 1 when using `/flow-plan`):
 
 1. Git + `.gitignore` blocking secrets, `.env*`, and build/cache artifacts.
 2. Strict compiler, typechecker, and linter settings (`0` warnings baseline).

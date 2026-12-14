@@ -47,7 +47,7 @@
       <tspan class="mono" fill="#0284C7">/flow-*</tspan> Engineering Skill Suite — Workflow &amp; Mode Reference
     </text>
     <text x="40" y="82" class="sans" font-size="14.5" fill="#475569">
-      All 8 Antigravity workflow skills, their operating modes &amp; paths, and how to launch any mode in plain English
+      All 9 Antigravity workflow skills, their operating modes &amp; paths, and how to launch any mode in plain English
     </text>
 
     <!-- How-To Callout Box (Top Right) -->
@@ -132,7 +132,7 @@
     <text x="402" y="310" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#0369A1" letter-spacing="0.5">
       AUTO + CHOICE CARD
     </text>
-    <text x="74" y="334" class="sans" font-size="12" fill="#475569">Live Requirements Board -&gt; <tspan class="mono" font-size="11" font-weight="600" fill="#0F172A">docs/specs/&lt;slug&gt;-requirements.md</tspan></text>
+    <text x="74" y="334" class="sans" font-size="11.8" fill="#475569">Quick Outline or Deep Spec -&gt; <tspan class="mono" font-size="10.8" font-weight="600" fill="#0F172A">docs/specs/&lt;slug&gt;-requirements.md</tspan></text>
 
     <!-- Discuss Sub-mode 1 -->
     <rect x="72" y="346" width="412" height="72" rx="9" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.2" />
@@ -289,45 +289,57 @@
     <g filter="url(#shadow)">
       <rect x="1074" y="294" width="246" height="646" rx="16" fill="url(#darkCard)" stroke="#0284C7" stroke-width="2" />
     </g>
-    <rect x="1116" y="314" width="162" height="32" rx="8" fill="#0284C7" />
-    <text x="1197" y="336" text-anchor="middle" class="mono" font-size="18.5" font-weight="700" fill="#FFFFFF">/plan &amp; Build</text>
-    <text x="1197" y="366" text-anchor="middle" class="sans" font-size="12.5" fill="#CBD5E1">Thin-Slice Implementation</text>
-    <line x1="1094" y1="384" x2="1300" y2="384" stroke="#334155" stroke-width="1.2" />
+    <rect x="1122" y="308" width="150" height="30" rx="8" fill="#0284C7" />
+    <text x="1197" y="329" text-anchor="middle" class="mono" font-size="18.5" font-weight="700" fill="#FFFFFF">/flow-plan</text>
+    <text x="1197" y="355" text-anchor="middle" class="sans" font-size="12" font-weight="600" fill="#E2E8F0">4-Step Iterative Cycle</text>
+    <text x="1197" y="371" text-anchor="middle" class="sans" font-size="9.8" fill="#94A3B8">Built-in /plan = ad-hoc housekeeping</text>
 
-    <text x="1197" y="408" text-anchor="middle" class="sans" font-size="10.8" font-weight="700" fill="#7DD3FC" letter-spacing="0.8">
+    <!-- 4-Step Iterative Cycle Box -->
+    <rect x="1090" y="381" width="214" height="84" rx="10" fill="#0B162C" stroke="#38BDF8" stroke-width="1.3" />
+    <text x="1102" y="399" class="sans" font-size="10.8" fill="#F8FAFC"><tspan font-weight="700" fill="#38BDF8">1.</tspan> 1-Hop Orient (+ Phase 0)</text>
+    <text x="1102" y="417" class="sans" font-size="10.8" fill="#F8FAFC"><tspan font-weight="700" fill="#38BDF8">2.</tspan> Align &amp; Plan Approval Gate</text>
+    <text x="1102" y="435" class="sans" font-size="10.8" fill="#F8FAFC"><tspan font-weight="700" fill="#38BDF8">3.</tspan> Thin-Slice Build &amp; Prove</text>
+    <text x="1102" y="453" class="sans" font-size="10.8" fill="#F8FAFC"><tspan font-weight="700" fill="#38BDF8">4.</tspan> Close-Out &amp; Warm Tweak</text>
+
+    <text x="1197" y="483" text-anchor="middle" class="sans" font-size="10.4" font-weight="700" fill="#7DD3FC" letter-spacing="0.8">
       ALWAYS-ON GLOBAL GUARDRAILS
     </text>
 
     <!-- Rule 1 -->
-    <rect x="1090" y="422" width="214" height="114" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.7" />
-    <text x="1104" y="445" class="sans" font-size="13.2" font-weight="700" fill="#38BDF8">1. Plan Approval Gate</text>
-    <text x="1104" y="466" class="sans" font-size="11.5" fill="#F8FAFC">4-Point Reuse &amp; State Check</text>
-    <text x="1104" y="486" class="sans" font-size="11" fill="#CBD5E1">Writes implementation_plan.md</text>
-    <text x="1104" y="503" class="sans" font-size="11" fill="#CBD5E1">&amp; waits for explicit Approve</text>
-    <text x="1104" y="520" class="sans" font-size="10.5" fill="#94A3B8">(flow-research-resolve rule)</text>
+    <rect x="1090" y="493" width="214" height="88" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.7" />
+    <text x="1104" y="514" class="sans" font-size="12.6" font-weight="700" fill="#38BDF8">1. Plan Approval Gate</text>
+    <text x="1104" y="533" class="sans" font-size="11" fill="#F8FAFC">4-Point Reuse &amp; State Check</text>
+    <text x="1104" y="550" class="sans" font-size="10.5" fill="#CBD5E1">Writes plan &amp; waits for Approve</text>
+    <text x="1104" y="566" class="sans" font-size="10" fill="#94A3B8">(flow-research-resolve rule)</text>
 
     <!-- Rule 2 -->
-    <rect x="1090" y="550" width="214" height="114" rx="10" fill="#0F172A" stroke="#34D399" stroke-width="1.2" stroke-opacity="0.7" />
-    <text x="1104" y="573" class="sans" font-size="13.2" font-weight="700" fill="#34D399">2. Architecture Laws 1-5</text>
-    <text x="1104" y="594" class="sans" font-size="11.5" fill="#F8FAFC">One Front Door &amp; Reuse</text>
-    <text x="1104" y="614" class="sans" font-size="11" fill="#CBD5E1">Explicit state unions, async</text>
-    <text x="1104" y="631" class="sans" font-size="11" fill="#CBD5E1">race guards &amp; &lt;=500 LOC files</text>
-    <text x="1104" y="648" class="sans" font-size="10.5" fill="#94A3B8">(flow-refactor-audit rules)</text>
+    <rect x="1090" y="589" width="214" height="88" rx="10" fill="#0F172A" stroke="#34D399" stroke-width="1.2" stroke-opacity="0.7" />
+    <text x="1104" y="610" class="sans" font-size="12.6" font-weight="700" fill="#34D399">2. Architecture Laws 1-5</text>
+    <text x="1104" y="629" class="sans" font-size="11" fill="#F8FAFC">One Front Door &amp; Reuse</text>
+    <text x="1104" y="646" class="sans" font-size="10.5" fill="#CBD5E1">State unions, guards, &lt;=500 LOC</text>
+    <text x="1104" y="662" class="sans" font-size="10" fill="#94A3B8">(flow-refactor-audit rules)</text>
 
     <!-- Rule 3 -->
-    <rect x="1090" y="678" width="214" height="114" rx="10" fill="#0F172A" stroke="#F59E0B" stroke-width="1.2" stroke-opacity="0.7" />
-    <text x="1104" y="701" class="sans" font-size="13.2" font-weight="700" fill="#FDE68A">3. Execution Floor Guard</text>
-    <text x="1104" y="722" class="sans" font-size="11.5" fill="#F8FAFC">Zero Suppress / Skip Shortcuts</text>
-    <text x="1104" y="742" class="sans" font-size="11" fill="#CBD5E1">Prove-It failing test first &amp;</text>
-    <text x="1104" y="759" class="sans" font-size="11" fill="#CBD5E1">cited Evidence-Before-Done</text>
-    <text x="1104" y="776" class="sans" font-size="10.5" fill="#94A3B8">(flow-spec-check rule)</text>
+    <rect x="1090" y="685" width="214" height="88" rx="10" fill="#0F172A" stroke="#F59E0B" stroke-width="1.2" stroke-opacity="0.7" />
+    <text x="1104" y="706" class="sans" font-size="12.6" font-weight="700" fill="#FDE68A">3. Execution Floor Guard</text>
+    <text x="1104" y="725" class="sans" font-size="11" fill="#F8FAFC">Zero Suppress / Skip Shortcuts</text>
+    <text x="1104" y="742" class="sans" font-size="10.5" fill="#CBD5E1">Prove-It test &amp; cited evidence</text>
+    <text x="1104" y="758" class="sans" font-size="10" fill="#94A3B8">(flow-spec-check rule)</text>
 
     <!-- Fast-fix carve-out note -->
-    <rect x="1090" y="808" width="214" height="112" rx="10" fill="#0F172A" stroke="#FB923C" stroke-width="1.3" stroke-dasharray="4 3" />
-    <text x="1104" y="833" class="sans" font-size="12.5" font-weight="700" fill="#FDBA74">/flow-debug Fast Carve-Out</text>
-    <text x="1104" y="854" class="sans" font-size="11.2" fill="#F8FAFC">&lt;=2 non-Front-Door prod files</text>
-    <text x="1104" y="874" class="sans" font-size="11" fill="#CBD5E1">Confirms via 4-Line Card,</text>
-    <text x="1104" y="891" class="sans" font-size="11" fill="#CBD5E1">Prove-It test &amp; 2-try breaker</text>
+    <rect x="1090" y="783" width="214" height="90" rx="10" fill="#0F172A" stroke="#FB923C" stroke-width="1.3" stroke-dasharray="4 3" />
+    <text x="1104" y="805" class="sans" font-size="12" font-weight="700" fill="#FDBA74">/flow-debug Fast Carve-Out</text>
+    <text x="1104" y="824" class="sans" font-size="10.8" fill="#F8FAFC">&lt;=2 non-Front-Door prod files</text>
+    <text x="1104" y="841" class="sans" font-size="10.5" fill="#CBD5E1">Confirms via 4-Line Card,</text>
+    <text x="1104" y="857" class="sans" font-size="10.5" fill="#CBD5E1">Prove-It test &amp; 2-try breaker</text>
+
+    <!-- 1-Click Close-Out Sync Pill -->
+    <rect x="1090" y="885" width="214" height="40" rx="9" fill="#042F2E" stroke="#14B8A6" stroke-width="1.3" />
+    <text x="1197" y="903" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#5EEAD4">1-Click Close-Out Sync</text>
+    <text x="1197" y="918" text-anchor="middle" class="sans" font-size="9.8" fill="#CCFBF1">Verified [x] Spec &amp; PROJECT_MAP</text>
+
+    <!-- Dashed feedback loop from /flow-plan up to Foundation Bar (zero crossings) -->
+    <path d="M1320 326 H1346 V228" stroke="#0D9488" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round" marker-end="url(#arrowTeal)" />
   </g>
 
   <!-- ===================================================================== -->
@@ -361,7 +373,7 @@
 
     <rect x="1414" y="318" width="436" height="46" rx="8" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.1" />
     <text x="1426" y="335" class="sans" font-size="12.5" font-weight="700" fill="#047857">Mode 2 — Spec-vs-Code Drift &amp; Floor Check</text>
-    <text x="1426" y="353" class="sans" font-size="10.7" fill="#334155">Verifies REQ-*/NFR-* vs. code + scans for skip/ignore (<tspan class="mono" font-size="10" font-weight="700" fill="#0369A1">"drift check"</tspan>)</text>
+    <text x="1426" y="353" class="sans" font-size="10.5" fill="#334155">Real Gaps vs. Evolution + Floor check (<tspan class="mono" font-size="9.8" font-weight="700" fill="#0369A1">"drift check"</tspan>)</text>
 
     <rect x="1414" y="370" width="436" height="46" rx="8" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.1" />
     <text x="1426" y="387" class="sans" font-size="12.5" font-weight="700" fill="#B45309">Mode 3 — High-Stakes Doubt Diff Check</text>

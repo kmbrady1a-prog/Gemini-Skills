@@ -52,4 +52,6 @@ After explicit `Apply fix`:
    - **Environment / pre-existing failures** (missing `.env`, offline deps, unrelated pre-existing red tests): Pause and report the blocker without burning Attempt 2.
    - Before **Attempt 2** (max 1 targeted revision; 2 total attempts), re-check **Section 2**—halt and escalate if Attempt 2 would cross `2` production files, a Shared Front Door, or undisclosed risk.
    - If Attempt 2 still fails, **stop editing**, load [cold-paths.md](references/cold-paths.md), show exact failure output, and call `ask_question` with `["Escalate to /flow-research-resolve", "Revert & stop"]`.
-4. **Evidence-Before-Done & Hygiene Nudge**: Cite exact observed command output. After multi-turn debugging or a 2nd attempt, append 1 line: *"Tip: stay in this chat for a direct follow-up error in the same files (warm cache), or start a fresh chat for an unrelated bug."*
+4. **Evidence-Before-Done, Next Steps & Session Hygiene (`PLAN-REQ-08`)**: Cite exact observed command output and end with:
+   - **Next Steps**: Re-verify the fixed flow (or continue with **`/flow-research-resolve`** if escalated).
+   - **Session Hygiene**: *Tip: stay in this warm chat for a direct follow-up error in the same files (warm cache), or start a fresh chat for an unrelated bug.*
