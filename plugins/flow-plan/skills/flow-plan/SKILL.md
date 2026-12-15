@@ -1,8 +1,9 @@
 ---
 name: flow-plan
 description: >-
-  Iterative cycle planning, thin-slice build, warm tweaking, and living-spec
-  close-out with Phase 0 bundling and zero always-on rules (/flow-plan).
+  Use when planning and building a vertical feature slice, bootstrapping a
+  brand-new repository from a spec, or executing an iterative feature update
+  cycle (/flow-plan)
 ---
 
 # Flow Plan (`/flow-plan`)
@@ -36,9 +37,10 @@ Default iterative **"Plan & Build a Cycle"** workflow covering Slice #0 foundati
 ## Step 2: `implementation_plan.md`, Pre-Code Alignment & Approval Gate
 
 1. **Draft `implementation_plan.md`**: Read [plan-template.md](references/plan-template.md) (Section 2) and write `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`) containing:
-   - **Mini Spec-to-Plan Alignment Check**: Map active-slice `REQ-*`/`NFR-*` (or prompt goals) to ordered steps. When the spec includes `Key Entities & Rules`, propagate field names, types, required/nullable flags, max lengths, enums, and state rules directly into affected steps (degrading gracefully on older specs lacking that section). Flag any contradiction between the user prompt / `*-resolution.md` and `Key Entities & Rules` for user confirmation, and flag any unrequested scope additions.
+   - **Mini Spec-to-Plan Alignment Check**: Map active-slice `REQ-*`/`NFR-*` (or prompt goals) to ordered steps. When the spec includes `Key Entities & Rules`, propagate field names, types, required/nullable flags, max lengths, enums, and state rules directly into affected steps (degrading gracefully on older specs lacking that section). When the governing spec includes `Hard Boundaries & Confirmation Gates`, include a 1-line **`Boundaries Preserved`** check confirming no `Never` limit or `Never without my yes` trigger is violated (degrading gracefully / omitted on older specs). Flag any contradiction between the user prompt / `*-resolution.md` and `Key Entities & Rules` for user confirmation, and flag any unrequested scope additions.
    - **Inline Boundary Contract *(Conditional)***: Include **only** when adding or modifying an external/public API, shared-library/package interface, or stateful webhook/payment/sync contract (skip routine internal UI-to-backend CRUD), defining inputs, outputs, error cases, and idempotency/retry/ordering/versioning.
    - **4-Point Foundation & Reuse Check**: Cover Front Doors & UI reuse, explicit state unions, concurrency/interruption safety, and evolution/security sync—plus an optional 1-line **Intentional Prototype Shortcut** (`Rule bent | Why needed now | Cleanup trigger`; never Floor Guard or Law 4 Security).
+   - **Review Focus (`## Review Focus`)**: List `1–5` domain or input-data edge cases (or `None — <reason>` for trivial slices), explicitly distinct from the 4-Point Foundation Check, each mapped to a concrete step, test, or manual check—plus a 1-line **`Riskiest Step & Early Signal`** naming the single step most likely to go wrong and the concrete early check/signal that catches it (or `None — <reason>` for trivial slices).
    - **Ordered Thin-Slice File Changes, Pre-Flight & Sizing**: Sequence by dependency (`shared_core -> app/UI`); run **Step 2 `firestore.rules` pre-flight** (block or split rules work before approval if `firestore-rules-author` is unavailable); apply a soft cycle-size guardrail recommending a split or mid-cycle checkpoint if exceeding `~10–15` production files or bundling Phase 0 with `> 1` anchor screen.
 2. **Mandatory Neutral Approval Gate (`plugins/flow-research-resolve/rules/AGENTS.md`)**:
    - Immediately call `ask_question` (`"Do you approve this implementation plan?"`, neutral `["Approve", "More to discuss"]`, or plain-text fallback if unavailable).
@@ -55,6 +57,7 @@ Default iterative **"Plan & Build a Cycle"** workflow covering Slice #0 foundati
    - Execute in thin vertical increments under `flow-spec-check/rules/AGENTS.md`: **Execution Floor Guard** (zero unapproved suppressions, skipped tests, weakened assertions, empty `catch` blocks, or `TODO` stubs), **Prove-It** (reproduce testable bugs with a failing test before fixing), and **Stop-the-Line** on red checks.
    - Delegate all `firestore.rules` creation/edits to `firestore-rules-author`; if runtime delegation fails or becomes unavailable, halt dependent edits, keep the slice `[ ]` unchecked, and output exact manual handoff steps.
    - Cite exact observed command output for builds, linters/analyzers, and tests.
+   - Update step checkboxes inside `implementation_plan.md` post-`Approve` (`[ ]` pending, `[/]` in-progress/failing with 1-line note, `[x]` verified reverting to `[/]` on regression, `[~]` descoped) strictly after observed verification or failure output.
 4. **Explicit Non-Happy-Path Exits**:
    - **Unresolvable Red Check**: Halt edits, report exact failing output and modified files, skip Step 4 sync, and offer `/flow-debug`, plan revision (Step 2), or clean halt.
    - **Plan-Invalidating Discovery**: Pause edits immediately and loop back to Step 2 with a revised `implementation_plan.md` + Approval Gate before continuing.

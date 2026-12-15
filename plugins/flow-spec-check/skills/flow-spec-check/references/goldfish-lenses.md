@@ -48,6 +48,7 @@ Scan `git diff` (or target files) for quality-bar erosion:
 - **Suppressions**: `@ts-ignore`, `@ts-expect-error` (unexplained), `eslint-disable`, `// ignore:`, `# noqa`, `# type: ignore`, `istanbul ignore`, `c8 ignore`, `nosemgrep`, `gitleaks:allow`.
 - **Test Erosion**: `.skip(`, `.only(`, `xit(`, `xdescribe(`, `skip=True`, `@pytest.mark.skip`, `Skip(...)`, deleted test files/cases, or assertions removed without replacement.
 - **Unfinished / Silenced Failure**: `TODO` / `FIXME` stubs in production paths, `NotImplementedError` / `throw new Error("Not implemented")`, or empty `catch` / `except: pass` blocks.
+- **Test Quality ("Name the Break")**: Flag mirror assertions (computing `expected` via production logic), mock-only tests on the system under test, brittle change-detector tests, or tests lacking a concrete named regression—while respecting `test-quality.md` Allowed Boundaries (external I/O fakes asserting real SUT behavior, round-trip/invariant/independent-oracle tests, scoped pre-refactor characterization tests).
 - **Anti-Rationalization Check**:
 
 | Common Excuse | Reality |
@@ -70,6 +71,7 @@ Assume the author is overconfident. Look for:
 - Hidden coupling, shared mutable state, race conditions, or non-idempotent retries
 - Ways the CONTRACT could be violated under failure or concurrency
 - Existing workspace conventions or security boundaries this might break
+- Tests that pass without proving behavior (mirror assertions, SUT mock-only theater, or missing regression intent per `test-quality.md`)
 
 Do NOT validate. Do NOT summarize. Do NOT flatter.
 Find concrete issues with file:line evidence, or state explicitly that you cannot find any after thorough examination.
@@ -88,5 +90,5 @@ Classify every reviewer finding by re-reading the real code/spec in strict order
 
 ### Standing Definition of Done Checklist (Mode 3 Gate)
 - [ ] **Correctness**: Contract acceptance criteria met; runtime/test behavior verified (not just compiled/typechecked); edge & error paths covered; existing tests pass.
-- [ ] **Quality & Floor**: No new suppressions, skipped tests, weakened assertions, empty `catch` blocks, `TODO` stubs, dead code, or leftover debug logs; lint/format clean.
+- [ ] **Quality & Floor**: No new suppressions, skipped tests, weakened assertions, empty `catch` blocks, `TODO` stubs, dead code, or leftover debug logs; lint/format clean; tests name the break and assert real behavior (no mirror/mock-only theater).
 - [ ] **Integration & Safety**: Works with callers/shared Front Doors, migrations/backward compatibility accounted for, untrusted input/auth/secrets reviewed.

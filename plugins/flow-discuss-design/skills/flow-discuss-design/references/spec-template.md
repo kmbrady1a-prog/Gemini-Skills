@@ -34,7 +34,7 @@ Write finalized specifications to `docs/specs/<slug>-requirements.md` inside the
 ## 1. Problem Statement, Goals & Non-Goals
 
 ### Problem Statement
-<Clear, plain-language description of the problem, target users/actors, and desired outcome.>
+<Clear, plain-language description of the problem, desired outcome, and concise 3-line User Profile: who the users are, what they already know/use (devices, habits, vocabulary), and what they care about most.>
 
 ### Goals
 - <Primary outcome 1>
@@ -42,6 +42,13 @@ Write finalized specifications to `docs/specs/<slug>-requirements.md` inside the
 
 ### Explicit Non-Goals / Deferred Scope
 - <Out-of-scope or future-phase item preserved from Parking Lot>
+
+### Anti-Goals
+- <What makes this a failure even if it technically works, or "None identified">
+
+### Hard Boundaries & Confirmation Gates
+- **Never**: <Testable limits across Never touch, Never send, Never store/upload, Never cost — or "None beyond universal security defaults">
+- **Never without my yes**: <Context-relevant confirmation gates (destructive deletes, spending money/paid signups, sending messages as user, publishing live, touching secrets) — or "None beyond universal security defaults">
 
 ---
 

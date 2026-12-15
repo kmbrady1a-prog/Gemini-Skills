@@ -60,7 +60,7 @@
   var MAPPING_ROWS = [
     { layer: '1. Package & Skill Layout', agy: 'plugins/flow-*/ (plugin.json, assets/logo.svg, skills/flow-*/)', target: 'Drop plugin.json, logos, and sync scripts; move SKILL.md + references/ into native skills/commands directory.' },
     { layer: '2. Always-On Rules', agy: '4 compact rules/AGENTS.md files (5 plugins ship zero rules)', target: 'Keep 5 plugins zero-rule; merge the 4 AGENTS.md files into CLAUDE.md, AGENTS.md, or .cursor/rules/.' },
-    { layer: '3. Conditional Topic Rules', agy: '4 trigger: model_decision rules in flow-refactor-audit/rules/', target: 'Map to native path/glob rules or load on demand from flow-refactor-audit/references/.' },
+    { layer: '3. Conditional Topic Rules', agy: '6 trigger: model_decision rules (4 in flow-refactor-audit/rules/, 2 in flow-spec-check/rules/)', target: 'Map to native path/glob rules or load on demand from references/.' },
     { layer: '4. Project Context Kit', agy: 'GEMINI.md (<= 120 lines) + docs/PROJECT_MAP.md (<= 200 lines)', target: 'Rename GEMINI.md to native root file (e.g. CLAUDE.md / AGENTS.md) while keeping PROJECT_MAP.md intact.' },
     { layer: '5. Tools, Plan Gate & Subagents', agy: 'ask_question, exit_plan_mode, appDataDir, invoke_subagent (flash/inherit), firestore-rules-author', target: 'Translate to native interactive questions, Plan Mode, local scratch reports, subagent tiers, and web/browser tools.' },
     { layer: '6. Operational Hygiene & Check', agy: 'Gemini prompt-caching tips + validate-suite.ps1', target: 'Strip Antigravity-only CLI/caching notes, verify all local paths resolve, and confirm zero unmapped tool names remain.' }
@@ -84,7 +84,7 @@
     '2. **Always-On & Conditional Rules**',
     '   - Five plugins (`flow-plan`, `flow-debug`, `flow-qa`, `flow-discuss-design`, `flow-security-audit`) have **zero** always-on rules: keep them that way so baseline context stays lean.',
     '   - Merge the 4 always-on rule files (`plugins/flow-project-map/rules/AGENTS.md`, `plugins/flow-spec-check/rules/AGENTS.md`, `plugins/flow-research-resolve/rules/AGENTS.md`, `plugins/flow-refactor-audit/rules/AGENTS.md`) into your native global/project instruction file (e.g., `CLAUDE.md`, `AGENTS.md`, `.cursor/rules/`, etc.), keeping each section ultra-lean.',
-    '   - Convert the 4 Antigravity `trigger: model_decision` rules in `plugins/flow-refactor-audit/rules/` (`day-0-greenfield.md`, `shared-code-buckets.md`, `storage-data-integrity.md`, `ui-screens-and-debug-ids.md`) into your harness\'s conditional/glob-triggered rules, or move them into `flow-refactor-audit/references/` loaded on demand if your harness has no topic-triggered rules.',
+    '   - Convert the 6 Antigravity `trigger: model_decision` rules—4 in `plugins/flow-refactor-audit/rules/` (`day-0-greenfield.md`, `shared-code-buckets.md`, `storage-data-integrity.md`, `ui-screens-and-debug-ids.md`) and 2 in `plugins/flow-spec-check/rules/` (`test-quality.md`, `receiving-code-review.md`)—into your harness\'s conditional/glob-triggered rules, or move them into each skill\'s `references/` loaded on demand if your harness has no topic-triggered rules.',
     '',
     '3. **Project Context File (`GEMINI.md` -> Native Equivalent)**',
     '   - Update `/flow-project-map`, its templates (`plugins/flow-project-map/skills/flow-project-map/references/gemini-template.md`), and all rule/skill references from `GEMINI.md` to your harness\'s native project instruction filename (or `AGENTS.md` if supported).',

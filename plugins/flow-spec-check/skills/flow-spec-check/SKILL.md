@@ -1,8 +1,9 @@
 ---
 name: flow-spec-check
 description: >-
-  Zero-history Goldfish spec stress-test, spec-vs-code drift & Floor Guard
-  audit, and Doubt adversarial diff verification (/flow-spec-check).
+  Use when stress-testing a draft requirements spec before coding, auditing
+  implementation against specs for drift or quality shortcuts, or vetting a
+  high-stakes diff (/flow-spec-check)
 ---
 
 # Flow Spec Check (`/flow-spec-check`)

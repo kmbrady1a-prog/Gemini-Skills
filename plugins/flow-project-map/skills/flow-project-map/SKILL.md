@@ -1,8 +1,9 @@
 ---
 name: flow-project-map
 description: >-
-  Low-token project continuity and routing setup/audit maintaining GEMINI.md and
-  docs/PROJECT_MAP.md across Scaffold, Scan, and Health Check modes (/flow-project-map).
+  Use when initializing a new project workspace, onboarding onto an unmapped
+  repository, or auditing stale paths and screen/module registries in project
+  documentation (/flow-project-map)
 ---
 
 # Flow Project Map (`/flow-project-map`)

@@ -236,19 +236,21 @@ it('blocks viewer from deleting workspace', async () => {
       alwaysOn: [
         { plugin: 'flow-project-map/rules/AGENTS.md', role: 'Project Map & Low-Token Routing', detail: 'Auto-detects missing GEMINI.md / docs/PROJECT_MAP.md once per chat, enforces reading PROJECT_MAP.md before broad greps, and triggers 1-line updates on structural changes.' },
         { plugin: 'flow-research-resolve/rules/AGENTS.md', role: 'Mandatory Plan Approval Gate', detail: 'Requires implementation_plan.md + 4-Point Foundation Check + neutral Approve / More to discuss gate before non-trivial edits (fast-path skipped for Q&A and <= 2-file /flow-debug fixes).' },
-        { plugin: 'flow-spec-check/rules/AGENTS.md', role: 'Execution Floor Guard & Verification', detail: 'Blocks lint/type/security suppressions, skipped tests, weakened assertions, empty catch blocks, and production TODO stubs; enforces Evidence-Before-Done and Prove-It.' },
+        { plugin: 'flow-spec-check/rules/AGENTS.md', role: 'Execution Floor, Test Quality & Technical Rigor', detail: 'Blocks lint/type/security suppressions, skipped tests, weakened assertions, empty catch blocks, and production TODO stubs; enforces Evidence-Before-Done, Prove-It, "Name the Break" test quality, and anti-sycophancy, verify-first & clarify-all rigor.' },
         { plugin: 'flow-refactor-audit/rules/AGENTS.md', role: 'Architectural Guardrails (Laws 1 to 5)', detail: 'Layer 1 Universal SSOT enforcing One Front Door & Rule of Two, Explicit State Unions, Async Safety, Multi-Layer Security Parity, and <= 500 LOC modularity.' }
       ],
       onDemand: [
         { file: 'day-0-greenfield.md', trigger: 'New greenfield repos', detail: 'Git/secret hygiene, 0-warning analyzer, theme + shared primitives, DebugScreenId, Context Kit, and dev/prod backup skeleton before Feature #1.' },
         { file: 'shared-code-buckets.md', trigger: 'Creating/refactoring shared code', detail: 'Enforces the 7 shared-code buckets plus Consult -> Reuse -> Register and Rule of Two promotion.' },
         { file: 'storage-data-integrity.md', trigger: 'SQL, NoSQL, or file persistence', detail: 'ACID transactions, schemaless compatibility guards, bounded queries, atomic temp-file writes, and firestore-rules-author delegation.' },
-        { file: 'ui-screens-and-debug-ids.md', trigger: 'Editing UI screens or modals', detail: 'Atomic immutable view snapshots, zero I/O in 60fps render loops, and red/white DebugScreenId overlay sync with PROJECT_MAP.md.' }
+        { file: 'ui-screens-and-debug-ids.md', trigger: 'Editing UI screens or modals', detail: 'Atomic immutable view snapshots, zero I/O in 60fps render loops, and red/white DebugScreenId overlay sync with PROJECT_MAP.md.' },
+        { file: 'test-quality.md', trigger: 'Authoring, reviewing, or auditing tests', detail: 'Enforces "Name the Break" regression intent and hand-derived assertions; bans mirror/mock-only/change-detector tests while sparing external I/O fakes, invariants, and characterization tests.' },
+        { file: 'receiving-code-review.md', trigger: 'PR reviews or technical requests', detail: 'Enforces anti-sycophancy, 5-point codebase verification, YAGNI grep checks, disagree-and-commit override, and batched single-reply clarification before editing.' }
       ]
     },
 
     ENFORCEMENT_LAYERS: [
-      { layer: '1. Rule Backbone (Every Turn)', how: '4 lean always-on AGENTS.md rules (<= 40 lines each) + 4 on-demand model_decision topic rules + Layer 3 project GEMINI.md overrides.', reliability: 'Workflow / Prompt' },
+      { layer: '1. Rule Backbone (Every Turn)', how: '4 lean always-on AGENTS.md rules (<= 40 lines; flow-spec-check <= 10) + 6 on-demand model_decision topic rules + Layer 3 project GEMINI.md overrides.', reliability: 'Workflow / Prompt' },
       { layer: '2. Day-0 Golden Skeleton', how: '/flow-project-map Mode 1 initializes the Context Kit; /flow-plan bundles missing Slice #0 foundations as Phase 0 and blocks Feature #1 until 0-warning linter + smoke test pass.', reliability: 'Hard / Mechanical + Workflow' },
       { layer: '3. Preventive Feature & Fix Gates', how: 'Consult -> Reuse -> Register, 4-Point Foundation Check + human Approve gate, fast-path <= 2-file Front-Door ceilings, and firestore-rules-author delegation.', reliability: 'Hard Boundary + Human Gate' },
       { layer: '4. Detective Safety Net', how: '/flow-refactor-audit (Lock-In / Pit-Stop / Deep Overhaul), /flow-spec-check Modes 2-3, /flow-project-map Mode 3, /flow-qa, /flow-security-audit, and scripts/validate-suite.ps1.', reliability: 'Hard / Mechanical + Adversarial Audit' }
@@ -265,9 +267,9 @@ it('blocks viewer from deleting workspace', async () => {
 
     SKILLS_CATALOG: [
       { command: '/flow-project-map', role: 'Low-Token Context Kit & Routing', modes: 'M1 Scaffold, M2 One-Time Scan, M3 Health Check / Prune', rules: 'Always-on AGENTS.md (<= 40 lines)', spec: 'docs/specs/flow-project-map-requirements.md' },
-      { command: '/flow-discuss-design', role: 'Adaptive Feature & Product Discovery', modes: 'Quick Outline or Deep Spec (Now/Next/Later + Key Entities)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-discuss-design-requirements.md' },
-      { command: '/flow-spec-check', role: 'Spec Stress-Test, Drift & Floor Guard', modes: 'M1 Goldfish Stress-Test, M2 Drift & Floor Check, M3 Doubt Diff', rules: 'Always-on AGENTS.md (Floor Guard)', spec: 'docs/specs/flow-spec-check-requirements.md' },
-      { command: '/flow-plan', role: 'Iterative Plan & Build Cycle', modes: 'M1 Auto Phase 0, M2 Living Spec Slice, M3 Feature/Resolution + Warm Tweaks', rules: 'Zero always-on rules', spec: 'docs/specs/flow-plan-requirements.md' },
+      { command: '/flow-discuss-design', role: 'Adaptive Feature & Product Discovery', modes: 'Quick Outline or Deep Spec (Blast-Radius, Anti-Goals, Hard Boundaries, Now/Next/Later & Key Entities)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-discuss-design-requirements.md' },
+      { command: '/flow-spec-check', role: 'Spec Stress-Test, Drift, Test Quality & Rigor', modes: 'M1 Goldfish Stress-Test, M2 Drift, Floor & "Name the Break" Check, M3 Doubt Diff', rules: 'Always-on AGENTS.md (<= 10 lines) + 2 model_decision rules', spec: 'docs/specs/flow-spec-check-requirements.md' },
+      { command: '/flow-plan', role: 'Iterative Plan & Build Cycle', modes: 'M1 Auto Phase 0, M2 Living Spec Slice, M3 Feature/Resolution (+ Boundaries Preserved, Review Focus & Warm Tweaks)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-plan-requirements.md' },
       { command: '/flow-debug', role: 'Fast-Start Bug Triage (<= 2 prod files)', modes: 'Path A Anchor-First, Path B Bounded Live Probe, Path C Missing-Anchor', rules: 'Zero always-on rules', spec: 'docs/specs/flow-debug-requirements.md' },
       { command: '/flow-research-resolve', role: 'Deep Code Trace & Solution Options', modes: 'Mode A Feature Change, Mode B Multi-File Bug, Mode C Bottleneck', rules: 'Always-on AGENTS.md (Approval Gate)', spec: 'docs/specs/flow-research-resolve-requirements.md' },
       { command: '/flow-qa', role: 'Automated Functional, Data & Visual QA', modes: 'M1 Live Checklist, M2 Repeatable E2E Suite, M3 Viewport Smoke Sweep', rules: 'Zero always-on rules', spec: 'docs/specs/flow-qa-requirements.md' },
@@ -295,8 +297,8 @@ it('blocks viewer from deleting workspace', async () => {
         tabLabel: 'Playbook Page 2: Front Doors & Rules',
         title: 'Personal AI Development Playbook: Shared Front Doors and Global Rules',
         src: './ai-development-playbook-flowchart-page2.png',
-        alt: '4K reference diagram showing the 8 Shared Front Doors, 4 always-on global rules, 4 model_decision topic rules, and 3-layer rule precedence.',
-        caption: 'The 8 Shared Front-Door buckets, Consult -> Reuse -> Register, Server-Side Security Boundary, 4 always-on rules, and 5 zero-rule plugins.'
+        alt: '4K reference diagram showing the 8 Shared Front Doors, 4 always-on global rules, 6 model_decision topic rules, and 3-layer rule precedence.',
+        caption: 'The 8 Shared Front-Door buckets, Consult -> Reuse -> Register, Server-Side Security Boundary, 4 always-on rules, 6 on-demand topic rules, and 5 zero-rule plugins.'
       },
       {
         id: 'modes-ref',
@@ -444,6 +446,14 @@ Give me the full plain-English report grouped by P0-P3 priority so I can choose 
         contribution: 'Inspired prioritized vertical slices, constrained Key Entities propagation, boundary-only contracts, cross-artifact consistency checks, Complexity Tracking, verification-backed [x] convergence, and living-spec evolution in /flow-plan.'
       },
       {
+        name: 'Obra Superpowers',
+        repo: 'obra/superpowers',
+        url: 'https://github.com/obra/superpowers',
+        license: 'MIT',
+        category: 'Adapted Patterns',
+        contribution: 'Inspired trigger-only SKILL.md descriptions, "Name the Break" test-quality guardrails, anti-sycophancy and clarify-all code-review rigor, Review Focus edge cases with compaction-proof checkboxes, Anti-Goals, just-in-time visual mockups, and repo-local Skill TDD pressure testing.'
+      },
+      {
         name: 'Google Gemini DemoLab',
         repo: 'google-gemini/demolab',
         url: 'https://github.com/google-gemini/demolab',
@@ -474,6 +484,14 @@ Give me the full plain-English report grouped by P0-P3 priority so I can choose 
         license: 'Reference',
         category: 'Design Influences',
         contribution: 'The Spec Kit video informed anti-ceremony non-goals for iterative UI builds; evaluating Graphify (Graphify-Labs/graphify) and RepoMesh (repomesh.app) led us to our zero-dependency 2-file GEMINI.md + docs/PROJECT_MAP.md Context Kit.'
+      },
+      {
+        name: 'Built, Not Coded',
+        repo: 'builtnotcoded.com/free (Lesson 01)',
+        url: 'https://builtnotcoded.com/free',
+        license: 'Reference',
+        category: 'Design Influences',
+        contribution: 'Inspired context-gated pre-build sanity and error blast-radius checks, testable Hard Boundaries (Never / Never without my yes), scope-triage framing, Zero Silent Product Additions, and Riskiest Step early-warning checks across /flow-discuss-design and /flow-plan.'
       }
     ]
   };

@@ -1,8 +1,9 @@
 ---
 name: flow-security-audit
 description: >-
-  Attacker-mindset threat modeling and local red-team security audit across
-  Design, Targeted, and Pre-Launch modes (/flow-security-audit).
+  Use when threat-modeling a sensitive design before coding, security-reviewing
+  auth, APIs, rules, or payments, or running a pre-launch security audit
+  (/flow-security-audit)
 ---
 
 # Flow Security Audit (`/flow-security-audit`)

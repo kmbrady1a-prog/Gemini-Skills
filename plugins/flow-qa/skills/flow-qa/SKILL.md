@@ -1,9 +1,9 @@
 ---
 name: flow-qa
 description: >-
-  Stack-agnostic automated QA across Live Checklist QA, Repeatable E2E Suites,
-  and Visual & Viewport Smoke Sweeps with 3-tier Test Oracles, prod hard-block
-  & DB-binding verification, synthetic data, and /flow-debug reports (/flow-qa).
+  Use when running end-to-end functional walkthroughs, building repeatable E2E
+  regression tests, or checking visual layouts across desktop and mobile
+  viewports against non-production targets (/flow-qa)
 ---
 
 # Flow QA (`/flow-qa`)
@@ -62,7 +62,7 @@ Automate end-to-end functional, data, and visual QA across **First Builds** and 
 1. **Per-Journey Isolation**: Use distinct disposable `QA_SYNTH_*` accounts/records per journey or per-journey state resets so earlier failures cannot pollute subsequent journeys.
 2. **Execute Active Mode**:
    - **Mode 1 (Live Checklist QA)**: Run each journey step-by-step verifying UI, bounded console/network/device logs, and backend/emulator state (max 1 startup/initial-render readiness retry only). On human steps, pause cleanly via `ask_question` (`Completed`, `Failed`, `Skip`) with exact step instructions and resume the same open session (`Human-Verified` / `Human-Failed` / `Skipped`).
-   - **Mode 2 (Repeatable E2E Suite)**: Follow the **Plan Approval Gate** (`implementation_plan.md` + `Approve`) before authoring/editing test files or seeds. Run fail-fast (`0` masking retries). On failure, inspect evidence to triage: **application defect** → record for `/flow-debug`; **test-script selector/timing bug** → fix script and re-verify cleanly.
+   - **Mode 2 (Repeatable E2E Suite)**: Follow the **Plan Approval Gate** (`implementation_plan.md` + `Approve`) before authoring/editing test files or seeds. Run fail-fast (`0` masking retries). Ensure generated assertions name the regression and use hand-derived literal Tier-1 expectations (not mirrored app formulas or mock-only theater) per `test-quality.md`. On failure, inspect evidence to triage: **application defect** → record for `/flow-debug`; **test-script selector/timing bug** → fix script and re-verify cleanly.
    - **Mode 3 (Visual & Viewport Smoke Sweep)**: Walk mapped `SCR-xxx` screens/routes across desktop (`1280×800`) and mobile (`390×844`), checking layout, loading/empty/error states, and zero uncaught runtime/console errors. Cap at **`<= 15` screens per batch** and prompt before continuing larger apps.
 3. **Continue-on-Failure & Cleanup**: After any `Fail`, `Human-Failed`, or `Skipped` journey, continue all remaining **independent** journeys while marking dependent journeys (per `Dependencies`) as `Blocked (upstream failure)`. Always clean up synthetic records and agent-started processes on completion, failure, or mid-run cancellation (writing partial results collected so far).
 

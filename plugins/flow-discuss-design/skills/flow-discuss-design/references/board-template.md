@@ -18,13 +18,21 @@ Update the Board whenever decisions are made, assumptions are surfaced, or exter
 
 ## 1. Problem Framing & Scope
 - **Core Problem / Goal**: <Plain-language summary of what we are solving and why>
-- **Target Users / Actors**: <Who interacts with this and their roles>
+- **Target Users / Actors** *(3-line User Profile — keep brief on internal/dev tools)*:
+  - **Who**: <Real person or small group, roles>
+  - **What they already know / use**: <Devices, habits, everyday vocabulary>
+  - **What they care about most**: <1–2 outcomes that make this worth using>
 - **Parking Lot / Explicit Non-Goals**:
   - <Out-of-scope or deferred v2 item>
+- **Anti-Goals** *(What makes this a failure even if it technically works — or `None identified`)*:
+  - <Failure condition (e.g. >3s blocking load, dark-pattern upsells, cluttered forms) or `None identified`>
+- **Hard Boundaries & Confirmation Gates** *(Testable negative limits & human-in-the-loop triggers — distinct from UX Anti-Goals; surface only relevant triggers or `None beyond universal security defaults`)*:
+  - **Never**: <Testable limits across Never touch original data/files, Never send outbound comms automatically, Never store/upload restricted/PII data, Never cost unapproved paid services>
+  - **Never without my yes**: <Context-relevant confirmation triggers: destructive deletes, spending money/paid signups, sending messages as user, publishing live, touching passwords/keys/secrets>
 
 ---
 
-## 2. Visual Flow / Domain Model *(Include when helpful)*
+## 2. Visual Flow / Domain Model *(Include when helpful; also record layout/wireframe choices or ASCII/Mermaid fallbacks here)*
 ```mermaid
 flowchart LR
     A["User Action"] --> B["System Step"] --> C["Outcome"]
@@ -86,3 +94,4 @@ flowchart LR
 1. **Do not re-summarize the full Board in chat** after updating it—briefly note what moved on the Board, give full plain-language context/trade-offs + a concise mirrored summary of your questions in chat, and pair it with 1–4 clickable `ask_question` cards (falling back to plain text only for truly open-ended prompts with no sensible preset options).
 2. **Keep language accessible**: Write entries so a non-programmer immediately understands what is locked in and why each engineering best practice is included.
 3. **Preserve everything**: Never delete items silently; move deferred features to **Parking Lot / Explicit Non-Goals**, parked lookups to **Pending Research**, and superseded requirements (during revisions) to *Deprecated / Superseded*.
+4. **Zero Silent Product Additions**: Place any agent-inferred unstated *product behavior* strictly under **Unconfirmed Assumptions** or **Open Questions** (never silently into locked `REQ-*`); keep proactively supplied engineering practices explicitly tagged as **Stewarded Best Practices** with a 1-line *Why*.

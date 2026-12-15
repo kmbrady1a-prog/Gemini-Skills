@@ -1,9 +1,8 @@
 ---
 name: flow-debug
 description: >-
-  Fast-start bug triage and minimal localized fixes (<= 2 prod files) with
-  Anchor-First routing, 4-line Diagnosis Card, 1-click confirm, and escalation
-  to /flow-research-resolve (/flow-debug).
+  Use when diagnosing a localized bug, error message, stack trace, failing test,
+  or unexpected UI symptom likely confined to one or two files (/flow-debug)
 ---
 
 # Flow Debug (`/flow-debug`)

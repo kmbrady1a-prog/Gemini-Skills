@@ -11,16 +11,18 @@ Prototyping freely and discovering features as you build is a superpower, not a 
 2. AI agents take quiet shortcuts mid-build (silencing warnings, skipping tests, leaving stubs) or undo intentional pivots across chats.
 3. Months go by without a spec-drift check, automated QA pass, architectural checkup, or attacker-mindset security review.
 
-This workflow combines **4 always-on global rules** + **4 on-demand topic rules** + **9 focused `/flow-*` plugins** *(with 5 plugins—`/flow-plan`, `/flow-debug`, `/flow-qa`, `/flow-discuss-design`, and `/flow-security-audit`—adding zero always-on rules so per-turn prompt overhead stays lean)*:
+This workflow combines **4 always-on global rules** + **6 on-demand topic rules** + **9 focused `/flow-*` plugins** *(with 5 plugins—`/flow-plan`, `/flow-debug`, `/flow-qa`, `/flow-discuss-design`, and `/flow-security-audit`—adding zero always-on rules so per-turn prompt overhead stays lean)*:
 
 ### Always-On Global Rules *(Active Automatically in Every Chat)*
 - **Project Map & Low-Token Routing** (`flow-project-map/rules/AGENTS.md`): Checks `docs/PROJECT_MAP.md` first before broad searches, offers one-time setup when unmapped, and keeps maps updated on structural changes.
 - **Mandatory Plan & Approval Gate** (`flow-research-resolve/rules/AGENTS.md`): Requires a reviewable `implementation_plan.md` + 4-Point Foundation Check + neutral `Approve` / `More to discuss` gate before editing code (fast-path skipped for Q&A and confirmed `/flow-debug` `<= 2`-file non-Front-Door fixes).
-- **Execution Floor Guard & Verification Discipline** (`flow-spec-check/rules/AGENTS.md`): Blocks silent lint/type/security suppressions, skipped/deleted tests, weakened assertions, empty `catch` blocks, and production `TODO` stubs; enforces Evidence-Before-Done, Prove-It bug fixes, Stop-the-Line debugging, and Thin Vertical Slices.
+- **Execution Floor, Test Quality & Technical Rigor** (`flow-spec-check/rules/AGENTS.md`, `<= 10` lines): Blocks silent lint/type/security suppressions, skipped/deleted tests, weakened assertions, empty `catch` blocks, and production `TODO` stubs; enforces Evidence-Before-Done, Prove-It/Stop-the-Line, `"Name the Break"` hand-derived test quality (`test-quality.md`), and anti-sycophancy, verify-first, YAGNI pushback, and clarify-all-before-fixing rigor (`receiving-code-review.md`).
 - **Architectural & Shared-Code Guardrails** (`flow-refactor-audit/rules/AGENTS.md`): Layer 1 Universal Single Source of Truth enforcing **Laws 1–5** (One Front Door & Reuse, Explicit State Unions, Async Safety & Observability, Data & Multi-Layer Security Parity with `firestore-rules-author` delegation, and Modularity `<= 500` LOC & Behavior Preservation).
 
 ### On-Demand Topic Rules & 3-Layer Precedence
-- **4 On-Demand Topic Rules (`flow-refactor-audit/rules/*.md`, `model_decision`)**: Loaded automatically only when relevant—`day-0-greenfield.md`, `shared-code-buckets.md`, `storage-data-integrity.md`, and `ui-screens-and-debug-ids.md` (`DebugScreenId` red/white overlay marker + Settings toggle for UI apps).
+- **6 On-Demand Topic Rules (`model_decision`)**: Loaded automatically only when relevant:
+  - `flow-refactor-audit/rules/*.md` (`4`): `day-0-greenfield.md`, `shared-code-buckets.md`, `storage-data-integrity.md`, and `ui-screens-and-debug-ids.md` (`DebugScreenId` red/white overlay marker + Settings toggle for UI apps).
+  - `flow-spec-check/rules/*.md` (`2`): `test-quality.md` (*"Name the Break"*, hand-derived literals, 3 banned slop patterns & 3 Allowed Boundaries) and `receiving-code-review.md` (anti-sycophancy, 5-point codebase check, YAGNI grep check, override protocol, and batched multi-item clarification).
 - **3-Layer Precedence**: **Layer 1 Universal SSOT (`AGENTS.md`)** → **Layer 2 On-Demand Topic Rules & Stack Overlays** → **Layer 3 Project `GEMINI.md` Overrides/Exemptions**.
 - **Non-Negotiable Hard Floors**: Execution Floor Guard and Law 4 Security may **never** be bent via an *Intentional Prototype Shortcut*; any valid shortcut's cleanup trigger persists to target spec **Section 7**.
 
@@ -85,7 +87,7 @@ Before building your first real screen, you **do not** need to know every featur
 ### Day-0 Step-by-Step
 1. Create a new empty folder for the project and open it in Antigravity.
 2. Run **`/flow-project-map`** (*Mode 1: New Project Scaffold*) to initialize `GEMINI.md`, `docs/PROJECT_MAP.md`, and your tailored **Slice #0** checklist (UI vs. non-UI).
-3. Run **`/flow-discuss-design`** and answer the 4 Foundation Questions + your initial core idea (choosing **Quick Outline** for rapid iterative builds or **Deep Spec** for detailed design, capturing `Now / Next / Later` slices + inline `Key Entities & Rules`) to export `docs/specs/<slug>-requirements.md`.
+3. Run **`/flow-discuss-design`** and answer the 4 Foundation Questions + your initial core idea (choosing **Quick Outline** for rapid iterative builds or **Deep Spec** for detailed design, with context-gated blast-radius checks, **Anti-Goals**, **Hard Boundaries & Confirmation Gates**, `Now / Next / Later` slices, inline `Key Entities & Rules`, and optional just-in-time visual mockups) to export `docs/specs/<slug>-requirements.md`.
 4. Run **`/flow-spec-check`** (*Mode 1: Goldfish Spec Stress-Test*) so 3 fresh, zero-history subagents catch blind spots, ambiguity, and over-engineering before you write code.
    - *If your app handles login/roles, sensitive user data, payments, or external APIs*, also run **`/flow-security-audit`** (*Mode 1: Design Threat Model*) on the spec.
 5. Run **`/flow-plan`** for Cycle 1 with the prompt below—on a brand-new repo, `/flow-plan` automatically bundles missing Slice #0 foundations as **Phase 0**, verifies a **Phase 0 Green Checkpoint** (0-warning linter + 1 passing smoke test), and builds your first anchor screen (`SCR-001`).
@@ -108,7 +110,7 @@ Keep Cycle 1 scoped to Phase 0 plus our first anchor screen (SCR-001) so every f
 
 ## Stage 2 — Prototyping, Iterating, Debugging & Verifying Safely ("Sketch Freely, Then Lock It In")
 
-During daily feature work, use **`/flow-plan`** as your default iterative cycle *(reserving built-in `/plan` for ad-hoc, non-feature housekeeping like dependency bumps or folder cleanup)*. `/flow-plan` orients in 1 hop, aligns with `Key Entities & Rules`, checks the 4-Point Foundation Check, builds in thin verified slices, lets you run a **Warm Live-Tweak Loop** (`<= 2` touched files) until the screen feels right, and closes out with a 1-click verification-backed `[x]` spec and `docs/PROJECT_MAP.md` update.
+During daily feature work, use **`/flow-plan`** as your default iterative cycle *(reserving built-in `/plan` for ad-hoc, non-feature housekeeping like dependency bumps or folder cleanup)*. `/flow-plan` orients in 1 hop, aligns with `Key Entities & Rules` & **Hard Boundaries** (`Boundaries Preserved`), checks the 4-Point Foundation Check + `## Review Focus` (`1–5` domain/input edge cases + `Riskiest Step & Early Signal`), builds in thin verified slices with compaction-proof `[ ]`/`[/]`/`[x]`/`[~]` tracking, lets you run a **Warm Live-Tweak Loop** (`<= 2` touched files) until the screen feels right, and closes out with a 1-click verification-backed `[x]` spec and `docs/PROJECT_MAP.md` update.
 
 #### Copy-Paste: Build the Next Vertical Slice or Feature Update (`/flow-plan`)
 ```text
@@ -253,9 +255,9 @@ Once an app moves past prototype into real use, create a 1-page **`docs/RUNBOOK.
 | Command | When to Reach for It |
 | :--- | :--- |
 | **`/flow-project-map`** | Starting a new project (**Mode 1: Scaffold**), onboarding an existing repo (**Mode 2: Scan**), or pruning stale map paths (**Mode 3: Health Check**). |
-| **`/flow-discuss-design`** | Turning an idea or rough notes into `Now / Next / Later` slices + inline `Key Entities & Rules` in `docs/specs/*-requirements.md` (*Quick Outline* or *Deep Spec*). |
-| **`/flow-spec-check`** | Right after design (**Mode 1: Goldfish Spec Stress-Test**), during/after building (**Mode 2: Spec-vs-Code Drift & Floor Check**), or before merging risky code (**Mode 3: Doubt Diff**). |
-| **`/flow-plan`** | Default iterative **"Plan & Build a Cycle"** workflow—auto-bundles Phase 0 on new repos, runs Warm Live-Tweak Loops, and syncs `[x]` specs + `PROJECT_MAP.md`. |
+| **`/flow-discuss-design`** | Turning an idea or rough notes into `Now / Next / Later` slices, **Anti-Goals**, **Hard Boundaries**, optional visual mockups & `Key Entities & Rules` in `docs/specs/*-requirements.md`. |
+| **`/flow-spec-check`** | Right after design (**Mode 1: Goldfish Stress-Test**), during/after building (**Mode 2: Drift, Floor & "Name the Break" Check**), or before merging risky code (**Mode 3: Doubt Diff**); backed by always-on rigor (`AGENTS.md`) + `test-quality.md` & `receiving-code-review.md`. |
+| **`/flow-plan`** | Default iterative **"Plan & Build a Cycle"** workflow—Phase 0 bundling, `Boundaries Preserved`, `## Review Focus` (+ `Riskiest Step`), `[ ]`/`[/]`/`[x]`/`[~]` tracking, Warm Live-Tweak Loop, and `[x]` spec + `PROJECT_MAP.md` sync. |
 | **`/flow-debug`** | Fast-start bug triage (`<= 2` prod files, non-Front-Door) with Anchor-First reads, 4-line Diagnosis Card, and Prove-It regression test. |
 | **`/flow-research-resolve`** | Tracing how existing code works right now ("As-Is" Mermaid flow), resolving 3+ file/Front-Door bugs, checking SDK versions, and comparing 2–3 fix options. |
 | **`/flow-qa`** | Automated QA against non-prod targets: **Mode 1 (Live Checklist)**, **Mode 2 (Repeatable E2E Suite)**, or **Mode 3 (Visual & Viewport Smoke Sweep)**. |

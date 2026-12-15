@@ -1,8 +1,9 @@
 ---
 name: flow-discuss-design
 description: >-
-  Collaborative design discovery and live Requirements Board producing traceable
-  docs/specs/<slug>-requirements.md specs ready for /flow-plan (/flow-discuss-design).
+  Use when turning an app idea, rough feature notes, or legacy docs into
+  clarified product requirements, scope slices, or a revised requirements spec
+  before planning (/flow-discuss-design)
 ---
 
 # Flow Discuss Design (`/flow-discuss-design`)
@@ -53,8 +54,9 @@ Read [board-template.md](references/board-template.md) and create the visible **
 
 - **Adaptive 2-Pace Discovery Mode (`REQ-16`)**: Offer **Quick Outline** (~2–3 turns capturing core goal, rough screen/feature list, `Now / Next / Later` slices, and compact inline `Key Entities & Rules`) alongside **Deep Spec** (full 5-bucket interview). Default smoothly to Quick Outline when the user pitches an iterative build-and-tweak workflow, while letting the user switch depth or wrap up early at any time.
 - **Vertical Slices & Inline `Key Entities & Rules` (`REQ-17`)**: Organize workflows and user journeys into **`Now (Slice 1 — MVP)`**, **`Next (Slice 2)`**, and **`Later`** with `[ ]`/`[x]` completion checkboxes and **Given / When / Then** scenarios, plus a compact inline **`Key Entities & Rules`** block (entity names, required/nullable flags, max lengths, enums, state rules)—never a separate `data-model.md` file.
-- Update the Board dynamically as decisions, assumptions, best practices, and research outcomes emerge.
+- Update the Board dynamically as decisions, assumptions, best practices, and research outcomes emerge—enforcing **Zero Silent Product Additions (`REQ-21`)**: any agent-inferred unstated *product behavior* goes strictly into `Unconfirmed Assumptions` or `Open Questions` (never silently into locked `REQ-*`), while proactively supplied engineering best practices remain explicitly tagged as `Stewarded Best Practices` with a 1-line *Why*.
 - Include **Mermaid diagrams** (flowcharts, state transitions, sequence diagrams, entity relationships) on the Board whenever visual flows make logic or structure easier to verify than text alone.
+- **Just-in-Time Visual Mockups (Zero `scratch/` Spikes)**: Offer an interactive visual mockup via `generative_ui` (falling back cleanly to Mermaid diagrams or ASCII wireframes on the Requirements Board if `generative_ui` is unavailable or errors) **only** when visual look, layout, or UI hierarchy is the active design decision—never upfront during initial scoping or for non-visual backend/API/architecture decisions. Remember a user's decline for the rest of the session (do not re-offer unless asked), persist chosen layout decisions to the Requirements Board and exported spec, and keep `scratch/` code spikes prohibited (route technical feasibility spikes to `/flow-research-resolve` or `/flow-plan`).
 - **Do not repeat the full Board in chat**; briefly note what updated on the Board, give full plain-language context + a mirrored question summary in chat, and ask your next round of questions via `ask_question`.
 
 ---
@@ -72,8 +74,8 @@ Conduct an adaptive back-and-forth interview following two core roles simultaneo
   - **Adaptive Batching (1–4 Cards per Turn)**: Send **1–4 clickable questions** per turn in a single `ask_question` call; drop to **1 clickable question** whenever a single foundational decision gates downstream questions (never an overwhelming wall of 8–9 questions).
   - **Option Hygiene**: Use crisp, unnumbered option labels; never manually add `"Other"` (Antigravity's UI adds numbering and `"Other"` automatically). Prefix `(Recommended)` on the first option *only* for clear engineering/best-practice winners while staying neutral on pure product/UX choices. Set `is_multi_select: true` where multiple choices apply. Fall back to plain text *only* for truly open-ended prompts with no sensible preset options (e.g., an initial blank app pitch).
 - **Breadth-first ordering** (so stopping early still leaves a coherent foundation):
-  1. Problem boundary, target users/actors & explicit non-goals (Parking Lot)
-  2. Core user workflows & UX states (happy path, empty, loading, error)
+  1. Problem boundary, **context-gated Pre-Build Sanity & Blast-Radius Filter (`REQ-19`)** *(Greenfield: if not already answered in the pitch, check (a) does something already do this, (b) what happens when it is wrong, and (c) who looks after it; Existing-Repo: skip build-vs-buy & maintenance and ask error blast-radius **only** when non-trivial—data mutation, payments, auth, outbound comms, or calculations, skipping cosmetic/copy tweaks; translate high blast-radius into concrete verification, preview/dry-run, undo, or confirmation `NFR-*` items)*, **3-line User Profile (`REQ-21`)** *(who they are, what they already know/use, what they care about most—brief on internal/dev tools)*, Parking Lot / non-goals, **Anti-Goals** *(UX/quality failure modes, allowing `None identified`)*, and **`Hard Boundaries & Confirmation Gates` (`REQ-20`)** *(testable **Never** limits across `Never touch`, `Never send`, `Never store/upload`, `Never cost`, plus context-relevant **Never without my yes** triggers—destructive deletes, spending money/paid signups, sending messages as user, publishing live, touching secrets—or `None beyond universal security defaults`)*
+  2. Core user workflows & UX states (happy path, empty, loading, error) + **Scope-Triage Heuristic (`REQ-21`)** *(whenever `Now (Slice 1 — MVP)` exceeds ~5 distinct items, offer: "If Slice 1 did only this, would you still use it next week?" to move non-essentials to `Next` / `Later`)*
   3. Domain entities, data ownership & lifecycle
   4. System constraints, external integrations & platform targets
   5. Edge cases, failure recovery & state conflicts

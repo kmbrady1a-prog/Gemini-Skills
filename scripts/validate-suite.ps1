@@ -9,11 +9,12 @@
 #>
 [CmdletBinding()]
 param(
-    [switch]$CheckGlobalParity
+    [switch]$CheckGlobalParity,
+    [string]$RootPath
 )
 
 $ErrorActionPreference = 'Stop'
-$RepoRoot = Split-Path -Parent $PSScriptRoot
+$RepoRoot = if ($RootPath) { (Resolve-Path $RootPath).Path } else { Split-Path -Parent $PSScriptRoot }
 $failures = New-Object System.Collections.Generic.List[string]
 
 function Add-Failure {
@@ -25,6 +26,57 @@ function Add-Failure {
 function Pass-Check {
     param([string]$Message)
     Write-Host "[OK]   $Message" -ForegroundColor Green
+}
+
+function Get-YamlFrontmatterField {
+    param(
+        [string]$RawContent,
+        [string]$FieldName
+    )
+    $lines = $RawContent -split "\r?\n"
+    if ($lines.Count -lt 3 -or $lines[0].Trim() -ne '---') {
+        return $null
+    }
+    $endIdx = -1
+    for ($i = 1; $i -lt $lines.Count; $i++) {
+        if ($lines[$i].Trim() -eq '---') {
+            $endIdx = $i
+            break
+        }
+    }
+    if ($endIdx -lt 0) {
+        return $null
+    }
+    $fmLines = $lines[1..($endIdx - 1)]
+    $keyPattern = "^$([regex]::Escape($FieldName)):\s*(.*)$"
+    for ($i = 0; $i -lt $fmLines.Count; $i++) {
+        if ($fmLines[$i] -match $keyPattern) {
+            $inline = $matches[1].Trim()
+            if ($inline -in @('>-', '>', '|-', '|')) {
+                $parts = New-Object System.Collections.Generic.List[string]
+                for ($j = $i + 1; $j -lt $fmLines.Count; $j++) {
+                    if ($fmLines[$j] -match '^\s+(.*)$') {
+                        $parts.Add($matches[1].Trim())
+                    }
+                    elseif ([string]::IsNullOrWhiteSpace($fmLines[$j])) {
+                        $parts.Add('')
+                    }
+                    else {
+                        break
+                    }
+                }
+                if ($inline.StartsWith('>')) {
+                    return (($parts | Where-Object { $_ -ne '' }) -join ' ').Trim()
+                }
+                return ($parts -join "`n").Trim()
+            }
+            if (($inline.StartsWith('"') -and $inline.EndsWith('"')) -or ($inline.StartsWith("'") -and $inline.EndsWith("'"))) {
+                return $inline.Substring(1, $inline.Length - 2).Trim()
+            }
+            return $inline
+        }
+    }
+    return $null
 }
 
 # 1. PowerShell AST syntax check on scripts/*.ps1
@@ -103,38 +155,78 @@ foreach ($dir in $flowDirs) {
         if ($lines.Count -gt 0 -and $lines[0].Trim() -eq '---') {
             Add-Failure "plugins/$($dir.Name)/rules/AGENTS.md must NOT contain YAML frontmatter"
         }
-        if ($lines.Count -gt 40) {
-            Add-Failure "plugins/$($dir.Name)/rules/AGENTS.md is $($lines.Count) lines (limit <= 40)"
+        $lineLimit = if ($dir.Name -eq 'flow-spec-check') { 10 } else { 40 }
+        if ($lines.Count -gt $lineLimit) {
+            Add-Failure "plugins/$($dir.Name)/rules/AGENTS.md is $($lines.Count) lines (limit <= $lineLimit)"
         }
     }
     Get-ChildItem -Path $rulesDir -Filter '*.md' -File | Where-Object { $_.Name -ne 'AGENTS.md' } | ForEach-Object {
         $raw = Get-Content -Path $_.FullName -Raw -Encoding UTF8
-        if ($raw -notmatch '(?s)^---\r?\n.*?trigger:\s*(model_decision|glob).*?\r?\n---') {
+        $triggerVal = Get-YamlFrontmatterField -RawContent $raw -FieldName 'trigger'
+        if ($triggerVal -notin @('model_decision', 'glob')) {
             Add-Failure "Topic rule plugins/$($dir.Name)/rules/$($_.Name) lacks valid YAML trigger frontmatter"
         }
     }
 }
-Pass-Check "Verified AGENTS.md plain-Markdown/line caps and topic rule YAML frontmatter"
 
-# 5. All 9 flow-* SKILL.md files match folder name and include Next Steps & Session Hygiene
+$requiredSpecCheckRules = @('test-quality.md', 'receiving-code-review.md')
+foreach ($ruleName in $requiredSpecCheckRules) {
+    $rulePath = Join-Path $RepoRoot "plugins\flow-spec-check\rules\$ruleName"
+    if (-not (Test-Path $rulePath)) {
+        Add-Failure "Missing required topic rule plugins/flow-spec-check/rules/$ruleName"
+        continue
+    }
+    $ruleRaw = Get-Content -Path $rulePath -Raw -Encoding UTF8
+    $ruleTrigger = Get-YamlFrontmatterField -RawContent $ruleRaw -FieldName 'trigger'
+    $ruleDesc = Get-YamlFrontmatterField -RawContent $ruleRaw -FieldName 'description'
+    if ($ruleTrigger -ne 'model_decision') {
+        Add-Failure "plugins/flow-spec-check/rules/$ruleName must declare trigger: model_decision"
+    }
+    if (-not $ruleDesc) {
+        Add-Failure "plugins/flow-spec-check/rules/$ruleName is missing description in frontmatter"
+    }
+    elseif ($ruleDesc.Length -gt 180) {
+        Add-Failure "plugins/flow-spec-check/rules/$ruleName description is $($ruleDesc.Length) chars (limit <= 180)"
+    }
+}
+Pass-Check "Verified AGENTS.md plain-Markdown/line caps (flow-spec-check <= 10) and model_decision topic rules"
+
+# 5. All 9 flow-* SKILL.md files match folder name, trigger-only description rules, and include Next Steps & Session Hygiene
 $flowSkills = Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Directory -Filter 'flow-*' | ForEach-Object {
     Join-Path $_.FullName "skills\$($_.Name)\SKILL.md"
 }
 foreach ($skillPath in $flowSkills) {
     $expectedName = Split-Path -Leaf (Split-Path -Parent $skillPath)
+    $relSkillPath = "plugins/$expectedName/skills/$expectedName/SKILL.md"
     if (-not (Test-Path $skillPath)) {
-        Add-Failure "Missing SKILL.md at $skillPath"
+        Add-Failure "Missing SKILL.md at $relSkillPath"
         continue
     }
     $raw = Get-Content -Path $skillPath -Raw -Encoding UTF8
     if ($raw -notmatch "(?m)^name:\s*$([regex]::Escape($expectedName))\s*$") {
-        Add-Failure "SKILL.md frontmatter name mismatch in $skillPath"
+        Add-Failure "SKILL.md frontmatter name mismatch in $relSkillPath"
+    }
+    $skillDesc = Get-YamlFrontmatterField -RawContent $raw -FieldName 'description'
+    if (-not $skillDesc) {
+        Add-Failure "Missing YAML description in $relSkillPath"
+    }
+    else {
+        if ($skillDesc -cnotmatch '^Use when\b') {
+            Add-Failure "$relSkillPath description must start with 'Use when' (observed: '$skillDesc')"
+        }
+        if ($skillDesc.Length -gt 280) {
+            Add-Failure "$relSkillPath description is $($skillDesc.Length) chars (limit <= 280)"
+        }
+        $expectedSuffix = "(/$expectedName)"
+        if (-not $skillDesc.EndsWith($expectedSuffix)) {
+            Add-Failure "$relSkillPath description must end with '$expectedSuffix'"
+        }
     }
     if ($raw -notmatch 'Next Steps' -or $raw -notmatch 'Session Hygiene') {
-        Add-Failure "Missing Next Steps or Session Hygiene in $skillPath"
+        Add-Failure "Missing Next Steps or Session Hygiene in $relSkillPath"
     }
 }
-Pass-Check "Verified all $($flowSkills.Count) flow-* SKILL.md names and Next Steps / Session Hygiene blocks"
+Pass-Check "Verified all $($flowSkills.Count) flow-* SKILL.md names, trigger descriptions (<= 280 chars), and Next Steps / Session Hygiene blocks"
 
 # 6. GEMINI.md and docs/PROJECT_MAP.md line caps + disk path integrity
 $geminiPath = Join-Path $RepoRoot 'GEMINI.md'

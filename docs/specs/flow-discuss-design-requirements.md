@@ -207,6 +207,27 @@ flowchart TD
   - Before proposing readiness in Step 4, performs a lightweight internal scan across 10 ambiguity categories (Scope, Data Model, UX States, NFRs, Integrations, Edge Cases, Constraints, Terminology, Completion Signals, and Vague Adjectives) scoped strictly to the active **`Now`** slice.
   - Surfaces only high-impact gaps blocking the active slice, leaving `Next` / `Later` slices lightweight until reached.
 
+### `REQ-19` — Context-Gated Pre-Build Sanity & Blast-Radius Filter
+- **Description**: Ground early discovery in real-world build value and error severity without lecturing or repeating obvious questions on existing repositories.
+- **Acceptance Criteria**:
+  - **Greenfield Mode**: At the start of Bucket 1, if not already answered by the user's pitch, checks three concise sanity questions: (1) *Does something already do this?* (existing tool/setting), (2) *What happens when it is wrong?* (error blast-radius), and (3) *Who looks after it?* (ongoing maintenance).
+  - **Existing-Repo Mode**: Skips build-vs-buy and maintenance ownership; asks **error blast-radius** (*"What happens when it is wrong?"*) **only** when the change is non-trivial (e.g., data mutation, payments, auth, outbound comms, or calculations—skipping cosmetic/copy tweaks).
+  - When a high blast-radius (money, trust, irreversible data loss, or compliance) is identified, translates that severity into concrete verification, preview/dry-run, undo, or confirmation requirements on the Board and exported spec.
+
+### `REQ-20` — Testable Hard Boundaries (`Never`) & Confirmation Gates (`Never Without My Yes`)
+- **Description**: Capture verifiable negative limits and human-in-the-loop confirmation triggers in a dedicated Section 1 subsection distinct from UX `Anti-Goals`, consumable downstream by `/flow-plan`.
+- **Acceptance Criteria**:
+  - `board-template.md` and `spec-template.md` include a dedicated **`Hard Boundaries & Confirmation Gates`** subsection in Section 1 (separate from UX **`Anti-Goals`**).
+  - During Bucket 1 / 4 discovery (when relevant to the project), elicits verifiable negative boundaries across four concrete dimensions (**Never touch** original data/files, **Never send** outbound comms automatically, **Never store/upload** restricted/PII data, **Never cost** unapproved paid services) plus context-relevant **`Never without my yes`** confirmation triggers (destructive deletes, spending money / paid signups, sending messages as the user, publishing live, touching passwords/keys/secrets).
+  - Context-gated: surfaces only triggers relevant to the project (or records `None beyond universal security defaults`) rather than forcing irrelevant checklist items on simple local utilities.
+
+### `REQ-21` — Plain-Language Framing & Anti-Creep Polish
+- **Description**: Sharpen MVP scope discipline, user context, and Board attribution hygiene with three lightweight rules.
+- **Acceptance Criteria**:
+  - **Scope-Triage Heuristic**: When `Now (Slice 1 — MVP)` grows beyond ~5 distinct items during discovery, offers the plain-English triage test (*"If Slice 1 did only this, would you still use it next week?"*) to move non-essentials cleanly into `Next` / `Later`.
+  - **3-Line User Profile**: `Target Users / Actors` in `board-template.md` and `spec-template.md` captures a concise 3-part profile (*who they are*, *what they already know/use* [devices, habits, vocabulary], and *what they care about most*—kept brief on internal/dev tools).
+  - **Zero Silent Product Additions**: `board-template.md` and `SKILL.md` state explicitly that any agent-inferred **product behavior** goes strictly into `Unconfirmed Assumptions` or `Open Questions` (never silently into locked `REQ-*`), while proactively supplied engineering best practices remain explicitly tagged as `Stewarded Best Practices` with a 1-line *Why*.
+
 ---
 
 ## 4. Non-Functional Requirements & Guardrails
@@ -231,6 +252,8 @@ flowchart TD
 | **Stopping Mechanism** | Agent suggests readiness via `ask_question` when core is covered (`More to discuss` pauses quietly for free text); user decides | Fixed turn limit or forcing extra rounds (rejected: either cuts off complex designs or causes 20-questions fatigue) | Prevents fatigue while keeping stopping control and free-text discussion pauses in the user's hands. |
 | **Legacy `.md` Specs** | `ask_question` gates for Reference-Only vs. Import/Audit & post-export archive/banner/leave-untouched | Silently overwriting or deleting old `.md` files (rejected: risks destroying user history) | Upgrades older docs cleanly without blindly locking in outdated notes or deleting originals. |
 | **Plugin Naming & Storage** | `flow-discuss-design` (`/flow-discuss-design`) inside `Gemini-Skills` + global plugins | Unprefixed standalone folder outside Git (rejected: cluttered slash menu and no version control) | Groups personal workflow skills under `/flow-*` with version-controlled source and docs. |
+| **Pre-Build Sanity & Hard Boundaries** | Context-gated sanity/blast-radius filter (`REQ-19`) + dedicated Section 1 `Hard Boundaries & Confirmation Gates` (`REQ-20`), distinct from UX `Anti-Goals` | Always-on pre-build quiz on brownfield updates (rejected: lecturing friction); folding `Never` ceilings into `Anti-Goals` or `NFR-*` only (rejected: blurs UX quality failures with verifiable side-effect/cost boundaries) | Catches error blast-radius and irreversible side-effects early while keeping Quick Outline and existing-repo updates fast. |
+| **Framing Polish vs. 5-Line Outcome** | Adopted scope-triage test, 3-line User Profile & Zero Silent Product Additions (`REQ-21`); parked 5-line Outcome / whole-slice `"Done When"` framing | Adding a separate 5-line Outcome block alongside `Given / When / Then` criteria (rejected: duplicates existing acceptance scenarios & `REQ-18` Completion Signals) | Sharpens MVP focus and Board attribution hygiene with minimal template bloat. |
 
 ---
 
@@ -250,3 +273,4 @@ flowchart TD
 | 2026-12-04 | `v1.4` | Updated `REQ-11` and workflow diagram to rename readiness option `Keep exploring` to `More to discuss` (with quiet pause waiting for user input) for suite-wide consistency. |
 | 2026-12-04 | `v1.5` | Applied Goldfish Mode 1 Must-Fix revisions (`SC-02`, `SC-04`, `SC-10`, `SC-12`): fixed `More to discuss` diagram/resume loop, added `docs/PROJECT_MAP.md` priority in `REQ-03`, clarified 3-layer model in `REQ-15` and prefix immutability in `REQ-14`, defined `/grill-me`, and added rejected alternatives to Section 5. |
 | 2026-12-14 | `v1.6` | Added `REQ-16` (Adaptive 2-Pace Mode: Quick Outline vs. Deep Spec), `REQ-17` (Iterative Vertical Slices `Now / Next / Later` with `[ ]`/`[x]` & Given/When/Then + inline `Key Entities & Rules`), `REQ-18` (Active-Slice 10-Category Ambiguity Readiness Scan), and updated `NFR-02` for `/flow-plan` hand-off. |
+| 2026-12-15 | `v1.7` | Added `REQ-19` (Context-Gated Pre-Build Sanity & Blast-Radius Filter), `REQ-20` (Dedicated Section 1 `Hard Boundaries & Confirmation Gates` distinct from UX `Anti-Goals`), and `REQ-21` (Scope-triage test, 3-line User Profile, Zero Silent Product Additions); parked 5-line Outcome / whole-slice `"Done When"` framing. |

@@ -27,7 +27,7 @@ Built-in `/plan` is generic and unaware of iterative living outlines (`docs/spec
   - Native Antigravity plugin bundle at `plugins/flow-plan/` inside `Gemini-Skills`, deployed globally via `scripts/sync-plugins.ps1 -Direction PushToGlobal`.
   - Ships with **zero always-on rules** (`rules/AGENTS.md` omitted); reuses the existing global rules (`flow-project-map/rules/AGENTS.md`, `flow-research-resolve/rules/AGENTS.md`, `flow-spec-check/rules/AGENTS.md`, and `flow-refactor-audit/rules/AGENTS.md`).
   - Uses `skills/flow-plan/SKILL.md` paired with `skills/flow-plan/references/plan-template.md` for progressive disclosure (including a self-contained essential Slice #0 checklist so `/flow-plan` has zero workspace-relative path dependency on other plugins).
-  - **Upstream Schema Companion**: Living-spec optional primitives (`Key Entities & Rules`, prioritized `[ ]`/`[x]` vertical slices, and `Quick Outline`) are owned by [flow-discuss-design-requirements.md](file:///c:/Users/User1/Documents/DevProjects/Gemini-Skills/docs/specs/flow-discuss-design-requirements.md) (`REQ-16`..`REQ-18`); `/flow-plan` degrades gracefully on older specs containing only `REQ-*`/`NFR-*` bullets.
+  - **Upstream Schema Companion**: Living-spec optional primitives (`Key Entities & Rules`, prioritized `[ ]`/`[x]` vertical slices, `Quick Outline`, and `Hard Boundaries & Confirmation Gates`) are owned by [flow-discuss-design-requirements.md](file:///c:/Users/User1/Documents/DevProjects/Gemini-Skills/docs/specs/flow-discuss-design-requirements.md) (`REQ-16`..`REQ-21`); `/flow-plan` degrades gracefully on older specs containing only `REQ-*`/`NFR-*` bullets.
 
 ### System / Workflow Diagrams
 
@@ -164,6 +164,13 @@ flowchart TD
     - Includes a 1-line Session Hygiene tip tailored to the outcome (stay warm in-chat for direct follow-up tweaks in the same files vs. `/compact keep <key artifacts/decisions>` or starting a fresh chat referencing `@<saved-doc>`).
     - Lives exclusively inside each skill's `SKILL.md` (zero additions to `rules/AGENTS.md` for `Next Steps`; only `PLAN-REQ-07`'s 1-line `/flow-plan` trigger-list addition touches `flow-research-resolve/rules/AGENTS.md`).
 
+- **`PLAN-REQ-09` — Step 2 Riskiest Step, Early Warning Signal & Spec Hard-Boundary Preservation**
+  - **Description**: Strengthen `/flow-plan`'s Step 2 `implementation_plan.md` pre-code verification with two lightweight 1-line checks inside existing sections, degrading gracefully on older specs and trivial slices.
+  - **Acceptance Criteria**:
+    - **Spec Hard-Boundary Preservation**: When the governing spec includes a `Hard Boundaries & Confirmation Gates` section (`REQ-20`), `## 1. Mini Spec-to-Plan Alignment Check` inside `implementation_plan.md` includes a concise 1-line **`Boundaries Preserved`** check confirming the plan violates none of the spec's `Never` limits or `Never without my yes` confirmation triggers (degrading gracefully / omitted cleanly on older specs lacking that subsection).
+    - **Riskiest Step & Early Warning Signal**: `## Review Focus` inside `implementation_plan.md` includes a concise 1-line **`Riskiest Step & Early Signal`** entry naming the single step most likely to go wrong and the concrete early check/signal that catches it (permitting `None — <reason>` for trivial slices).
+    - **Zero-Spec Quick Outline Parity**: The Step 4 zero-spec `Quick Outline Template` in `references/plan-template.md` stays aligned with `flow-discuss-design`'s `Hard Boundaries & Confirmation Gates` (included when relevant).
+
 ---
 
 ## 4. Non-Functional & Engineering Best-Practice Requirements
@@ -195,6 +202,7 @@ flowchart TD
 | **Warm Live-Tweak Loop** | 1-click close-out card with tiered `Keep tweaking first` loop (micro-tweaks re-verified before deferred sync; structural tweaks escalate to Step 2) | Auto-editing specs silently (rejected: unwanted churn); unguarded warm loop skipping re-verification (rejected: compromises `[x]` honesty and Approval Gate) | Keeps rapid UI iteration effortless without sacrificing verification honesty or map/spec accuracy. |
 | **Repo Spec Organization** | 1-spec-per-plugin SSOT (`flow-plan-requirements.md` + companion immutable-ID revisions in `flow-discuss-design`, `flow-spec-check`, `flow-project-map`, and `flow-research-resolve` specs, with `PROJECT_MAP.md` routing suite-wide `Next Steps` edits here) | Single umbrella upgrade spec (rejected: splits plugin specs across two files and breaks `PROJECT_MAP.md` triggers) | Preserves clean 1-to-1 traceability between each plugin and its spec while keeping cross-suite `Next Steps` discoverable. |
 | **Excluded Spec Kit Ceremony** | Inline `Key Entities & Rules`, conditional external/shared-boundary contracts, mandatory tests | `.specify/` CLI, separate `data-model.md`/`contracts/`/`tasks.md`, 5-step `assess`, optional tests (rejected: heavy waterfall bureaucracy and weakens Floor Guard) | Captures Spec Kit's engineering safety nets without slowing down screen-by-screen iteration. |
+| **Pre-Code Risk & Boundary Checks** | 1-line `Boundaries Preserved` inside `## 1. Alignment Check` + 1-line `Riskiest Step & Early Signal` inside `## Review Focus` (`PLAN-REQ-09`) | Standalone top-level risk section in `implementation_plan.md` (rejected: unnecessary heading bloat); omitting spec boundary checks in `/flow-plan` (rejected: weakens enforcement of `REQ-20` `Never` limits) | Surfaces the highest-risk failure point early and enforces design-time `Never` boundaries with minimal template weight and clean legacy-spec fallback. |
 
 ---
 
@@ -219,3 +227,4 @@ flowchart TD
 | 2026-12-14 | `v1.1` | Added `PLAN-REQ-08` (Suite-Wide End-of-Session `Next Steps` & Session Hygiene Standard across all 9 `/flow-*` skills) and linked it in `PLAN-REQ-05`. |
 | 2026-12-14 | `v1.2` | Applied all `/flow-spec-check` Mode 1 Goldfish revisions (`SC-01`..`SC-16`): bundled self-contained Slice #0 checklist + Phase 0 triggers & Green Checkpoint, added Step 3 error/re-plan/cancel exits, segmented tiered warm-tweak loop w/ re-verification & settlement trigger, added `firestore-rules-author` Step 2 pre-flight & failure recovery, added empty/multi-spec/partial-slice/zero-spec & legacy-spec fallbacks, locked Execution Floor/Security against Prototype Shortcuts w/ Section 7 persistence, narrowed Boundary Contracts, added TRIZ visual-attestation `[x]` rule, corrected `PLAN-REQ-07` exact file targets & `.svg`/`.png` refresh criterion, harmonized `PLAN-REQ-08` hygiene nudges, added inline glosses & sizing bounds, and expanded Section 6 alternatives rationale. |
 | 2026-12-14 | `v1.3` | Applied `/flow-refactor-audit` Mode 1 Lock-In hardening (`REF-005`): switched `PLAN-REQ-05` & `PLAN-REQ-06` spec sync targets from hardcoded Section 7/8 numbers to heading-based lookup (*Open Questions / Unconfirmed Assumptions / Pending Research* and *Revision History*, regardless of section number) matching `SPEC-REQ-08`. |
+| 2026-12-15 | `v1.4` | Added `PLAN-REQ-09` (1-line `Boundaries Preserved` in Step 2 Alignment Check + 1-line `Riskiest Step & Early Signal` in `## Review Focus` + Quick Outline alignment) linked to `flow-discuss-design` `REQ-20`. |

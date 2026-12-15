@@ -1,8 +1,9 @@
 ---
 name: flow-research-resolve
 description: >-
-  Read-only code trace ("As-Is" Mermaid flow + file:line evidence) and solution
-  comparison outputting a resolution spec or implementation plan (/flow-research-resolve).
+  Use when investigating how existing code works, debugging multi-file or
+  shared-module issues, or comparing technical solution options before making
+  code changes (/flow-research-resolve)
 ---
 
 # Flow Research & Resolve (`/flow-research-resolve`)

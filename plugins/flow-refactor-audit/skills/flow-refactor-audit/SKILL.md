@@ -1,8 +1,9 @@
 ---
 name: flow-refactor-audit
 description: >-
-  Stack-agnostic 17-lens architectural, state-machine, concurrency, data, and
-  security audit with Lock-In, Pit-Stop, and Deep-Overhaul modes (/flow-refactor-audit).
+  Use when auditing code health after prototyping a feature, running periodic
+  codebase maintenance, or evaluating architectural, state, concurrency, and data
+  quality (/flow-refactor-audit)
 ---
 
 # Flow Refactor & Health Audit (`/flow-refactor-audit`)

@@ -54,6 +54,7 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 
 - **Contradictions / Precedence Confirmed**: `<None | Highlight prompt or *-resolution.md conflict vs. Key Entities & Rules for user confirmation>`
 - **Unrequested Scope Additions Flagged**: `<None | List any extra items not requested>`
+- **Boundaries Preserved**: `<Confirmed against spec Hard Boundaries & Confirmation Gates | N/A — spec predates Hard Boundaries>`
 
 ## 2. Inline Boundary Contract *(Conditional — Include ONLY for external/public API, shared-library/package interface, or stateful webhook/payment/sync)*
 - **Boundary**: `<Route / Package API / Webhook / Sync Endpoint>`
@@ -68,12 +69,18 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 4. **Evolution, Backward Compat & Security**: `<Clean refactor vs. flags, legacy data compat, firestore-rules-author delegation, PROJECT_MAP/GEMINI sync>`
 - **Intentional Prototype Shortcut *(Optional)* **: `<None | Rule bent (never Floor Guard or Security) | Why needed now | Cleanup trigger>`
 
+## Review Focus *(Domain & Input-Data Edge Cases — Distinct from `## 3. 4-Point Foundation & Reuse Check`)*
+*(List `1–5` domain, boundary, or input-data edge cases that could break this slice—e.g., empty/Unicode strings, timezone midnight, zero/negative values, partial nulls—or write `None — <reason>` for trivial slices. Map each item to a concrete step, automated test, or manual check.)*
+- **Edge Case 1**: `<Domain/input failure mode>` -> **Target**: `<Step N / Test case / Manual check>`
+- **Riskiest Step & Early Signal**: `<Single step most likely to go wrong + concrete early check/signal | None — <reason> for trivial slices>`
+
 ## 4. Ordered Thin-Slice File Changes, Pre-Flight & Sizing
 - **`firestore.rules` Pre-Flight**: `<N/A | firestore-rules-author available and delegated | Blocked/split prior to approval>`
 - **Cycle Size Check**: `<N prod files (<= ~10-15) | Split/checkpoint recommended if > ~10-15 prod files or Phase 0 + > 1 anchor screen>`
-1. **Phase 0 *(if bundled)* ** -> **Green Checkpoint**: `<strict lint + 1 smoke test green>`
-2. `[NEW/MODIFY] <shared_core / domain / data files>`
-3. `[NEW/MODIFY] <state / UI / test files>`
+*(Update checkboxes post-`Approve` strictly after observed output: `[ ]` pending, `[/]` in-progress or failing with a 1-line blocker/error note, `[x]` verified—reverting to `[/]` if a later step regresses it, `[~]` descoped.)*
+- [ ] **Phase 0 *(if bundled)* ** -> **Green Checkpoint**: `<strict lint + 1 smoke test green>`
+- [ ] `[NEW/MODIFY] <shared_core / domain / data files>`
+- [ ] `[NEW/MODIFY] <state / UI / test files>`
 
 ## 5. Verification Plan
 - **Automated Checks**: `<Exact build, lint/analyzer, and unit/integration test commands>`
@@ -94,7 +101,7 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 
 ### Quick Outline Template (Zero-Spec Cycle Close-Out)
 When zero-spec mode selects `Capture Quick Outline (docs/specs/<slug>-requirements.md)`, write using `/flow-discuss-design`'s standard template (`docs/specs/<slug>-requirements.md`), then immediately register it in `docs/PROJECT_MAP.md`'s Smart Doc Index (if present):
-- **Problem Statement, Goals, Non-Goals & Architecture/Stack Context**
+- **Problem Statement, Goals, Non-Goals, Anti-Goals, Hard Boundaries & Confirmation Gates (when relevant) & Architecture/Stack Context**
 - **Functional Requirements, Key Entities & Vertical Slices**: Compact **Key Entities & Rules** table + **`Now (Slice 1 — MVP)`**, **`Next (Slice 2)`**, **`Later`** with `[x]`/`[ ]` checkboxes (strictly verified items only) and Given/When/Then scenarios + `REQ-*` IDs
 - **Non-Functional Requirements**: `NFR-*` items (security, error states, floor/verification)
 - **Decision Rationale Log**

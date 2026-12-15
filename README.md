@@ -51,9 +51,9 @@ All skills in this repository follow the **`/flow-*` prefix standard** so typing
 
 | Slash Command | Plugin Folder | Purpose & Workflow Role | Specification |
 | :--- | :--- | :--- | :--- |
-| **`/flow-discuss-design`** | [`plugins/flow-discuss-design/`](plugins/flow-discuss-design/) | **Product & Feature Requirements Discovery**: Adaptive 2-pace interview (*Quick Outline* or *Deep Spec*), `Now / Next / Later` slices + inline `Key Entities & Rules`, active-slice 10-category ambiguity scan, live Requirements Board, user-controlled external research, and traceable `docs/specs/<slug>-requirements.md` output ready for `/flow-spec-check` or `/flow-plan`. | [`docs/specs/flow-discuss-design-requirements.md`](docs/specs/flow-discuss-design-requirements.md) |
-| **`/flow-spec-check`** | [`plugins/flow-spec-check/`](plugins/flow-spec-check/) | **Goldfish Spec Stress-Test, Spec Drift & Execution Floor Guard**: Always-on `rules/AGENTS.md` Floor Guard & Evidence-Before-Done discipline + 3-mode verification (*Goldfish Spec Stress-Test*, *Spec-vs-Code Drift & Floor Check* splitting Real Gaps vs. Intentional Evolution, *High-Stakes Doubt Diff Check*). | [`docs/specs/flow-spec-check-requirements.md`](docs/specs/flow-spec-check-requirements.md) |
-| **`/flow-plan`** | [`plugins/flow-plan/`](plugins/flow-plan/) | **Iterative Plan & Build Cycle**: Zero-rule default planning-to-build workflow featuring 1-hop orientation, automatic **Phase 0 Slice #0** bundling on brand-new repos, pre-code spec/entity alignment, conditional Boundary Contracts, thin-slice verification, tiered **Warm Live-Tweak Loop**, and 1-click verification-backed living-spec close-out *(built-in `/plan` remains for ad-hoc housekeeping)*. | [`docs/specs/flow-plan-requirements.md`](docs/specs/flow-plan-requirements.md) |
+| **`/flow-discuss-design`** | [`plugins/flow-discuss-design/`](plugins/flow-discuss-design/) | **Product & Feature Requirements Discovery**: Adaptive 2-pace interview (*Quick Outline* or *Deep Spec*), context-gated blast-radius filter, **Anti-Goals**, **Hard Boundaries & Confirmation Gates**, `Now / Next / Later` slices + inline `Key Entities & Rules`, active-slice 10-category ambiguity scan, live Requirements Board (with just-in-time `generative_ui` / Mermaid / ASCII mockups), user-controlled external research, and traceable `docs/specs/<slug>-requirements.md` specs. | [`docs/specs/flow-discuss-design-requirements.md`](docs/specs/flow-discuss-design-requirements.md) |
+| **`/flow-spec-check`** | [`plugins/flow-spec-check/`](plugins/flow-spec-check/) | **Goldfish Spec Stress-Test, Drift, Test Quality & Technical Rigor**: Always-on `rules/AGENTS.md` (`<= 10` lines: Floor Guard, `"Name the Break"` Test Quality, anti-sycophancy & clarify-first rigor) + `model_decision` rules (`test-quality.md`, `receiving-code-review.md`) + 3-mode verification (*Goldfish*, *Drift & Floor*, *Doubt Diff*). | [`docs/specs/flow-spec-check-requirements.md`](docs/specs/flow-spec-check-requirements.md) |
+| **`/flow-plan`** | [`plugins/flow-plan/`](plugins/flow-plan/) | **Iterative Plan & Build Cycle**: Zero-rule default planning-to-build workflow featuring 1-hop orientation, automatic **Phase 0 Slice #0** bundling, pre-code entity & `Boundaries Preserved` alignment, `## Review Focus` domain edge cases + `Riskiest Step & Early Signal`, `[ ]`/`[/]`/`[x]`/`[~]` tracking, conditional Boundary Contracts, **Warm Live-Tweak Loop**, and `[x]` living-spec close-out *(built-in `/plan` stays for ad-hoc housekeeping)*. | [`docs/specs/flow-plan-requirements.md`](docs/specs/flow-plan-requirements.md) |
 | **`/flow-debug`** | [`plugins/flow-debug/`](plugins/flow-debug/) | **Fast-Start Bug Triage & Minimal Fixes**: Anchor-First routing (`<= 4` reads), bounded live probes for silent UI bugs, 4-line Diagnosis Card + 1-click confirmation (skipping `implementation_plan.md`), Prove-It verification, 2-attempt circuit breaker, and automatic escalation to `/flow-research-resolve` (`<= 2` prod files). | [`docs/specs/flow-debug-requirements.md`](docs/specs/flow-debug-requirements.md) |
 | **`/flow-research-resolve`** | [`plugins/flow-research-resolve/`](plugins/flow-research-resolve/) | **Deep Code Research, Solution Exploration & Global Plan Approval Gate**: Always-on `rules/AGENTS.md` approval gate + read-only code trace ("As-Is" Mermaid flow + `file:line` links), source-driven version checks, 2–3 concrete solution options, and `docs/specs/<slug>-resolution.md` or direct `implementation_plan.md` output. | [`docs/specs/flow-research-resolve-requirements.md`](docs/specs/flow-research-resolve-requirements.md) |
 | **`/flow-refactor-audit`** | [`plugins/flow-refactor-audit/`](plugins/flow-refactor-audit/) | **17-Lens Architectural & Health Audit**: Stack-agnostic 17-lens audit (plus Android/Flutter and Web/Firestore overlays) with 3 modes (*Module Lock-In*, *Pit-Stop*, *Deep Overhaul*), 4 parallel read-only specialist subagents, plain-English reports, Git restore tags, characterization tests, and phased execution. | [`docs/specs/flow-refactor-audit-requirements.md`](docs/specs/flow-refactor-audit-requirements.md) |
@@ -121,12 +121,17 @@ Gemini-Skills/
 │   ├── security.js                                    # Interactive security page controller
 │   ├── install.js                                     # Interactive installation page controller
 │   ├── ai-development-playbook.md                     # Full AI Development Playbook & copy-paste prompts
+│   ├── skill-tdd-playbook.md                          # Repo-local Skill TDD RED->GREEN->REFACTOR playbook
 │   ├── vibe-coding-research.md                        # 2024–2026 Vibe Coding failure-modes research report
 │   ├── PROJECT_MAP.md                                 # Low-token module & spec routing index
 │   ├── audit-history.md                               # Completed /flow-refactor-audit logs & accepted deferrals
-│   ├── flow-skills-modes-flowchart.png                # HiDPI PNG workflow & modes reference chart
-│   ├── ai-development-playbook-flowchart.png          # Playbook Page 1: Stages 1–4 workflow chart
-│   ├── ai-development-playbook-flowchart-page2.png    # Playbook Page 2: Shared Front Doors & Global Rules
+│   ├── flow-skills-modes-flowchart.png                # 4K (3840x2160) workflow & modes reference chart
+│   ├── ai-development-playbook-flowchart.png          # Playbook Page 1 (3840x2160): Stages 1–4 workflow chart
+│   ├── ai-development-playbook-flowchart-page2.png    # Playbook Page 2 (3840x2160): Shared Front Doors & Global Rules
+│   ├── charts/                                        # HTML/CSS source templates for the 3 4K PNG flowcharts
+│   │   ├── playbook-page1.html
+│   │   ├── playbook-page2.html
+│   │   └── suite-modes.html
 │   └── specs/
 │       ├── flow-discuss-design-requirements.md          # Spec for /flow-discuss-design
 │       ├── flow-spec-check-requirements.md              # Spec for /flow-spec-check
@@ -136,7 +141,8 @@ Gemini-Skills/
 │       ├── flow-project-map-requirements.md             # Spec for /flow-project-map
 │       ├── flow-debug-requirements.md                   # Spec for /flow-debug
 │       ├── flow-qa-requirements.md                      # Spec for /flow-qa
-│       └── flow-plan-requirements.md                    # Spec for /flow-plan
+│       ├── flow-plan-requirements.md                    # Spec for /flow-plan
+│       └── flow-suite-enhancements-requirements.md      # Umbrella spec for Slice 1–2 /flow-* upgrades
 ├── plugins/
 │   ├── flow-plan/                                       # Standalone plugin bundle (zero always-on rules)
 │   │   ├── plugin.json
@@ -164,7 +170,9 @@ Gemini-Skills/
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
 │   │   ├── rules/
-│   │   │   └── AGENTS.md
+│   │   │   ├── AGENTS.md                                # Lean always-on Execution Floor, Test Quality & Technical Rigor
+│   │   │   ├── test-quality.md                          # model_decision rule ("Name the Break" + Allowed Boundaries)
+│   │   │   └── receiving-code-review.md                 # model_decision rule (5-point check, YAGNI grep, clarify-first)
 │   │   └── skills/flow-spec-check/
 │   │       ├── SKILL.md
 │   │       └── references/
@@ -173,7 +181,9 @@ Gemini-Skills/
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
 │   │   ├── rules/
-│   │   │   └── AGENTS.md
+│   │   │   ├── AGENTS.md                                # Lean always-on Execution Floor, Test Quality & Technical Rigor
+│   │   │   ├── test-quality.md                          # model_decision rule ("Name the Break" + Allowed Boundaries)
+│   │   │   └── receiving-code-review.md                 # model_decision rule (5-point check, YAGNI grep, clarify-first)
 │   │   └── skills/flow-research-resolve/
 │   │       ├── SKILL.md
 │   │       └── references/
@@ -202,7 +212,9 @@ Gemini-Skills/
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
 │   │   ├── rules/
-│   │   │   └── AGENTS.md
+│   │   │   ├── AGENTS.md                                # Lean always-on Execution Floor, Test Quality & Technical Rigor
+│   │   │   ├── test-quality.md                          # model_decision rule ("Name the Break" + Allowed Boundaries)
+│   │   │   └── receiving-code-review.md                 # model_decision rule (5-point check, YAGNI grep, clarify-first)
 │   │   └── skills/flow-project-map/
 │   │       ├── SKILL.md
 │   │       └── references/
@@ -238,6 +250,7 @@ Gemini-Skills/
 │           ├── assets/
 │           └── references/
 └── scripts/
+    ├── render-charts.ps1                              # Headless Chrome/Edge 4K PNG renderer for docs/charts/*.html
     ├── sync-plugins.ps1                               # Staging-atomic plugin sync (PushToGlobal / PullFromGlobal)
     └── validate-suite.ps1                             # Read-only suite validator (manifests, rules, caps, paths & parity)
 ```
