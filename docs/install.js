@@ -13,7 +13,7 @@
       steps: [
         'Clone the repository locally from GitHub.',
         'Run scripts/sync-plugins.ps1 -Direction PushToGlobal (or copy plugins/* to ~/.gemini/config/plugins/ on macOS/Linux).',
-        'Run scripts/validate-suite.ps1 -CheckGlobalParity to confirm manifests, <= 40-line AGENTS.md rules, and SHA-256 parity.',
+        'Run scripts/validate-suite.ps1 -CheckGlobalParity to confirm manifests, <= 40-line AGENTS.md rules, <= 180-char model_decision rules, case-exact PROJECT_MAP.md paths/omissions, and SHA-256 parity.',
         'Open any project in Antigravity and type /flow- in chat to launch /flow-project-map, /flow-discuss-design, or /flow-plan.'
       ]
     },
@@ -61,7 +61,7 @@
     { layer: '1. Package & Skill Layout', agy: 'plugins/flow-*/ (plugin.json, assets/logo.svg, skills/flow-*/)', target: 'Drop plugin.json, logos, and sync scripts; move SKILL.md + references/ into native skills/commands directory.' },
     { layer: '2. Always-On Rules', agy: '4 compact rules/AGENTS.md files (5 plugins ship zero rules)', target: 'Keep 5 plugins zero-rule; merge the 4 AGENTS.md files into CLAUDE.md, AGENTS.md, or .cursor/rules/.' },
     { layer: '3. Conditional Topic Rules', agy: '6 trigger: model_decision rules (4 in flow-refactor-audit/rules/, 2 in flow-spec-check/rules/)', target: 'Map to native path/glob rules or load on demand from references/.' },
-    { layer: '4. Project Context Kit', agy: 'GEMINI.md (<= 120 lines) + docs/PROJECT_MAP.md (<= 200 lines)', target: 'Rename GEMINI.md to native root file (e.g. CLAUDE.md / AGENTS.md) while keeping PROJECT_MAP.md intact.' },
+    { layer: '4. Project Context Kit', agy: 'GEMINI.md (<= 120 lines) + docs/PROJECT_MAP.md (<= 200 lines / docs/maps/*) + mechanical-checks.md', target: 'Rename GEMINI.md to native root file (e.g. CLAUDE.md / AGENTS.md) while keeping PROJECT_MAP.md, sub-maps, and mechanical check recipes intact.' },
     { layer: '5. Tools, Plan Gate & Subagents', agy: 'ask_question, exit_plan_mode, appDataDir, invoke_subagent (flash/inherit), firestore-rules-author', target: 'Translate to native interactive questions, Plan Mode, local scratch reports, subagent tiers, and web/browser tools.' },
     { layer: '6. Operational Hygiene & Check', agy: 'Gemini prompt-caching tips + validate-suite.ps1', target: 'Strip Antigravity-only CLI/caching notes, verify all local paths resolve, and confirm zero unmapped tool names remain.' }
   ];
@@ -88,7 +88,7 @@
     '',
     '3. **Project Context File (`GEMINI.md` -> Native Equivalent)**',
     '   - Update `/flow-project-map`, its templates (`plugins/flow-project-map/skills/flow-project-map/references/gemini-template.md`), and all rule/skill references from `GEMINI.md` to your harness\'s native project instruction filename (or `AGENTS.md` if supported).',
-    '   - Keep `docs/PROJECT_MAP.md` (`SCR-001`+ screen IDs, shared Front-Door table, and `"Read ONLY When..."` Smart Doc Index) and its `<= 120` / `<= 200` line caps intact.',
+    '   - Keep `docs/PROJECT_MAP.md` (`SCR-001`+ screen IDs, shared Front-Door table, `"Read ONLY When..."` Smart Doc Index, and `docs/maps/<domain>.md` sub-maps), `plugins/flow-project-map/skills/flow-project-map/references/mechanical-checks.md`, and the `<= 120` / `<= 200` line caps intact.',
     '',
     '4. **Antigravity-Specific Tools, Paths & Handshakes**',
     '   Translate every Antigravity primitive in `SKILL.md`, `references/`, and `rules/` to your native equivalent (or a clear plain-text fallback):',

@@ -163,17 +163,17 @@
     <div class="m-box">
       <h3>Mode 1 — New Project Scaffold</h3>
       <p class="start">Start: Auto on empty folder (no source code/specs yet)</p>
-      <p>Scaffolds Context Kit + Slice #0 Golden Skeleton checklist.</p>
+      <p>Scaffolds Context Kit + Slice #0 (incl. <code>mechanical-checks.md</code>).</p>
     </div>
     <div class="m-box">
       <h3>Mode 2 — Existing Project One-Time Scan</h3>
       <p class="start">Start: Auto if unmapped | "/flow-project-map fresh scan"</p>
-      <p>Maps <code>SCR-001</code> screen IDs, shared Front Doors &amp; Smart Doc Index.</p>
+      <p>Maps <code>SCR-001</code>, Front Doors &amp; Smart Doc Index; offers Scoped Ratchet checks.</p>
     </div>
     <div class="m-box">
       <h3>Mode 3 — Health Check / Prune (Audit)</h3>
       <p class="start">Start: Auto if map exists | "/flow-project-map health check"</p>
-      <p>Prunes ghost paths, adds missing modules &amp; enforces <code>&lt;=200</code>-line cap.</p>
+      <p>Runs repo map check, prunes ghosts, segments <code>docs/maps/*</code> (&lt;=200 lines).</p>
     </div>
   </section>
 
@@ -235,7 +235,7 @@
               <span class="sk-name amber">/flow-debug</span>
               <span class="pill p-amber">AUTO BY INPUT</span>
             </div>
-            <p class="sk-sub">&lt;=4 reads → 4-Line Diagnosis Card → 1-click &lt;=2 prod-file fix (2-try breaker; 3+ files → <code>/flow-research-resolve</code>)</p>
+            <p class="sk-sub">&lt;=4 reads → bypass check → 4-Line Card → &lt;=2 files (+ lint/suppression-diff gate; 3+ files/bypass → <code>/flow-research-resolve</code>)</p>
             <div class="sub-box">
               <h4>Path A — Anchor-First Triage</h4>
               <p>Paste error, stack trace, or failing test. Opens cited <code>file:line</code> + checks Front-Door safety.</p>
@@ -292,11 +292,11 @@
         </div>
         <div class="sub-box">
           <h4>Mode 1 — Brand-New Repo (Auto Phase 0 + Anchor Screen)</h4>
-          <p><strong>Start:</strong> Auto on empty/scaffold repo (no prod feature code). Auto-bundles missing Slice #0 as Phase 0 → Green Checkpoint (0 lint + 1 smoke test) → builds 1st anchor screen (<code>SCR-001</code>).</p>
+          <p><strong>Start:</strong> Auto on empty/scaffold repo. Bundles Slice #0 as Phase 0 → Green Checkpoint (0 lint + boundary + map + smoke test) → <code>SCR-001</code>.</p>
         </div>
         <div class="sub-box">
           <h4>Mode 2 — Living Spec / Next Vertical Slice</h4>
-          <p><strong>Start:</strong> Bare <code>/flow-plan</code> (proposes next <code>[ ]</code> slice) or name slice. Propagates <code>Key Entities &amp; Rules</code> &amp; <strong>Hard Boundaries</strong>, conditional Boundary Contracts, 4-Point Check &amp; <strong>Review Focus</strong> (edge cases + riskiest step) + <code>firestore.rules</code> pre-flight → Approve → build.</p>
+          <p><strong>Start:</strong> Bare <code>/flow-plan</code> or named slice. Map pre-flight → entity/boundary &amp; <strong>Review Focus</strong> → Approve → build + allowlist/map sync.</p>
         </div>
         <div class="sub-box">
           <h4>Mode 3 — Existing Feature Update / Zero-Spec Start</h4>
@@ -348,7 +348,7 @@
         </div>
         <div class="sub-box">
           <h4>Mode 2 — Spec-vs-Code Drift, Floor &amp; Test Quality</h4>
-          <p>Splits Real Gaps vs. Intentional Evolution + checks Floor &amp; <code>test-quality.md</code> slop ("drift check").</p>
+          <p>Map-vs-File-Tree Integrity + Boundary-Rule Erosion + Real Gaps vs. Evolution &amp; <code>test-quality.md</code>.</p>
         </div>
         <div class="sub-box">
           <h4>Mode 3 — High-Stakes Doubt Diff Check</h4>
@@ -386,7 +386,7 @@
         </div>
         <div class="sub-box">
           <h4>Mode 2 — Pit-Stop Audit (Every ~4–5 Features)</h4>
-          <p>Audits ~5–15 commits, state controllers &amp; boundaries ("Pit-Stop").</p>
+          <p>Audits ~5–15 commits, brownfield Scoped Ratchet &amp; map accuracy ("Pit-Stop").</p>
         </div>
         <div class="sub-box">
           <h4>Mode 3 — Deep Overhaul (Full 17-Lens Sweep)</h4>
@@ -401,7 +401,7 @@
         </div>
         <div class="sub-box">
           <h4>Mode 2 — Targeted Red-Team Check</h4>
-          <p>Attacks specific auth flow, Cloud Function, webhook, AI path or diff.</p>
+          <p>Attacks auth/endpoints/diffs &amp; checks Security Front-Door boundary imports.</p>
         </div>
         <div class="sub-box">
           <h4>Mode 3 — Full Pre-Launch Red-Team Audit</h4>

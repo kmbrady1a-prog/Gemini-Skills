@@ -4,14 +4,14 @@ An Antigravity plugin for **low-token project continuity and code/doc routing** 
 
 ## Key Capabilities
 
-- **Automatic Global Detection & Routing Rule (`rules/AGENTS.md`)**: Automatically notices workspaces missing `GEMINI.md` or `docs/PROJECT_MAP.md` and offers setup; enforces *"check `PROJECT_MAP.md` before broad searches or reading unrelated specs"* when configured.
-- **Standardized 2-File Context Kit**:
+- **Automatic Global Detection & Routing Rule (`rules/AGENTS.md`)**: Automatically notices workspaces missing `GEMINI.md` or `docs/PROJECT_MAP.md`, enforces *"check `PROJECT_MAP.md` before broad searches or reading unrelated specs"*, runs the repo's map-freshness check when present, and flags ghost paths rather than guessing.
+- **Standardized 2-File Context Kit (Plus Sub-Map Segmentation)**:
   - `GEMINI.md` (workspace root, ~100–120 lines max): Project overview, tech stack, architectural Golden Rules, and Search Discipline.
-  - `docs/PROJECT_MAP.md` (~200 lines max): Compact 1-line routing tables for UI Screens/Sub-Views, Shared "Front-Door" Modules, and the Smart Doc Index.
+  - `docs/PROJECT_MAP.md` (~200 lines max; or root router linking `docs/maps/<domain>.md` sub-maps `<= 200` lines each for large repos): Compact 1-line routing tables for UI Screens/Sub-Views, Shared "Front-Door" Modules, and the Smart Doc Index.
 - **Universal `SCR-001` Standard & Parent-Owned Sub-Views**: Standardizes top-level screen IDs (`SCR-001`, `SCR-002`, …) across UI apps while listing screen-owned cards/modals under their parent row (keeping minor cards visually uncluttered) and shared components once. Non-UI repos cleanly omit the Screen ID table.
 - **Smart Doc Index (`"Read ONLY When..."`) & Living Spec Policy (`MAP-REQ-08`)**: Prevents agents from reading unrelated specs in `docs/specs/` by tagging every doc with an explicit task trigger, favors evolving one living spec per area in place (immutable IDs + Revision History), archives retired specs to `docs/specs/archive/`, and prunes stale rows during Health Check.
-- **Continuous Auto-Updates with 4 Anti-Bloat Guardrails**: Automatically updates the map *only* on structural changes (screens, sub-views, shared modules, specs), using 1-line rows, current truth only, verified disk paths, and hard line caps.
-- **Three Operating Modes**: New Project Scaffold, Existing Project One-Time Scan (non-destructive merge into existing `GEMINI.md`), and Health Check / Prune audit.
+- **Continuous Auto-Updates & Mechanical Guardrails (`references/mechanical-checks.md`)**: Automatically updates the map *only* on structural changes using 1-line rows, current truth only, case-exact disk paths, and hard line caps. Provides on-demand recipes for deterministic Map Freshness checks (`watchedDirs` + `ignorePatterns`, wired into `test`/`lint`) and Mechanical Front-Door Boundary rules (native linters + unit-test fallback + brownfield **Scoped Ratchet**).
+- **Three Operating Modes**: New Project Scaffold (delegating check creation to Slice #0 / `/flow-plan` Phase 0), Existing Project One-Time Scan (non-destructive `GEMINI.md` merge + Plan-Gated guardrail offers), and Health Check / Prune audit (running configured map checks first + barrel logic spot-checks).
 
 ## Usage
 
@@ -35,6 +35,7 @@ flow-project-map/
         ├── SKILL.md                                # 3-mode setup & audit workflow
         └── references/
             ├── gemini-template.md                  # GEMINI.md starter & non-destructive merge block
+            ├── mechanical-checks.md                # On-demand map-freshness & Front-Door boundary recipes
             ├── project-map-template.md             # docs/PROJECT_MAP.md routing table template
             └── slice-0-checklist.md                # Essential Slice #0 Golden Skeleton starter checklist
 ```

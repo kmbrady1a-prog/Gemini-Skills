@@ -7,8 +7,8 @@ An attacker-mindset threat-modeling and red-team security audit plugin for Antig
 | Mode | When to Use | What It Does |
 | :--- | :--- | :--- |
 | **1. Design Threat Model** | Before coding a new feature or spec (`docs/specs/<slug>-requirements.md`) | Maps assets, entry points, trust boundaries, STRIDE attacker scenarios, and required `NFR-*` controls. |
-| **2. Targeted Red-Team Check** | After implementing or changing a high-risk flow | Focused red-team review of a specific auth flow, endpoint/Cloud Function, webhook, payment path, AI feature, or recent diff. |
-| **3. Full Pre-Launch Red-Team Audit** | Before release or major milestones | Spawns **3 parallel zero-history `research` subagents** (plus auto-detected stack overlays) and runs safe local-only automated checks. |
+| **2. Targeted Red-Team Check** | After implementing or changing a high-risk flow | Focused red-team review of a specific auth flow, endpoint/Cloud Function, webhook, payment path, AI feature, or recent diff (checking Security Front-Door boundary imports). |
+| **3. Full Pre-Launch Red-Team Audit** | Before release or major milestones | Spawns **3 parallel zero-history `research` subagents** (plus auto-detected stack overlays) checking client/UI privileged SDK/outbound bypasses and runs safe local-only automated checks. |
 
 ## Strict Local-Only Safety Boundary
 

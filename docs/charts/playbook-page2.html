@@ -172,7 +172,7 @@
     </div>
     <div class="callouts">
       <div class="callout blue">
-        <strong>Consult → Reuse → Register ("Rule of Two"):</strong> Check <code>docs/PROJECT_MAP.md</code> before creating helpers; extract duplicates on second use; register new Front Doors in the same task.
+        <strong>Consult → Reuse → Register ("Rule of Two"):</strong> Check <code>PROJECT_MAP.md</code> first; enforce import/global boundaries mechanically (brownfield <strong>Scoped Ratchet</strong> via <code>mechanical-checks.md</code>). Literals/math stay review-gated.
       </div>
       <div class="callout red">
         <strong>Security Boundary:</strong> "Shared" != "Client-Trusted" — real auth locks, ownership checks, DB rules &amp; private keys stay strictly server/DB-side (never UI-only).
@@ -192,7 +192,7 @@
             <h3 style="color:#0369a1;">1. Project Map &amp; Low-Token Routing</h3>
             <span class="rule-src" style="color:#0284c7;">flow-project-map</span>
           </div>
-          <p>Auto-detects missing <code>GEMINI.md</code> / <code>docs/PROJECT_MAP.md</code> once per chat; consults map before broad greps; updates map on structural changes only (<code>GEMINI.md &lt;= 120</code>, <code>PROJECT_MAP.md &lt;= 200</code> lines).</p>
+          <p>Auto-detects missing kit once per chat; consults map first; runs repo map check when present; updates case-exactly on structural changes (<code>&lt;= 120</code> / <code>&lt;= 200</code> lines + <code>docs/maps/*</code>).</p>
         </div>
         <div class="rule-card purple">
           <div class="rule-top">
@@ -227,11 +227,11 @@
         <div class="topic-grid">
           <div class="topic-card">
             <div class="topic-head"><span class="topic-name">day-0-greenfield.md</span><span class="topic-owner">refactor-audit</span></div>
-            <p>Day-0 foundation before Feature #1 (auto-bundled as Phase 0 inside Cycle 1 by <code>/flow-plan</code>).</p>
+            <p>Day-0 linter, mechanical boundary &amp; map-freshness checks bundled as Phase 0 by <code>/flow-plan</code>.</p>
           </div>
           <div class="topic-card">
             <div class="topic-head"><span class="topic-name">shared-code-buckets.md</span><span class="topic-owner">refactor-audit</span></div>
-            <p>7 shared-code buckets, Consult → Reuse → Register &amp; Rule of Two promotion.</p>
+            <p>7 shared buckets, Rule of Two &amp; mechanical import/global boundaries (Scoped Ratchet).</p>
           </div>
           <div class="topic-card">
             <div class="topic-head"><span class="topic-name">storage-data-integrity.md</span><span class="topic-owner">refactor-audit</span></div>

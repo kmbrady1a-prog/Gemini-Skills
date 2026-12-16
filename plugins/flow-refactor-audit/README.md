@@ -4,12 +4,12 @@ A stack-agnostic, multi-lens architectural, state-machine, shared-code, concurre
 
 ## Key Capabilities
 
-- **Always-On Architectural Guardrails (`rules/AGENTS.md`) + 4 On-Demand Topic Rules**: Enforces 5 universal Layer 1 core invariants (One Front Door & Reuse, explicit state unions, async safety & observability, data/security parity, and modularity) paired with 4 `model_decision` topic rules (`shared-code-buckets.md`, `storage-data-integrity.md`, `ui-screens-and-debug-ids.md`, and `day-0-greenfield.md`).
+- **Always-On Architectural Guardrails (`rules/AGENTS.md`) + 4 On-Demand Topic Rules**: Enforces 5 universal Layer 1 core invariants (One Front Door & Reuse, explicit state unions, async safety & observability, data/security parity, and modularity) paired with 4 `model_decision` topic rules (`shared-code-buckets.md` with mechanical import/global boundary & brownfield **Scoped Ratchet** enforcement, `storage-data-integrity.md`, `ui-screens-and-debug-ids.md`, and `day-0-greenfield.md` with deterministic map & boundary checks).
 - **Universal Core + Stack Overlays**: Works out of the box on *any* programming language (Dart, TypeScript/JavaScript, Python, C#, Kotlin, Rust, Go, etc.) and *any* storage structure (Relational SQL, Document/NoSQL, or Local Files & APIs), while automatically loading deep platform overlays for **Android / Flutter** and **Web / Firestore**.
 - **3 Audit Modes**:
   1. **Module Lock-In** — Fast 5-minute hardening check on a newly prototyped feature or screen before moving on.
   2. **Pit-Stop Audit** — Periodic sweep over recent commits and their shared dependencies after ~4–5 features or a design pivot.
-  3. **Deep Overhaul Audit** — Full codebase-wide scan across all **17 lenses** using **4 Parallel Specialist Subagents** so micro screen bugs never get buried under macro architecture findings.
+  3. **Deep Overhaul Audit** — Full codebase-wide scan across all **17 lenses** using **4 Parallel Specialist Subagents** (Specialist B audits barrel files & recommends brownfield **Scoped Ratchet** boundary rules; Specialist D verifies `docs/PROJECT_MAP.md` case-exactly against disk and flags missing automated map checks) so micro screen bugs never get buried under macro architecture findings.
 - **17 Inspection Lenses**:
   1. Implicit State Machines & Dead-End UI
   2. Async Races, Leaks & Double-Taps

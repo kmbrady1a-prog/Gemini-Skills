@@ -12,10 +12,10 @@
         skills: ['/flow-project-map (Mode 1)', '/flow-discuss-design', '/flow-spec-check (M1)', '/flow-security-audit (M1)', '/flow-plan'],
         summary: 'Answer the 4 Foundation Questions, stress-test the spec with zero-history reviewers, and lay a clean Golden Skeleton before Feature #1.',
         steps: [
-          'Run /flow-project-map Mode 1 to initialize GEMINI.md, docs/PROJECT_MAP.md, and your tailored Slice #0 checklist.',
+          'Run /flow-project-map Mode 1 to initialize GEMINI.md, docs/PROJECT_MAP.md, and Slice #0 (including mechanical-checks.md recipes).',
           'Run /flow-discuss-design (Quick Outline or Deep Spec) to capture Now / Next / Later slices and Key Entities & Rules.',
           'Run /flow-spec-check Mode 1 (Goldfish Stress-Test) and /flow-security-audit Mode 1 for auth, APIs, or PII.',
-          'Run /flow-plan Cycle 1: auto-bundles missing Slice #0 foundations as Phase 0, passes 0-warning checks, and ships anchor screen SCR-001.'
+          'Run /flow-plan Cycle 1: auto-bundles missing Slice #0 foundations as Phase 0, passes 0-warning linter + mechanical boundary + map checks, and ships SCR-001.'
         ]
       },
       {
@@ -27,8 +27,8 @@
         skills: ['/flow-plan', '/flow-debug', '/flow-research-resolve', '/flow-qa (Mode 1)', '/flow-refactor-audit (Mode 1)'],
         summary: 'Sketch freely in thin verified slices, fix small bugs in minutes, trace risky changes read-only first, and lock in each screen before moving on.',
         steps: [
-          'Run /flow-plan for the next unchecked slice: 1-hop orientation, 4-Point Check, Approve gate, thin-slice build, and Warm Live-Tweak Loop (<= 2 files).',
-          'Route <= 2-file non-Front-Door bugs to /flow-debug (4-Line Diagnosis Card + Prove-It test); escalate 3+ files or Front Doors to /flow-research-resolve.',
+          'Run /flow-plan for the next unchecked slice: map-freshness pre-flight, 4-Point Check, Approve gate, thin-slice build, Warm Live-Tweak Loop, and map/allowlist close-out.',
+          'Route <= 2-file non-Front-Door bugs to /flow-debug (checks Front-Door bypasses, lint/boundary & suppression diffs); escalate 3+ files or bypasses to /flow-research-resolve.',
           'Verify live user journeys and frozen test/fixtures/ backward compatibility via /flow-qa Mode 1 against local/emulator targets.',
           'Pause for a 5-minute /flow-refactor-audit Mode 1 (Module Lock-In) to clean state flags, async races, and Front-Door bypasses.'
         ]
@@ -42,10 +42,10 @@
         skills: ['/flow-spec-check (M2 & M3)', '/flow-refactor-audit (M2)', '/flow-qa (M2 & M3)', '/flow-project-map (Mode 3)'],
         summary: 'Reconcile intentional pivots against written specs, sweep recent commits for hidden coupling, run repeatable E2E/visual suites, and prune stale maps.',
         steps: [
-          'Run /flow-spec-check Mode 2 to split Real Gaps vs. Intentional Evolution across REQ-*/NFR-* and catch any Floor Guard shortcuts.',
-          'Run /flow-refactor-audit Mode 2 (Pit-Stop) across the last ~5 to 15 commits with a pre-refactor Git restore tag.',
+          'Run /flow-spec-check Mode 2 for Map-vs-File-Tree Integrity, Boundary-Rule Erosion, and Real Gaps vs. Intentional Evolution across REQ-*/NFR-*.',
+          'Run /flow-refactor-audit Mode 2 (Pit-Stop) across the last ~5 to 15 commits with a pre-refactor Git restore tag (and brownfield Scoped Ratchet check).',
           'Run /flow-qa Modes 2 and 3 for repeatable Playwright/Maestro/Flutter E2E suites and 1280x800 + 390x844 viewport smoke sweeps.',
-          'Run /flow-project-map Mode 3 to prune ghost paths, archive retired specs, and enforce GEMINI.md <= 120 and PROJECT_MAP.md <= 200 lines.'
+          'Run /flow-project-map Mode 3 to run the repo map check, prune ghost paths, segment docs/maps/<domain>.md, and enforce <= 120 / <= 200 lines.'
         ]
       },
       {
@@ -175,7 +175,7 @@ it('blocks viewer from deleting workspace', async () => {
         title: '1. Copy-Paste Pattern Contagion',
         symptom: 'Prototype #1 embeds raw DB queries, inline styles, and custom fetches inside a screen. Every later chat copies that first messy screen.',
         impact: 'Code size balloons with near-duplicate helpers that diverge subtly across features.',
-        mitigation: 'Curbed by /flow-plan Phase 0 (Golden Skeleton SCR-001) + Consult -> Reuse -> Register in docs/PROJECT_MAP.md, and caught by /flow-refactor-audit Lock-In.'
+        mitigation: 'Blocked mechanically for raw imports/globals by native linters or boundary tests (plus brownfield Scoped Ratchet in mechanical-checks.md); literals and math caught by /flow-debug and /flow-refactor-audit.'
       },
       {
         title: '2. Boolean State Explosion & Race Bugs',
@@ -185,9 +185,9 @@ it('blocks viewer from deleting workspace', async () => {
       },
       {
         title: '3. Silent Quality Erosion',
-        symptom: 'To reach "green" fast, an agent inserts @ts-ignore / eslint-disable, skips a failing test, leaves TODO stubs, or catches errors silently.',
+        symptom: 'To reach "green" fast, an agent inserts @ts-ignore / eslint-disable, disables boundary rules, skips a failing test, or catches errors silently.',
         impact: 'Technical debt compounds invisibly while automated suites give false confidence.',
-        mitigation: 'Blocked by Execution Floor Guard (flow-spec-check/rules/AGENTS.md), Prove-It failing-test-first debugging, and verification-backed [x] close-outs.'
+        mitigation: 'Blocked by Execution Floor Guard, Boundary-Rule Erosion & suppression-diff scans (/flow-debug & /flow-spec-check Modes 2-3), and verification-backed [x] close-outs.'
       },
       {
         title: '4. Client-Trusted Security & Leaky Seams',
@@ -197,9 +197,9 @@ it('blocks viewer from deleting workspace', async () => {
       },
       {
         title: '5. Context Rot & Cross-Session Drift',
-        symptom: 'A fresh chat does not know about last week\'s pivot, scans 40 unrelated files blindly, burns quota, and reverts intentional design changes.',
+        symptom: 'A fresh chat relies on stale map paths, scans 40 unrelated files blindly, burns quota, and reverts or duplicates existing Front Doors.',
         impact: 'High token bills, slower turns, and oscillating code that fights your own prior decisions.',
-        mitigation: 'Solved by the 2-file Context Kit (GEMINI.md + docs/PROJECT_MAP.md), Smart Doc "Read ONLY When..." triggers, audit-history.md, and /flow-spec-check Mode 2.'
+        mitigation: 'Solved by the 2-file Context Kit (with docs/maps/<domain>.md segmentation) + deterministic case-exact map-freshness checks in test/lint, /flow-plan Step 1, and /flow-spec-check Mode 2.'
       }
     ],
 
@@ -234,14 +234,14 @@ it('blocks viewer from deleting workspace', async () => {
 
     GLOBAL_RULES: {
       alwaysOn: [
-        { plugin: 'flow-project-map/rules/AGENTS.md', role: 'Project Map & Low-Token Routing', detail: 'Auto-detects missing GEMINI.md / docs/PROJECT_MAP.md once per chat, enforces reading PROJECT_MAP.md before broad greps, and triggers 1-line updates on structural changes.' },
+        { plugin: 'flow-project-map/rules/AGENTS.md', role: 'Project Map & Low-Token Routing', detail: 'Auto-detects missing GEMINI.md / docs/PROJECT_MAP.md once per chat, enforces reading PROJECT_MAP.md first, runs the repo map-freshness check when present, and updates maps on structural changes.' },
         { plugin: 'flow-research-resolve/rules/AGENTS.md', role: 'Mandatory Plan Approval Gate', detail: 'Requires implementation_plan.md + 4-Point Foundation Check + neutral Approve / More to discuss gate before non-trivial edits (fast-path skipped for Q&A and <= 2-file /flow-debug fixes).' },
         { plugin: 'flow-spec-check/rules/AGENTS.md', role: 'Execution Floor, Test Quality & Technical Rigor', detail: 'Blocks lint/type/security suppressions, skipped tests, weakened assertions, empty catch blocks, and production TODO stubs; enforces Evidence-Before-Done, Prove-It, "Name the Break" test quality, and anti-sycophancy, verify-first & clarify-all rigor.' },
         { plugin: 'flow-refactor-audit/rules/AGENTS.md', role: 'Architectural Guardrails (Laws 1 to 5)', detail: 'Layer 1 Universal SSOT enforcing One Front Door & Rule of Two, Explicit State Unions, Async Safety, Multi-Layer Security Parity, and <= 500 LOC modularity.' }
       ],
       onDemand: [
-        { file: 'day-0-greenfield.md', trigger: 'New greenfield repos', detail: 'Git/secret hygiene, 0-warning analyzer, theme + shared primitives, DebugScreenId, Context Kit, and dev/prod backup skeleton before Feature #1.' },
-        { file: 'shared-code-buckets.md', trigger: 'Creating/refactoring shared code', detail: 'Enforces the 7 shared-code buckets plus Consult -> Reuse -> Register and Rule of Two promotion.' },
+        { file: 'day-0-greenfield.md', trigger: 'New greenfield repos', detail: 'Git/secret hygiene, 0-warning analyzer, mechanical Front-Door import/global boundary rules, deterministic map check, theme + primitives, DebugScreenId, and backup skeleton.' },
+        { file: 'shared-code-buckets.md', trigger: 'Creating/refactoring shared code', detail: 'Enforces the 7 shared-code buckets, Consult -> Reuse -> Register, Rule of Two, and mechanical import/global boundaries (Scoped Ratchet on brownfield repos).' },
         { file: 'storage-data-integrity.md', trigger: 'SQL, NoSQL, or file persistence', detail: 'ACID transactions, schemaless compatibility guards, bounded queries, atomic temp-file writes, and firestore-rules-author delegation.' },
         { file: 'ui-screens-and-debug-ids.md', trigger: 'Editing UI screens or modals', detail: 'Atomic immutable view snapshots, zero I/O in 60fps render loops, and red/white DebugScreenId overlay sync with PROJECT_MAP.md.' },
         { file: 'test-quality.md', trigger: 'Authoring, reviewing, or auditing tests', detail: 'Enforces "Name the Break" regression intent and hand-derived assertions; bans mirror/mock-only/change-detector tests while sparing external I/O fakes, invariants, and characterization tests.' },
@@ -251,9 +251,9 @@ it('blocks viewer from deleting workspace', async () => {
 
     ENFORCEMENT_LAYERS: [
       { layer: '1. Rule Backbone (Every Turn)', how: '4 lean always-on AGENTS.md rules (<= 40 lines; flow-spec-check <= 10) + 6 on-demand model_decision topic rules + Layer 3 project GEMINI.md overrides.', reliability: 'Workflow / Prompt' },
-      { layer: '2. Day-0 Golden Skeleton', how: '/flow-project-map Mode 1 initializes the Context Kit; /flow-plan bundles missing Slice #0 foundations as Phase 0 and blocks Feature #1 until 0-warning linter + smoke test pass.', reliability: 'Hard / Mechanical + Workflow' },
-      { layer: '3. Preventive Feature & Fix Gates', how: 'Consult -> Reuse -> Register, 4-Point Foundation Check + human Approve gate, fast-path <= 2-file Front-Door ceilings, and firestore-rules-author delegation.', reliability: 'Hard Boundary + Human Gate' },
-      { layer: '4. Detective Safety Net', how: '/flow-refactor-audit (Lock-In / Pit-Stop / Deep Overhaul), /flow-spec-check Modes 2-3, /flow-project-map Mode 3, /flow-qa, /flow-security-audit, and scripts/validate-suite.ps1.', reliability: 'Hard / Mechanical + Adversarial Audit' }
+      { layer: '2. Day-0 Golden Skeleton', how: '/flow-project-map Mode 1 + /flow-plan Phase 0 scaffold 0-warning linters, mechanical import/global boundary rules (N/A if unsupported), and deterministic map-freshness checks before Feature #1.', reliability: 'Hard / Mechanical + Workflow' },
+      { layer: '3. Preventive Feature & Fix Gates', how: '/flow-plan Step 1 map pre-flight, 4-Point Check + Approve gate, /flow-debug Front-Door bypass escalation + lint/suppression-diff gate (literals/math stay review-gated), and firestore-rules-author.', reliability: 'Hard Boundary + Human Gate' },
+      { layer: '4. Detective Safety Net', how: '/flow-spec-check Mode 2 file-tree map & Boundary-Rule Erosion checks, /flow-refactor-audit (Scoped Ratchet + Specialist D map audit), /flow-qa, /flow-security-audit, and validate-suite.ps1 case-exact/omission checks.', reliability: 'Hard / Mechanical + Adversarial Audit' }
     ],
 
     TOKEN_LAYERS: [
@@ -266,15 +266,15 @@ it('blocks viewer from deleting workspace', async () => {
     ],
 
     SKILLS_CATALOG: [
-      { command: '/flow-project-map', role: 'Low-Token Context Kit & Routing', modes: 'M1 Scaffold, M2 One-Time Scan, M3 Health Check / Prune', rules: 'Always-on AGENTS.md (<= 40 lines)', spec: 'docs/specs/flow-project-map-requirements.md' },
+      { command: '/flow-project-map', role: 'Low-Token Context Kit, Sub-Maps & Mechanical Recipes', modes: 'M1 Scaffold, M2 Scan (+ Guardrail Offers), M3 Health Check (Runs Map Check)', rules: 'Always-on AGENTS.md (<= 40 lines)', spec: 'docs/specs/flow-project-map-requirements.md' },
       { command: '/flow-discuss-design', role: 'Adaptive Feature & Product Discovery', modes: 'Quick Outline or Deep Spec (Blast-Radius, Anti-Goals, Hard Boundaries, Now/Next/Later & Key Entities)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-discuss-design-requirements.md' },
-      { command: '/flow-spec-check', role: 'Spec Stress-Test, Drift, Test Quality & Rigor', modes: 'M1 Goldfish Stress-Test, M2 Drift, Floor & "Name the Break" Check, M3 Doubt Diff', rules: 'Always-on AGENTS.md (<= 10 lines) + 2 model_decision rules', spec: 'docs/specs/flow-spec-check-requirements.md' },
-      { command: '/flow-plan', role: 'Iterative Plan & Build Cycle', modes: 'M1 Auto Phase 0, M2 Living Spec Slice, M3 Feature/Resolution (+ Boundaries Preserved, Review Focus & Warm Tweaks)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-plan-requirements.md' },
-      { command: '/flow-debug', role: 'Fast-Start Bug Triage (<= 2 prod files)', modes: 'Path A Anchor-First, Path B Bounded Live Probe, Path C Missing-Anchor', rules: 'Zero always-on rules', spec: 'docs/specs/flow-debug-requirements.md' },
+      { command: '/flow-spec-check', role: 'Spec Stress-Test, File-Tree Drift & Boundary Check', modes: 'M1 Goldfish, M2 Drift + File-Tree Map & Boundary Erosion, M3 Doubt Diff + DoD', rules: 'Always-on AGENTS.md (<= 10 lines) + 2 model_decision rules', spec: 'docs/specs/flow-spec-check-requirements.md' },
+      { command: '/flow-plan', role: 'Iterative Plan & Build Cycle', modes: 'M1 Auto Phase 0 (Boundary/Map Gate), M2 Living Spec Slice (Step 1 Pre-Flight), M3 Feature/Resolution', rules: 'Zero always-on rules', spec: 'docs/specs/flow-plan-requirements.md' },
+      { command: '/flow-debug', role: 'Fast-Start Bug Triage (<= 2 prod files, zero bypass)', modes: 'Path A Anchor (+ Bypass Check), Path B Live Probe, Path C Missing-Anchor (+ Lint/Diff Gate)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-debug-requirements.md' },
       { command: '/flow-research-resolve', role: 'Deep Code Trace & Solution Options', modes: 'Mode A Feature Change, Mode B Multi-File Bug, Mode C Bottleneck', rules: 'Always-on AGENTS.md (Approval Gate)', spec: 'docs/specs/flow-research-resolve-requirements.md' },
       { command: '/flow-qa', role: 'Automated Functional, Data & Visual QA', modes: 'M1 Live Checklist, M2 Repeatable E2E Suite, M3 Viewport Smoke Sweep', rules: 'Zero always-on rules', spec: 'docs/specs/flow-qa-requirements.md' },
-      { command: '/flow-refactor-audit', role: '17-Lens Architectural Health Audit', modes: 'M1 Module Lock-In, M2 Pit-Stop, M3 Deep Overhaul', rules: 'Always-on AGENTS.md + 4 model_decision rules', spec: 'docs/specs/flow-refactor-audit-requirements.md' },
-      { command: '/flow-security-audit', role: 'Attacker-Mindset Local Red-Team Audit', modes: 'M1 Design Threat Model, M2 Targeted Red-Team, M3 Pre-Launch Audit', rules: 'Zero always-on rules', spec: 'docs/specs/flow-security-audit-requirements.md' }
+      { command: '/flow-refactor-audit', role: '17-Lens Architectural Health Audit', modes: 'M1 Lock-In, M2 Pit-Stop, M3 Deep Overhaul (Scoped Ratchet & Case-Exact Map Audit)', rules: 'Always-on AGENTS.md + 4 model_decision rules', spec: 'docs/specs/flow-refactor-audit-requirements.md' },
+      { command: '/flow-security-audit', role: 'Attacker-Mindset Local Red-Team Audit', modes: 'M1 Threat Model, M2 Targeted Red-Team (+ Security Boundary), M3 Pre-Launch Audit', rules: 'Zero always-on rules', spec: 'docs/specs/flow-security-audit-requirements.md' }
     ],
 
     IMPORTED_PLUGINS: [
@@ -321,8 +321,8 @@ it('blocks viewer from deleting workspace', async () => {
 `/flow-plan Start Cycle 1 from our exported spec in docs/specs/.
 Auto-bundle any missing Slice #0 foundations as Phase 0 before Slice 1:
 1. Git repository + .gitignore protecting all secrets, .env* keys, and build/cache artifacts (plus initial clean checkpoint commit).
-2. Strictest built-in compiler/typechecker/linter rules for this language (0 warnings baseline) so bugs and unawaited async calls fail checks immediately.
-3. Clean layer boundaries (UI/Entry -> State/Controller -> Front-Door Service/Repo -> DB/API) with 1 minimal vertical slice using an explicit state union.
+2. Strictest built-in compiler/typechecker/linter rules for this language (0 warnings baseline) + mechanical Front-Door import/global boundary checks (native linter rules or unit-test fallback; N/A if unsupported) so bugs, unawaited async calls, and direct SDK/global bypasses fail immediately.
+3. Clean layer boundaries (UI/Entry -> State/Controller -> Front-Door Service/Repo -> DB/API) + deterministic docs/PROJECT_MAP.md freshness check (case-exact paths, <= 200-line/sub-map cap, watchedDirs + ignorePatterns) + 1 minimal vertical slice using an explicit state union.
 4. Central Theme/Design Tokens file + 3 shared UI primitives (confirmation modal, error/success banner, busy/loading button) + a shared DebugScreenId wrapper (red background, bright white text) controlled by a Settings toggle for UI apps, all registered in docs/PROJECT_MAP.md.
 5. 1 passing smoke test verifying our test runner works locally + a test/fixtures/ folder for frozen sample/old-version data fixtures.
 6. Clear dev vs. prod environment separation, central security Front Doors matching our app scope (default-deny DB rules + server-side auth/role wrapper + shared input validation for multi-user apps; central secure storage & safe error/log redaction for local apps), and a tested backup/recovery skeleton.
@@ -385,7 +385,7 @@ Show me what you found in plain English before changing any code.`
         when: 'Stage 3: Every 4 to 5 features or after rapid pivots',
         prompt:
 `/flow-spec-check Run Mode 2 (Spec-vs-Code Drift & Floor Check, read-only first) across docs/specs/ against our current code and tests.
-Split Real Gaps vs. Intentional Evolution across REQ-*/NFR-* and report any Floor Guard shortcuts (lint suppressions, skipped tests, TODO stubs) so I can decide whether to update the spec or queue gaps to /flow-plan.`
+Run the Map-vs-File-Tree Integrity Check on docs/PROJECT_MAP.md, split Real Gaps vs. Intentional Evolution across REQ-*/NFR-*, and report any Floor Guard or Boundary-Rule Erosion shortcuts (lint suppressions, disabled boundary rules, ignorePatterns tampering, skipped tests, TODO stubs) so I can decide whether to update the spec or queue gaps to /flow-plan.`
       },
       {
         id: 'p-pitstop',

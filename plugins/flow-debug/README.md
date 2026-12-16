@@ -1,6 +1,6 @@
 # Flow Debug (`/flow-debug`)
 
-A lightweight Antigravity plugin for **fast-start bug triage and minimal localized fixes** (`<= 2` production files). Built to eliminate slow turn-1 documentation reading and heavy planning ceremonies on concrete errors while preserving Prove-It verification, Execution Floor Guard, and automatic escalation to `/flow-research-resolve`.
+A lightweight Antigravity plugin for **fast-start bug triage and minimal localized fixes** (`<= 2` production files, zero Front-Door bypasses). Built to eliminate slow turn-1 documentation reading and heavy planning ceremonies on concrete errors while checking for Front-Door bypasses (escalating unless an explicit temporary hotfix override is approved), enforcing Prove-It + linter/boundary + `git diff` suppression-tampering verification, and escalating cleanly to `/flow-research-resolve`.
 
 ## `/flow-debug` vs. `/flow-research-resolve`
 
