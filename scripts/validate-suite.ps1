@@ -166,6 +166,15 @@ foreach ($dir in $flowDirs) {
         if ($triggerVal -notin @('model_decision', 'glob')) {
             Add-Failure "Topic rule plugins/$($dir.Name)/rules/$($_.Name) lacks valid YAML trigger frontmatter"
         }
+        elseif ($triggerVal -eq 'model_decision') {
+            $ruleDesc = Get-YamlFrontmatterField -RawContent $raw -FieldName 'description'
+            if (-not $ruleDesc) {
+                Add-Failure "plugins/$($dir.Name)/rules/$($_.Name) is missing description in frontmatter"
+            }
+            elseif ($ruleDesc.Length -gt 180) {
+                Add-Failure "plugins/$($dir.Name)/rules/$($_.Name) description is $($ruleDesc.Length) chars (limit <= 180)"
+            }
+        }
     }
 }
 
@@ -178,18 +187,11 @@ foreach ($ruleName in $requiredSpecCheckRules) {
     }
     $ruleRaw = Get-Content -Path $rulePath -Raw -Encoding UTF8
     $ruleTrigger = Get-YamlFrontmatterField -RawContent $ruleRaw -FieldName 'trigger'
-    $ruleDesc = Get-YamlFrontmatterField -RawContent $ruleRaw -FieldName 'description'
     if ($ruleTrigger -ne 'model_decision') {
         Add-Failure "plugins/flow-spec-check/rules/$ruleName must declare trigger: model_decision"
     }
-    if (-not $ruleDesc) {
-        Add-Failure "plugins/flow-spec-check/rules/$ruleName is missing description in frontmatter"
-    }
-    elseif ($ruleDesc.Length -gt 180) {
-        Add-Failure "plugins/flow-spec-check/rules/$ruleName description is $($ruleDesc.Length) chars (limit <= 180)"
-    }
 }
-Pass-Check "Verified AGENTS.md plain-Markdown/line caps (flow-spec-check <= 10) and model_decision topic rules"
+Pass-Check "Verified AGENTS.md plain-Markdown/line caps (flow-spec-check <= 10) and <= 180-char model_decision topic rules"
 
 # 5. All 9 flow-* SKILL.md files match folder name, trigger-only description rules, and include Next Steps & Session Hygiene
 $flowSkills = Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Directory -Filter 'flow-*' | ForEach-Object {
@@ -238,25 +240,82 @@ else {
     Pass-Check "GEMINI.md is $geminiLines lines (<= 120)"
 }
 
+function Test-CaseExactRepoPath {
+    param(
+        [string]$BaseRoot,
+        [string]$RelPath
+    )
+    $isDir = $RelPath.EndsWith('/')
+    $trimmed = $RelPath.TrimEnd('/')
+    if (-not $trimmed) { return $false }
+    $cur = $BaseRoot
+    foreach ($part in ($trimmed -split '/')) {
+        if (-not (Test-Path $cur -PathType Container)) { return $false }
+        $entries = @([System.IO.Directory]::GetFileSystemEntries($cur) | ForEach-Object { [System.IO.Path]::GetFileName($_) })
+        if ($entries -cnotcontains $part) { return $false }
+        $cur = Join-Path $cur $part
+    }
+    if ($isDir) { return (Test-Path $cur -PathType Container) }
+    return (Test-Path $cur -PathType Leaf)
+}
+
 $mapPath = Join-Path $RepoRoot 'docs\PROJECT_MAP.md'
 $mapRaw = Get-Content -Path $mapPath -Raw -Encoding UTF8
 $mapLines = @(Get-Content -Path $mapPath -Encoding UTF8).Count
 if ($mapLines -gt 200) {
     Add-Failure "docs/PROJECT_MAP.md is $mapLines lines (limit <= 200)"
 }
-$pathMatches = [regex]::Matches($mapRaw, '`([^`]+\.(?:md|ps1|svg|png))`')
+$mapNoFences = [regex]::Replace($mapRaw, '```[\s\S]*?```', '')
+$bt = [char]96
+$pathMatches = [regex]::Matches($mapNoFences, "$bt([^$bt\r\n]+)$bt")
+$rootAllowlist = @('README.md', 'GEMINI.md')
+$mappedSet = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
 $checkedPaths = 0
 foreach ($m in $pathMatches) {
-    $rel = $m.Groups[1].Value
-    if ($rel -match '/') {
-        $checkedPaths++
-        $diskPath = Join-Path $RepoRoot ($rel -replace '/', '\')
-        if (-not (Test-Path $diskPath)) {
-            Add-Failure "docs/PROJECT_MAP.md references missing path: $rel"
+    $tok = $m.Groups[1].Value.Trim()
+    $clean = ($tok -replace '#L\d+.*$', '' -replace ':\d+$', '').Replace('\', '/')
+    if (-not $clean -or $clean -match '[*<>]|https?://|\.\.\.|\s') { continue }
+    if ($clean.StartsWith('/') -or $clean.StartsWith('~/')) { continue }
+    if (-not $clean.Contains('/') -and ($rootAllowlist -notcontains $clean)) { continue }
+    if ($clean.EndsWith('/') -and ($clean -notmatch '^(plugins|docs|scripts)/')) { continue }
+    $checkedPaths++
+    [void]$mappedSet.Add($clean.TrimEnd('/'))
+    if (-not (Test-CaseExactRepoPath -BaseRoot $RepoRoot -RelPath $clean)) {
+        Add-Failure "docs/PROJECT_MAP.md references missing or case-mismatched path: $clean"
+    }
+}
+
+# Smart omission check across watched structural files
+$watchedFiles = New-Object System.Collections.Generic.List[string]
+Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Recurse -Filter 'SKILL.md' -File | ForEach-Object {
+    $rel = $_.FullName.Substring($RepoRoot.Length + 1).Replace('\', '/')
+    if ($rel -match '^plugins/[^/]+/skills/[^/]+/SKILL\.md$') { $watchedFiles.Add($rel) }
+}
+Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Directory -Filter 'flow-*' | ForEach-Object {
+    $rDir = Join-Path $_.FullName 'rules'
+    if (Test-Path $rDir) {
+        Get-ChildItem -Path $rDir -Filter '*.md' -File | ForEach-Object {
+            $watchedFiles.Add($_.FullName.Substring($RepoRoot.Length + 1).Replace('\', '/'))
         }
     }
 }
-Pass-Check "docs/PROJECT_MAP.md is $mapLines lines (<= 200) and $checkedPaths/$checkedPaths paths exist on disk"
+Get-ChildItem -Path (Join-Path $RepoRoot 'scripts') -Filter '*.ps1' -File | ForEach-Object {
+    $watchedFiles.Add($_.FullName.Substring($RepoRoot.Length + 1).Replace('\', '/'))
+}
+$specsDir = Join-Path $RepoRoot 'docs\specs'
+if (Test-Path $specsDir) {
+    Get-ChildItem -Path $specsDir -Filter '*.md' -File | ForEach-Object {
+        $watchedFiles.Add($_.FullName.Substring($RepoRoot.Length + 1).Replace('\', '/'))
+    }
+}
+$unmappedCount = 0
+foreach ($wf in $watchedFiles) {
+    if (-not $mappedSet.Contains($wf)) {
+        $unmappedCount++
+        Add-Failure "Unmapped structural file missing from docs/PROJECT_MAP.md: $wf"
+    }
+}
+Pass-Check "docs/PROJECT_MAP.md is $mapLines lines (<= 200), $checkedPaths path(s) case-exact, and $($watchedFiles.Count - $unmappedCount)/$($watchedFiles.Count) watched files mapped"
 
 # 7. SVG XML validity for existing plugin assets and any docs/*.svg
 $svgFiles = @()

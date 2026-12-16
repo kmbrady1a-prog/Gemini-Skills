@@ -32,7 +32,7 @@ Always apply these checks regardless of language (*Dart, TypeScript/JavaScript, 
   - **Right-Sized Sharing**: Flag cross-app or cross-module utilities that belong in shared packages (e.g., `log_core` or `shared/`), while avoiding false positives where two distinct business workflows are appropriately decoupled rather than forced into a 20-prop mega-component.
 - **Lens 7: Architectural Drift & Layer Boundaries**
   - Flag **competing architectural patterns** introduced across sessions (e.g., Screen A queries DB directly, Screen B uses a Repository, Screen C uses a Service, Screen D caches its own copy).
-  - Flag circular imports, repositories/services importing UI components, or UI widgets directly executing SQL/HTTP/file-system operations.
+  - Flag circular imports, repositories/services importing UI components, UI widgets directly executing SQL/HTTP/file-system operations, business logic hidden inside `index.*`/`types.*` barrel files, or missing mechanical import/global boundary checks (recommend non-destructive **Scoped Ratchet** adoption in Phase 2 without breaking legacy builds on Day 1).
 - **Lens 8: Business Rules & Workflow Consistency**
   - Trace critical domain rules (eligibility, pricing/totals, opt-out checks, closed-day locks, validation limits, permissions) across **every entry point** (UI forms, bulk CSV imports, background jobs, backend/Cloud Functions, admin scripts) to verify identical enforcement and one authoritative owner.
 - **Lens 4: Monoliths, Duplication & Dead Code**
@@ -73,4 +73,4 @@ Always apply these checks regardless of language (*Dart, TypeScript/JavaScript, 
 - **Lens 16: Operational Recovery & Change Safety**
   - Verify backup/restore procedures actually round-trip cleanly (secrets + data + tombstones), migration failures have a rollback/recovery path, and destructive admin/cleanup scripts enforce explicit environment confirmation before touching production data.
 - **Lens 6: Production & Agent Readiness (`AX`)**
-  - Check `.env` / secret management (zero private/admin keys shipped to client apps or committed to Git), release build configs (minification/R8, signing, permissions, background execution modes), and **AX Synchronization**: verify `GEMINI.md` (**Screen ID Lookup Table** + **Shared Capabilities Registry**) and `DEBUG_SCREEN_ID_MAP.csv` accurately match real code, routes, state unions, and Front Doors.
+  - Check `.env` / secret management (zero private/admin keys shipped to client apps or committed to Git), release build configs (minification/R8, signing, permissions, background execution modes), and **AX Synchronization**: run deterministic case-exact disk verification on `docs/PROJECT_MAP.md` (and any `docs/maps/*.md` sub-maps), flag missing automated map-freshness checks, and verify `GEMINI.md` (**Screen ID Lookup Table** + **Shared Capabilities Registry**) and `DEBUG_SCREEN_ID_MAP.csv` match real code, routes, state unions, and Front Doors.

@@ -21,8 +21,8 @@ Default iterative **"Plan & Build a Cycle"** workflow covering Slice #0 foundati
 ## Step 1: 1-Hop Orientation, Disambiguation & Slice #0 Check
 
 0. **Workspace Precondition**: Verify an active workspace exists in `<user_information>`; if none is open, stop and ask the user to open a project workspace folder first.
-1. **Consult Registries & Active Specs First**:
-   - Check `docs/PROJECT_MAP.md` (when present) and `GEMINI.md` before broad directory scans.
+1. **Consult Registries, Map Pre-Flight & Active Specs First**:
+   - Check `docs/PROJECT_MAP.md` (when present) and `GEMINI.md` before broad directory scans. If `docs/PROJECT_MAP.md` exists, discover and run the repo's map-freshness check (`package.json`/`pyproject.toml`/CI) or run a fast case-exact path check on in-scope mapped entries before orienting; if drift/ghosts are found, pause planning and reconcile stale paths or confirm via `ask_question` before drafting. If `docs/PROJECT_MAP.md` is absent, continue from prompt/spec and offer `/flow-project-map` in `Next Steps`.
    - Load the active `docs/specs/*-requirements.md` and/or `docs/specs/*-resolution.md` matching the prompt.
 2. **Multi-Spec & Bare-Invocation Disambiguation**:
    - Match candidate specs via `docs/PROJECT_MAP.md`'s Smart Doc Index first. If multiple specs plausibly match and none was named, ask via `ask_question` which spec governs before drafting.
@@ -52,7 +52,7 @@ Default iterative **"Plan & Build a Cycle"** workflow covering Slice #0 foundati
 ## Step 3: Thin-Slice Execution, Phase 0 Checkpoint & Exit Recovery
 
 1. **Wait for Explicit `Approve`**: Begin workspace edits **only** after explicit `Approve` in a subsequent turn.
-2. **Phase 0 Green Checkpoint**: Whenever Phase 0 is bundled, verify strict linter/analyzer (`0` warnings baseline) + 1 passing smoke test green **before** writing Slice 1 feature files.
+2. **Phase 0 Green Checkpoint**: Whenever Phase 0 is bundled, verify strict linter/analyzer (`0` warnings baseline) + mechanical Front-Door boundary check (`N/A` if no supported linter/runner) + map freshness check + 1 passing smoke test green **before** writing Slice 1 feature files.
 3. **Thin-Slice Build, Prove-It & Security Delegation**:
    - Execute in thin vertical increments under `flow-spec-check/rules/AGENTS.md`: **Execution Floor Guard** (zero unapproved suppressions, skipped tests, weakened assertions, empty `catch` blocks, or `TODO` stubs), **Prove-It** (reproduce testable bugs with a failing test before fixing), and **Stop-the-Line** on red checks.
    - Delegate all `firestore.rules` creation/edits to `firestore-rules-author`; if runtime delegation fails or becomes unavailable, halt dependent edits, keep the slice `[ ]` unchecked, and output exact manual handoff steps.
@@ -67,7 +67,7 @@ Default iterative **"Plan & Build a Cycle"** workflow covering Slice #0 foundati
 
 ## Step 4: Cycle Close-Out, Tiered Warm Tweaks & Honest Spec Sync
 
-1. **Conditional `docs/PROJECT_MAP.md` Sync**: When `docs/PROJECT_MAP.md` exists, sync structural changes (and `GEMINI.md` only if workspace Golden Rules changed) under the 4 guardrails (structural only, 1-line rows, current truth only, verified disk paths & `GEMINI.md <= ~120` / `PROJECT_MAP.md <= ~200` lines). If absent, skip map sync and offer `/flow-project-map` in `Next Steps`.
+1. **Conditional `docs/PROJECT_MAP.md` Sync & Check**: When `docs/PROJECT_MAP.md` exists, sync structural changes (and `GEMINI.md` only if workspace Golden Rules changed; update boundary allowlists when registering a new Front Door, and segment into `docs/maps/<domain>.md` `<= 200` lines each if `PROJECT_MAP.md` exceeds `200` lines) under the 4 guardrails (structural only, 1-line rows, current truth only, case-exact disk paths & `GEMINI.md <= ~120` / `PROJECT_MAP.md <= ~200` lines), then re-run the repo's map-freshness check when present. If absent, skip map sync and offer `/flow-project-map` in `Next Steps`.
 2. **Shipped vs. Outline / Entities Summary**: Present a concise summary highlighting live deviations, partial-slice status, and any active **Intentional Prototype Shortcuts**.
 3. **1-Click Cycle Close-Out Gate**: Call `ask_question` (or plain-text fallback) with:
    1. `Update living spec & check off verified slice` *(dynamically adjusted: on partial-slice delivery -> `Update living spec notes (leave slice [ ] unchecked)`; on `*-resolution.md`-only cycles -> `Update resolution spec notes`; on zero-spec cycles -> `Capture Quick Outline (docs/specs/<slug>-requirements.md)` drafted via `/flow-discuss-design` template in [plan-template.md](references/plan-template.md), then immediately register the new Quick Outline in `docs/PROJECT_MAP.md`'s Smart Doc Index if present)*

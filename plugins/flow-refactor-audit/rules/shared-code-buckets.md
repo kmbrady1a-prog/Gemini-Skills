@@ -15,4 +15,4 @@ Centralize shared capabilities across these 7 buckets and register new Front Doo
 6. **Import, Export, Backup & Parsing Pipelines**: Centralize parsers, encrypted backup envelopes, and schema migrators.
 7. **Device/OS Bridges, Formatters & Concurrency Guards**: Centralize date/timezone/currency/unit formatters, mic/camera/sensor bridges, and concurrency primitives.
 
-Always consult `docs/PROJECT_MAP.md` (and `GEMINI.md` / shared packages) before creating new helpers, and promote duplicated UI or logic on second use ("Rule of Two").
+Always consult `docs/PROJECT_MAP.md` (and `GEMINI.md` / shared packages) before creating new helpers, promote duplicated UI or logic on second use ("Rule of Two"), and enforce Front-Door import/global boundaries mechanically (using a non-destructive **Scoped Ratchet** on brownfield repos).

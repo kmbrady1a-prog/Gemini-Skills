@@ -11,7 +11,8 @@ Use **only** on brand-new repositories with no existing production feature scree
 ### Universal Core (All Projects)
 - [ ] **Git & Secret Hygiene**: Git initialized + `.gitignore` blocking `.env*`, private keys, build artifacts, and caches; clean checkpoint ready.
 - [ ] **Strict Linter / Analyzer (`0` Warnings Baseline)**: Strict static analysis and compiler/type checks enabled so errors fail immediately.
-- [ ] **Clean Layer Boundaries**: Canonical layout (`UI/Entry -> State/Controller -> Front-Door Service/Repository -> DB/API`) with initial shared Front Door registered in `docs/PROJECT_MAP.md`.
+- [ ] **Clean Layer Boundaries + Mechanical Boundary Gate**: Canonical layout (`UI/Entry -> State/Controller -> Front-Door Service/Repository -> DB/API`) with initial shared Front Door registered in `docs/PROJECT_MAP.md`, enforced via native import/global linter rules or unit-test fallback (`N/A` if no supported linter/runner; use Scoped Ratchet on brownfield repos).
+- [ ] **Deterministic Map Freshness Check**: Zero-dependency `docs/PROJECT_MAP.md` check (case-exact disk paths, `<= 200`-line / sub-map cap, broad `watchedDirs` + default `ignorePatterns`) wired into `test`/`lint`.
 - [ ] **1 Passing Smoke Test + Fixtures Folder**: 1 working unit/smoke test verifying local test execution + `test/fixtures/` folder ready for frozen sample/old-version fixtures.
 - [ ] **Environment & Backup Skeleton**: Explicit `dev` vs. `prod` configuration separation and basic recovery/backup approach matching the storage model.
 - [ ] **Project Context Kit**: Initialize `GEMINI.md` + `docs/PROJECT_MAP.md` scaffold (for low-token routing and Front-Door registration).
@@ -24,9 +25,10 @@ Use **only** on brand-new repositories with no existing production feature scree
 *(Post-Checkpoint Cycle 1 Feature Scope: Build **1 Canonical Anchor Screen (`SCR-001`)** wrapped in `DebugScreenId` with an explicit state union (`idle | loading | ready | error`) and register it in `docs/PROJECT_MAP.md` **after** the Phase 0 Green Checkpoint passes.)*
 
 ### Quick Stack Reminders *(Select Matching Stack Only)*
-- **Web / React / TS / Firebase**: `tsc --strict` + ESLint; no secrets in `VITE_*`/`REACT_APP_*`; `AbortController` on async fetches; responsive breakpoints & keyboard a11y; local Firebase Emulator for auth/rules tests.
-- **Flutter / Dart / Android**: Strict `analysis_options.yaml` (`strict-casts`, `strict-inference`, `unawaited_futures`, `cancel_subscriptions`); Dart 3 `sealed class`/`enum` state unions; release R8 rules & secure storage.
-- **Native Android / Kotlin (Compose)**: Strict Kotlin warnings; `sealed interface` UI states; safe-area/IME insets + `collectAsStateWithLifecycle`; Room/DataStore migrations; release R8/ProGuard rules.
+- **Web / React / TS / Firebase**: `tsc --strict` + ESLint (`no-restricted-imports` + `no-restricted-globals` on UI layers) + Node `check-map.mjs`; no secrets in `VITE_*`/`REACT_APP_*`; `AbortController` on async fetches; responsive breakpoints & keyboard a11y; local Firebase Emulator for auth/rules tests.
+- **Flutter / Dart / Android**: Strict `analysis_options.yaml` (`strict-casts`, `strict-inference`, `unawaited_futures`, `cancel_subscriptions`) + Dart boundary & `project_map_test.dart` tests; Dart 3 `sealed class`/`enum` state unions; release R8 rules & secure storage.
+- **Native Android / Kotlin (Compose)**: Strict Kotlin warnings; Detekt `ForbiddenImport` + `ProjectMapTest.kt`; `sealed interface` UI states; safe-area/IME insets + `collectAsStateWithLifecycle`; Room/DataStore migrations; release R8/ProGuard rules.
+- **Python**: Ruff (`TID251` banned-api) + `pytest` `test_project_map.py` alongside `mypy`/`pyright`.
 
 ---
 
