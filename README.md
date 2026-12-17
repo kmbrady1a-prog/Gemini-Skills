@@ -3,6 +3,8 @@
   <p>Explore the visual guide, workflow diagrams, security audit deep-dive, and installation instructions.</p>
   <h3><a href="https://kmbrady1a-prog.github.io/Gemini-Skills/">👉 Open the Live WorkFlow-Skills Website</a></h3>
   <p>
+    <a href="https://kmbrady1a-prog.github.io/Gemini-Skills/deep-dive.html">Technical Deep Dive (Part 1)</a>
+    &nbsp;&bull;&nbsp;
     <a href="https://kmbrady1a-prog.github.io/Gemini-Skills/security.html">Security Audit</a>
     &nbsp;&bull;&nbsp;
     <a href="https://kmbrady1a-prog.github.io/Gemini-Skills/install.html">Install &amp; Cross-Agent Setup</a>
@@ -103,7 +105,7 @@ flowchart LR
 > **Note**: Built-in `/plan` remains available for ad-hoc, non-feature housekeeping (dependency bumps, CI tweaks, folder cleanup).
 
 > **Presentation, Web Showcase & Quick-Reference Flowcharts**:
-> - **GitHub Pages Showcase**: [`docs/index.html`](docs/index.html), [`docs/security.html`](docs/security.html), & [`docs/install.html`](docs/install.html) (hosted at `https://kmbrady1a-prog.github.io/Gemini-Skills/` when GitHub Pages is set to `main` / `/docs`) & full [`docs/ai-development-playbook.md`](docs/ai-development-playbook.md)
+> - **GitHub Pages Showcase**: [`docs/index.html`](docs/index.html), [`docs/deep-dive.html`](docs/deep-dive.html) ([live page](https://kmbrady1a-prog.github.io/Gemini-Skills/deep-dive.html) · [canonical `.md`](docs/deep-dive-front-doors-rules-enforcement.md)), [`docs/security.html`](docs/security.html), & [`docs/install.html`](docs/install.html) (hosted at `https://kmbrady1a-prog.github.io/Gemini-Skills/` when GitHub Pages is set to `main` / `/docs`) & full [`docs/ai-development-playbook.md`](docs/ai-development-playbook.md)
 > - **Workflow & Mode Reference**: [`docs/flow-skills-modes-flowchart.png`](docs/flow-skills-modes-flowchart.png) (all 9 `/flow-*` skills, modes, and `/flow-plan` cycle loop)
 > - **Personal AI Development Playbook (2 Pages)**: Page 1 — Stages 1–4 Workflow ([`docs/ai-development-playbook-flowchart.png`](docs/ai-development-playbook-flowchart.png)) · Page 2 — Shared Front Doors & Global Rules ([`docs/ai-development-playbook-flowchart-page2.png`](docs/ai-development-playbook-flowchart-page2.png))
 
@@ -117,13 +119,18 @@ Gemini-Skills/
 ├── docs/
 │   ├── .nojekyll                                      # Disables Jekyll on GitHub Pages
 │   ├── index.html                                     # GitHub Pages showcase site
+│   ├── deep-dive.html                                 # Interactive Technical Deep Dive (Part 1) & Series Hub
 │   ├── security.html                                  # Dedicated /flow-security-audit page
 │   ├── install.html                                   # Dedicated Antigravity & cross-agent install page
 │   ├── styles.css                                     # Showcase design tokens & responsive layout
+│   ├── showcase-shared.js                             # Shared zero-dep showcase UI Front Door (DOM, tabs, copy, GFM modal)
 │   ├── data.js                                        # Structured suite data & research extension slot
 │   ├── app.js                                         # Interactive showcase controller
+│   ├── deep-dive-md.js                                # Offline script bundle of docs/deep-dive-front-doors-rules-enforcement.md
+│   ├── deep-dive.js                                   # Interactive Technical Deep Dive controller & datasets
 │   ├── security.js                                    # Interactive security page controller
 │   ├── install.js                                     # Interactive installation page controller
+│   ├── deep-dive-front-doors-rules-enforcement.md     # Canonical Part 1 Technical Deep Dive paper
 │   ├── ai-development-playbook.md                     # Full AI Development Playbook & copy-paste prompts
 │   ├── skill-tdd-playbook.md                          # Repo-local Skill TDD RED->GREEN->REFACTOR playbook
 │   ├── vibe-coding-research.md                        # 2024–2026 Vibe Coding failure-modes research report
@@ -149,7 +156,9 @@ Gemini-Skills/
 │       ├── flow-suite-enhancements-requirements.md      # Umbrella spec for Slice 1–2 /flow-* upgrades
 │       ├── flow-mechanical-guardrails-requirements.md   # Spec for deterministic map & Front-Door boundary checks
 │       ├── flow-reliability-loop-requirements.md        # Spec for /flow-* reliability loop (snapshots, save guard, reviews, lessons, release check)
-│       └── flow-readiness-tracking-requirements.md      # Spec for on-demand readiness ledger, staleness, waivers & Mode 4 gating
+│       ├── flow-readiness-tracking-requirements.md      # Spec for on-demand readiness ledger, staleness, waivers & Mode 4 gating
+│       ├── showcase-restructure-requirements.md         # Spec for WorkFlow-Skills showcase restructure
+│       └── deep-dive-front-doors-rules-enforcement-requirements.md # Spec for Technical Deep Dive Part 1 & Series Hub
 ├── plugins/
 │   ├── flow-plan/                                       # /flow-* suite plugin (zero always-on rules)
 │   │   ├── plugin.json
@@ -254,7 +263,9 @@ Gemini-Skills/
 │           ├── assets/
 │           └── references/
 └── scripts/
+    ├── check-deep-dive-parity.mjs                     # Zero-dep Node invariant, bundle sync & .md <-> .js parity checker
     ├── render-charts.ps1                              # Headless Chrome/Edge 4K PNG renderer for docs/charts/*.html
+    ├── save-guard.sh                                  # Cross-platform pre-commit save guard (map freshness, JS checks & parity)
     ├── sync-plugins.ps1                               # Staging-atomic plugin sync (PushToGlobal / PullFromGlobal)
     └── validate-suite.ps1                             # Read-only suite validator (manifests, rules, caps, paths & parity)
 ```

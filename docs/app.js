@@ -1,41 +1,19 @@
 (function () {
   'use strict';
 
+  var S = window.FlowShowcase;
   var D = window.FLOW_SITE_DATA;
-  if (!D) return;
+  if (!S || !D) return;
 
   var SPEC_BASE = 'https://github.com/kmbrady1a-prog/Gemini-Skills/blob/main/';
-  var state = { stageIndex: 0, vibeIndex: 0, chartIndex: 0, promptGroup: 'all', lightboxOpen: false, playbookStatus: 'closed' };
+  var state = { stageIndex: 0, vibeIndex: 0, chartIndex: 0, promptGroup: 'all', lightboxOpen: false };
   var lastFocusedEl = null;
-  var playbookAbort = null;
-  var copyTimers = new WeakMap();
 
-  function byId(id) { return document.getElementById(id); }
-  function clearNode(node) { while (node.firstChild) node.removeChild(node.firstChild); }
-  function el(tag, className, text) {
-    var node = document.createElement(tag);
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) node.textContent = text;
-    return node;
-  }
-  function extLink(href, label, className) {
-    var a = el('a', className || '', label);
-    a.href = href;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    return a;
-  }
-  function renderSegTabs(container, items, isActive, getLabel, onPick) {
-    clearNode(container);
-    items.forEach(function (item, idx) {
-      var btn = el('button', 'seg-btn', getLabel(item));
-      btn.type = 'button';
-      btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', isActive(item, idx) ? 'true' : 'false');
-      btn.addEventListener('click', function () { onPick(item, idx); });
-      container.appendChild(btn);
-    });
-  }
+  var byId = S.byId;
+  var clearNode = S.clearNode;
+  var el = S.el;
+  var extLink = S.extLink;
+  var renderSegTabs = S.renderSegTabs;
 
   function renderStagePanel(container, stage) {
     clearNode(container);
@@ -62,14 +40,16 @@
     if (!tabs || !panel) return;
     renderSegTabs(tabs, D.STAGES, function (_, i) { return i === state.stageIndex; },
       function (s) { return s.shortLabel; },
-      function (_, i) { state.stageIndex = i; syncAllStageViews(); });
+      function (_, i) { state.stageIndex = i; syncAllStageViews(); },
+      { panelId: 'workflow-stage-panel', idPrefix: 'stage-tab' });
     renderStagePanel(panel, D.STAGES[state.stageIndex]);
   }
 
   function renderVibeComparator() {
     renderSegTabs(byId('vibe-tabs'), D.VIBE_COMPARISONS, function (_, i) { return i === state.vibeIndex; },
       function (c) { return c.label; },
-      function (_, i) { state.vibeIndex = i; renderVibeComparator(); });
+      function (_, i) { state.vibeIndex = i; renderVibeComparator(); },
+      { panelId: 'vibe-compare-panel', idPrefix: 'vibe-tab' });
     var cur = D.VIBE_COMPARISONS[state.vibeIndex];
     byId('vibe-summary').textContent = cur.summary;
     byId('vibe-bad-title').textContent = cur.vibeTitle;
@@ -229,7 +209,8 @@
   function renderFlowcharts() {
     renderSegTabs(byId('chart-tabs'), D.FLOWCHARTS, function (_, i) { return i === state.chartIndex; },
       function (c) { return c.tabLabel; },
-      function (_, i) { state.chartIndex = i; renderFlowcharts(); });
+      function (_, i) { state.chartIndex = i; renderFlowcharts(); },
+      { panelId: 'chart-preview-img', idPrefix: 'chart-tab' });
     var cur = D.FLOWCHARTS[state.chartIndex];
     var img = byId('chart-preview-img');
     img.src = cur.src;
@@ -246,32 +227,7 @@
   }
 
   function copyText(text, btn) {
-    function setFeedback(label, isOk) {
-      var prev = copyTimers.get(btn);
-      if (prev) clearTimeout(prev);
-      btn.textContent = label;
-      btn.classList.toggle('is-copied', isOk);
-      copyTimers.set(btn, setTimeout(function () {
-        btn.textContent = 'Copy prompt';
-        btn.classList.remove('is-copied');
-        copyTimers.delete(btn);
-      }, 1800));
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { setFeedback('Copied', true); }, function () { fallbackCopy(text, setFeedback); });
-    } else {
-      fallbackCopy(text, setFeedback);
-    }
-  }
-
-  function fallbackCopy(text, done) {
-    var ta = el('textarea');
-    ta.value = text; ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { var ok = document.execCommand('copy'); done(ok ? 'Copied' : 'Copy failed', ok); }
-    catch (e) { done('Copy failed', false); }
-    document.body.removeChild(ta);
+    S.copyText(text, btn, 'Copy prompt', 'Copied');
   }
 
   function renderPrompts() {
@@ -284,7 +240,8 @@
     ];
     renderSegTabs(byId('prompt-filter-tabs'), groups, function (g) { return g.id === state.promptGroup; },
       function (g) { return g.label; },
-      function (g) { state.promptGroup = g.id; renderPrompts(); });
+      function (g) { state.promptGroup = g.id; renderPrompts(); },
+      { panelId: 'prompt-grid', idPrefix: 'prompt-tab' });
 
     var grid = byId('prompt-grid');
     clearNode(grid);
@@ -345,96 +302,26 @@
     if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
   }
 
-  function renderMarkdownSafe(text, container) {
-    clearNode(container);
-    var inCode = false, codeLines = [], activeList = null;
-    text.replace(/\r\n/g, '\n').split('\n').forEach(function (line) {
-      if (line.indexOf('```') === 0) {
-        activeList = null;
-        if (!inCode) { inCode = true; codeLines = []; }
-        else { var pre = el('pre'); pre.appendChild(el('code', '', codeLines.join('\n'))); container.appendChild(pre); inCode = false; }
-        return;
-      }
-      if (inCode) { codeLines.push(line); return; }
-      if (/^#{1,3}\s+/.test(line)) {
-        activeList = null;
-        var level = line.match(/^(#{1,3})/)[1].length;
-        container.appendChild(el(level <= 2 ? 'h2' : 'h3', '', line.replace(/^#{1,3}\s+/, '')));
-        return;
-      }
-      if (/^[-*]\s+/.test(line)) {
-        if (!activeList || activeList.tagName !== 'UL') { activeList = el('ul'); container.appendChild(activeList); }
-        activeList.appendChild(el('li', '', line.replace(/^[-*]\s+/, '')));
-        return;
-      }
-      if (/^\d+\.\s+/.test(line)) {
-        if (!activeList || activeList.tagName !== 'OL') { activeList = el('ol'); container.appendChild(activeList); }
-        activeList.appendChild(el('li', '', line.replace(/^\d+\.\s+/, '')));
-        return;
-      }
-      if (line.trim() === '' || line.trim() === '---') { activeList = null; return; }
-      activeList = null;
-      container.appendChild(el('p', '', line));
-    });
-  }
+  var playbookModal = S.createMarkdownModal({
+    modalId: 'playbook-modal',
+    titleId: 'playbook-modal-title',
+    downloadId: 'playbook-download-link',
+    bodyId: 'playbook-modal-body',
+    closeId: 'playbook-close'
+  });
 
   function openMarkdownModal(title, docUrl, downloadName, triggerEl) {
-    lastFocusedEl = triggerEl || document.activeElement;
-    if (playbookAbort) playbookAbort.abort();
-    playbookAbort = new AbortController();
-    state.playbookStatus = 'loading';
-    byId('playbook-modal-title').textContent = title;
-    var dl = byId('playbook-download-link');
-    if (dl) {
-      dl.href = docUrl;
-      dl.setAttribute('download', downloadName);
-    }
-    var body = byId('playbook-modal-body');
-    clearNode(body);
-    body.appendChild(el('p', 'muted', 'Loading document...'));
-    byId('playbook-modal').hidden = false;
-    document.body.classList.add('modal-open');
-    byId('playbook-close').focus();
-
-    fetch(docUrl, { signal: playbookAbort.signal })
-      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
-      .then(function (md) {
-        if (state.playbookStatus === 'closed') return;
-        state.playbookStatus = 'ready';
-        renderMarkdownSafe(md, body);
-      })
-      .catch(function (err) {
-        if (err && err.name === 'AbortError') return;
-        state.playbookStatus = 'error';
-        clearNode(body);
-        body.appendChild(el('p', '', 'Unable to load the Markdown file inline in this browser context.'));
-        body.appendChild(extLink(docUrl, 'Open Markdown file directly', 'btn-primary'));
-      });
-  }
-
-  function closePlaybookModal() {
-    if (state.playbookStatus === 'closed') return;
-    state.playbookStatus = 'closed';
-    if (playbookAbort) { playbookAbort.abort(); playbookAbort = null; }
-    byId('playbook-modal').hidden = true;
-    document.body.classList.remove('modal-open');
-    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
+    if (!playbookModal) return;
+    playbookModal.open({
+      title: title,
+      docUrl: docUrl,
+      downloadName: downloadName,
+      triggerEl: triggerEl
+    });
   }
 
   function bindChrome() {
-    var header = byId('site-header');
-    function onScroll() { header.classList.toggle('is-scrolled', window.scrollY > 12); }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    var toggle = byId('nav-toggle');
-    var drawer = byId('mobile-drawer');
-    function closeDrawer() { drawer.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false'); }
-    toggle.addEventListener('click', function () {
-      var open = drawer.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-    drawer.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeDrawer); });
+    S.bindChrome();
 
     byId('chart-preview-trigger').addEventListener('click', function () { openLightbox(this); });
     byId('chart-preview-trigger').addEventListener('keydown', function (e) {
@@ -449,18 +336,17 @@
     byId('open-playbook-btn').addEventListener('click', function () {
       openMarkdownModal('AI Development Playbook and Copy-Paste Prompts', './ai-development-playbook.md', 'AI_Development_Playbook_and_Prompts.md', this);
     });
-    byId('playbook-close').addEventListener('click', closePlaybookModal);
-    byId('playbook-modal').addEventListener('click', function (e) { if (e.target === this) closePlaybookModal(); });
 
     document.addEventListener('keydown', function (e) {
+      if (!state.lightboxOpen) return;
       if (e.key === 'Escape') {
-        if (state.lightboxOpen) closeLightbox();
-        if (state.playbookStatus !== 'closed') closePlaybookModal();
-        if (drawer.classList.contains('is-open')) closeDrawer();
-      } else if (state.lightboxOpen && e.key === 'ArrowLeft') {
+        closeLightbox();
+      } else if (e.key === 'ArrowLeft') {
         stepChart(-1);
-      } else if (state.lightboxOpen && e.key === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight') {
         stepChart(1);
+      } else {
+        S.trapModalTab(byId('chart-lightbox'), e);
       }
     });
   }

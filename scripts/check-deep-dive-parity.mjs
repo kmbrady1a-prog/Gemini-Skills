@@ -3,6 +3,10 @@
  * Deterministic invariant & content-parity validator for the Technical Deep Dive (Part 1).
  *
  * Modes:
+ *   node scripts/check-deep-dive-parity.mjs --sync-bundle [--md-path <file>]
+ *     Generates docs/deep-dive-md.js (window.FLOW_DEEP_DIVE_MD) directly from
+ *     docs/deep-dive-front-doors-rules-enforcement.md with normalized LF endings.
+ *
  *   node scripts/check-deep-dive-parity.mjs --md-only [--md-path <file>]
  *     Validates docs/deep-dive-front-doors-rules-enforcement.md against DIVE-REQ-01,
  *     DIVE-REQ-03 (.md Series Roadmap), DIVE-NFR-01 (3-tier honesty & failure boundaries),
@@ -19,11 +23,27 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const args = process.argv.slice(2);
+const syncBundle = args.includes('--sync-bundle');
 const mdOnly = args.includes('--md-only');
 const mdPathIdx = args.indexOf('--md-path');
 const mdRelPath = mdPathIdx >= 0 && args[mdPathIdx + 1]
   ? args[mdPathIdx + 1]
   : 'docs/deep-dive-front-doors-rules-enforcement.md';
+
+if (syncBundle) {
+  const srcFull = path.resolve(ROOT, mdRelPath);
+  if (!fs.existsSync(srcFull)) {
+    console.error(`[FAIL] Cannot sync bundle: ${mdRelPath} does not exist.`);
+    process.exit(1);
+  }
+  const normMd = fs.readFileSync(srcFull, 'utf8').replace(/\r\n/g, '\n');
+  const outRel = 'docs/deep-dive-md.js';
+  const outFull = path.resolve(ROOT, outRel);
+  const content = `// Generated from ${mdRelPath} — do not hand-edit.\nwindow.FLOW_DEEP_DIVE_MD = ${JSON.stringify(normMd)};\n`;
+  fs.writeFileSync(outFull, content, 'utf8');
+  console.log(`[OK] Synced ${outRel} from ${mdRelPath} (${normMd.length} chars).`);
+  process.exit(0);
+}
 
 const REQUIRED_URLS = [
   'https://arxiv.org/abs/2602.11988',
