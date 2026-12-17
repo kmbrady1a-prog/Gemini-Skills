@@ -188,7 +188,7 @@
               <span class="sk-name purple">/flow-discuss-design</span>
               <span class="pill p-adaptive">AUTO + CARD</span>
             </div>
-            <p class="sk-sub">Quick Outline or Deep Spec (<strong>Anti-Goals</strong>, <strong>Hard Boundaries</strong>, <code>Now/Next/Later</code>, Key Entities &amp; mockups) → <code>docs/specs/*-requirements.md</code></p>
+            <p class="sk-sub">Quick Outline or Deep Spec (<strong>Anti-Goals</strong>, <strong>Hard Boundaries</strong>, languages/regions, <code>Now/Next/Later</code>, Key Entities &amp; mockups) → <code>docs/specs/*-requirements.md</code></p>
             <div class="sub-box">
               <h4>Greenfield App Mode</h4>
               <p><strong>Start:</strong> Auto on empty workspace folder. Guides tech stack + Day-0 Quick Outline or Deep Spec.</p>
@@ -286,8 +286,8 @@
         </div>
         <div class="flow-bar">
           <span class="flow-step">1. Orient (+Phase 0 / ①)</span>
-          <span class="flow-step">2. Align, Tests-Red &amp; Approve</span>
-          <span class="flow-step">3. Snapshot + Thin-Slice</span>
+          <span class="flow-step">2. Align, Tests-First Plan &amp; Approve</span>
+          <span class="flow-step">3. Snapshot + Tests-Red + Build</span>
           <span class="flow-step">4. Review &amp; Save</span>
         </div>
         <div class="sub-box">
@@ -296,7 +296,7 @@
         </div>
         <div class="sub-box">
           <h4>Mode 2 — Living Spec / Next Vertical Slice</h4>
-          <p><strong>Start:</strong> Bare <code>/flow-plan</code> or named slice. Map check + bucket ① header → <code>tests-red</code> → <code>BeforeSnapshot</code> → build + Change Table + risk Mode 3.</p>
+          <p><strong>Start:</strong> Bare <code>/flow-plan</code> or named slice. Map check + bucket ① header → <code>Approve</code> (<code>BeforeSnapshot</code>) → <code>tests-red</code> → build + Change Table + risk Mode 3.</p>
         </div>
         <div class="sub-box">
           <h4>Mode 3 — Existing Feature Update / Zero-Spec Start</h4>
@@ -314,7 +314,7 @@
           <div class="dp-grid">
             <div class="dp-card">
               <h4>1. Plan Approval Gate</h4>
-              <p>4-Point Reuse &amp; State Check; writes plan &amp; waits for Approve.</p>
+              <p>4-Point Reuse &amp; State Check; writes plan &amp; waits for Approve (skips <code>small &amp; safe</code>).</p>
               <div class="dp-src">flow-research-resolve rule</div>
             </div>
             <div class="dp-card">
@@ -329,7 +329,7 @@
             </div>
             <div class="dp-card">
               <h4>/flow-debug Fast Carve-Out</h4>
-              <p>&lt;=2 non-Front-Door prod files via 4-Line Card &amp; 2-try breaker; skips full implementation_plan.md.</p>
+              <p>&lt;=2 non-Front-Door, non-risk-zone prod files via 4-Line Card &amp; 2-try breaker; skips full implementation_plan.md.</p>
               <div class="dp-src">flow-spec-check + flow-debug</div>
             </div>
           </div>

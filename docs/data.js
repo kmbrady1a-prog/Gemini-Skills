@@ -27,7 +27,7 @@
         skills: ['/flow-plan', '/flow-debug', '/flow-research-resolve', '/flow-qa (Mode 1)', '/flow-refactor-audit (Mode 1)'],
         summary: 'Build in thin tests-first slices backed by hidden before snapshots, a mechanical save guard, risk-zone auto-review, safe undoable experiments, and escaped-bug lessons.',
         steps: [
-          'Run /flow-plan for the next slice: bucket 1 + one-thing-at-a-time header, tests-red first, hidden before snapshot on Approve, Change Table + auto risk-zone Mode 3, "Done means..." report, and green-only working checkpoint + save guard.',
+          'Run /flow-plan for the next slice: bucket 1 + one-thing-at-a-time header, hidden before snapshot on Approve, tests-red first (before code), Change Table + auto risk-zone Mode 3, "Done means..." report, and green-only working checkpoint + save guard.',
           'Route <= 2-file non-Front-Door/non-risk-zone bugs to /flow-debug (before snapshot, scoped Revert & stop, escaped-bug "Save lesson?" -> docs/lessons.md); escalate 3+ files, Front Doors, or spikes to /flow-research-resolve ("Try it safely first" 3-try undoable experiment).',
           'Verify live user journeys and frozen test/fixtures/ backward compatibility via /flow-qa Mode 1 (skips preview card on read-only runs; failed journeys draft lessons).',
           'Pause for a 5-minute /flow-refactor-audit Mode 1 (Module Lock-In) to clean state flags, async races, and Front-Door bypasses.'
@@ -167,6 +167,30 @@ it('blocks viewer from deleting workspace', async () => {
   await expect(deleteWorkspace({ role: 'viewer' })).rejects.toThrow('FORBIDDEN');
 });`,
         flowBenefit: 'Result: Zero unapproved suppressions, zero skipped tests, and `[x]` spec checkboxes only move to complete with observed CLI test output.'
+      },
+      {
+        id: 'reliability-loop',
+        label: 'Honor-System Saves vs. Reliability Loop',
+        summary: 'Without mechanical save guards, before snapshots, tests-first refs, and release tags, broken code gets saved, tests mirror bugs, and hotfixes ship unfinished work.',
+        vibeTitle: 'Pure Vibe: Test-after edits, no undo point, and guessing what is live',
+        vibeCode:
+`// 1. No snapshot before AI edits: "undo" deletes user's own hand edits
+// 2. Code written first, then AI writes a test matching its buggy code
+// 3. No local save guard: broken lint/types/tests get committed anyway
+git add -A && git commit -m "wip fixes"
+
+// 4. Bug reported in production, fixed on main with half-built Slice 3:
+git push origin main // ships unreleased Slice 3 features to live users!`,
+        vibeCost: 'Result: Reverting breaks your own files, the same bug class escapes repeatedly, and live hotfixes leak unfinished features into production.',
+        flowTitle: 'Structured Flow: Snapshots, tests-red, save guard, and safe hotfixes',
+        flowCode:
+`// 1. Approve / Apply fix -> hidden BeforeSnapshot (refs/flow/before/*)
+// 2. Acceptance tests fail first -> refs/flow/tests-red/* (tampering flagged)
+// 3. Change Table + auto risk-zone Mode 3 -> green Working Checkpoint:
+sh scripts/save-guard.sh // map freshness -> lint -> typecheck -> tests
+// 4. Mode 4 Release Check (ready-* -> live-*) + hotfix/* from live tag
+// 5. Escaped bug -> "Save lesson?" -> docs/lessons.md (rule tip on repeat)`,
+        flowBenefit: 'Result: One-step scoped undo preserves your edits, broken code cannot commit, risk-zone diffs get fresh-eyes review, and hotfixes fix only what is live.'
       }
     ],
 
@@ -187,7 +211,7 @@ it('blocks viewer from deleting workspace', async () => {
         title: '3. Silent Quality Erosion',
         symptom: 'To reach "green" fast, an agent inserts @ts-ignore / eslint-disable, disables boundary rules, skips a failing test, or catches errors silently.',
         impact: 'Technical debt compounds invisibly while automated suites give false confidence.',
-        mitigation: 'Blocked by Execution Floor Guard, Boundary-Rule Erosion & suppression-diff scans (/flow-debug & /flow-spec-check Modes 2-3), and verification-backed [x] close-outs.'
+        mitigation: 'Blocked by Execution Floor Guard, Boundary-Rule Erosion, scripts/save-guard.sh (--no-verify ban), tests-red tampering flags, suppression-diff scans, and verification-backed [x] close-outs.'
       },
       {
         title: '4. Client-Trusted Security & Leaky Seams',
@@ -200,6 +224,12 @@ it('blocks viewer from deleting workspace', async () => {
         symptom: 'A fresh chat relies on stale map paths, scans 40 unrelated files blindly, burns quota, and reverts or duplicates existing Front Doors.',
         impact: 'High token bills, slower turns, and oscillating code that fights your own prior decisions.',
         mitigation: 'Solved by the 2-file Context Kit (with docs/maps/<domain>.md segmentation) + deterministic case-exact map-freshness checks in test/lint, /flow-plan Step 1, and /flow-spec-check Mode 2.'
+      },
+      {
+        title: '6. No Undo Net, Honor-System Checks & Repeat Bugs',
+        symptom: 'Edits have no scoped restore point, tests are written after code to pass, risky diffs skip review, and escaped bugs never turn into project rules.',
+        impact: 'Reverts wipe user work, broken commits slip in, risky auth/billing edits escape, and live hotfixes ship half-built features.',
+        mitigation: 'Solved by the Reliability Loop: hidden BeforeSnapshots + scoped Revert, tests-red refs, scripts/save-guard.sh, embedded risk-zone Mode 3, docs/lessons.md, and ready-*/live-* hotfix tags.'
       }
     ],
 
@@ -222,7 +252,7 @@ it('blocks viewer from deleting workspace', async () => {
     },
 
     FRONT_DOORS: [
-      { title: '1. Theme, Tokens & Shared UI', examples: 'Brand colors, typography, spacing, modals, banners, loading buttons, Empty/Loading/Error states, DebugScreenId overlays, Back guards', why: 'Change a color, fix a modal, or adjust an auth redirect once instead of hunting through dozens of screens.' },
+      { title: '1. Theme, Tokens & Shared UI', examples: 'Brand colors, typography, spacing, modals, banners, loading buttons, Empty/Loading/Error states, dev-only DebugScreenId overlays, Back guards', why: 'Change a color, fix a modal, or adjust an auth redirect once instead of hunting through dozens of screens.' },
       { title: '2. Outbound Gateways (APIs & Msgs)', examples: 'SMS/push alerts, email notifications, AI APIs, maps, payments, webhooks', why: 'Guarantees every outbound call checks opt-outs, enforces rate/abuse caps, logs to an audit trail, and avoids duplicate sends.' },
       { title: '3. Data Repositories & Sync Stores', examples: 'Domain record CRUD (users, projects, orders, tasks), media uploads, offline caches, multi-device sync', why: 'Screens never write raw DB queries or ad-hoc sync logic; batching, timestamps, and soft-deletes stay consistent.' },
       { title: '4. Security, Auth & Permissions', examples: 'Client canEdit(user) + server requireAuthAndRole wrapper, central input validation, secret loaders, log redaction', why: 'Prevents forgotten checks on new endpoints, blocks tampered inputs, and keeps private keys and PII out of client code.' },
@@ -266,11 +296,20 @@ it('blocks viewer from deleting workspace', async () => {
       { title: '6. Effort Right-Sizing & Circuit Breakers', detail: 'Monitor /usage and /context, match /effort to task complexity (Low/Medium for routine /flow-debug), and cap runaway loops via a 2-attempt debug breaker, max 3 Doubt cycles, <= 15 QA screens/batch, and <= 15 prod files per /flow-plan cycle.' }
     ],
 
+    RELIABILITY_PILLARS: [
+      { title: '1. One-Step Undo & Safe Experiments', detail: 'Every Approve or Apply fix saves a hidden BeforeSnapshot (refs/flow/before/*) so Revert & stop restores only agent-touched files, while "Try it safely first" keeps 3-try feasibility spikes undoable.' },
+      { title: '2. Mechanical Local Save Guard', detail: 'Zero-dependency scripts/save-guard.sh runs map freshness -> lint -> typecheck -> tests fail-fast on every working checkpoint, with --no-verify banned for agents.' },
+      { title: '3. Acceptance Tests First (tests-red)', detail: 'Logic and data requirements get failing acceptance tests recorded against refs/flow/tests-red/* before implementation code, flagging silent post-code test edits in the Change Table.' },
+      { title: '4. Change Table & Auto Risk-Zone Review', detail: 'Close-outs show a plain-English diff table with the riskiest change highlighted, and diffs touching auth, rules, billing, secrets, deletes, or messaging auto-run embedded Mode 3 Doubt review.' },
+      { title: '5. Escaped-Bug Lessons & Single To-Do View', detail: 'Escaped bugs, failed QA journeys, and fixed security flaws prompt "Save lesson?" into docs/lessons.md (suggesting a rule after 2 matching causes), while docs/BACKLOG.md ranks open work ①–⑥.' },
+      { title: '6. Release Check & Safe Live Hotfixes', detail: '/flow-qa Mode 4 walks the 6-item release checklist (ready-* -> live-* tags, RUNBOOK.md, CHANGELOG.md), and live bugs branch hotfix/* strictly from the confirmed live commit.' }
+    ],
+
     SKILLS_CATALOG: [
       { command: '/flow-project-map', role: 'Low-Token Context Kit, Backlog & Save-Guard Kit', modes: 'M1 Scaffold, M2 Scan (+ Guardrail Offers), M3 Health Check (Map + Save Guard + docs/BACKLOG.md)', rules: 'Always-on AGENTS.md (<= 40 lines, incl. experiment notice)', spec: 'docs/specs/flow-project-map-requirements.md' },
       { command: '/flow-discuss-design', role: 'Adaptive Feature & Product Discovery', modes: 'Quick Outline or Deep Spec (Languages/Regions NFR, Anti-Goals, Hard Boundaries, Now/Next/Later & Key Entities)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-discuss-design-requirements.md' },
       { command: '/flow-spec-check', role: 'Spec Stress-Test, Drift, Cheat Scan & Doubt Diff', modes: 'M1 Goldfish, M2 Drift + File-Tree Map & Cheat Scan, M3 Doubt Diff + Embedded Risk-Zone Mode 3', rules: 'Always-on AGENTS.md (<= 10 lines) + 3 model_decision rules', spec: 'docs/specs/flow-spec-check-requirements.md' },
-      { command: '/flow-plan', role: 'Iterative Plan & Build Cycle', modes: 'M1 Auto Phase 0 (day-0-greenfield + Save Guard), M2 Living Spec (tests-red, BeforeSnapshot, Change Table, Working Checkpoint), M3 Zero-Spec', rules: 'Zero always-on rules', spec: 'docs/specs/flow-plan-requirements.md' },
+      { command: '/flow-plan', role: 'Iterative Plan & Build Cycle', modes: 'M1 Auto Phase 0 (day-0-greenfield + Save Guard), M2 Living Spec (BeforeSnapshot, tests-red, Change Table, Working Checkpoint), M3 Zero-Spec', rules: 'Zero always-on rules', spec: 'docs/specs/flow-plan-requirements.md' },
       { command: '/flow-debug', role: 'Fast-Start Bug Triage, Revert & Live Hotfix', modes: 'Path A Anchor, Path B Probe, Path C Guard (BeforeSnapshot, Scoped Revert & stop, docs/lessons.md, hotfix/*)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-debug-requirements.md' },
       { command: '/flow-research-resolve', role: 'Deep Code Trace & Safe Experiments', modes: 'Mode A Feature, Mode B Multi-File Bug, Mode C Bottleneck + "Try it safely first" (3-try undoable experiment)', rules: 'Always-on AGENTS.md (Approval Gate + Small & Safe)', spec: 'docs/specs/flow-research-resolve-requirements.md' },
       { command: '/flow-qa', role: 'Automated Functional, A11y, Perf & Release QA', modes: 'M1 Live Checklist, M2 E2E Suite, M3 Visual + axe + LCP/CLS Sweep, M4 Release Check (ready-*/live-*, RUNBOOK, CHANGELOG)', rules: 'Zero always-on rules', spec: 'docs/specs/flow-qa-requirements.md' },
@@ -397,14 +436,32 @@ Focus on implicit state machines, async/listener races, data & security rule par
 Present your plain-English findings report before making any edits.`
       },
       {
+        id: 'p-qa-m23',
+        group: 'audit',
+        title: 'Repeatable E2E & Visual/A11y/CWV Sweep',
+        command: '/flow-qa (Modes 2 & 3)',
+        when: 'Stage 3: Every 4 to 5 features or after UI/layout changes',
+        prompt: '/flow-qa Run Mode 2 (Repeatable E2E Suite) and/or Mode 3 (Visual, axe Accessibility & LCP/CLS Performance Sweep across 1280x800 desktop and 390x844 mobile SCR-xxx screens) using synthetic QA_SYNTH_* data against local/emulator targets only.'
+      },
+      {
         id: 'p-security',
         group: 'audit',
         title: 'Pre-Launch Red-Team Security Audit',
         command: '/flow-security-audit (Mode 3)',
         when: 'Stage 4: Before launching or opening to real users',
         prompt:
-`/flow-security-audit Run Mode 3 (Full Pre-Launch Red-Team Audit, read-only first, local/emulator checks only) across the codebase, auth/roles, APIs / backend endpoints, database/storage security rules, secrets, and dependencies.
+`/flow-security-audit Run Mode 3 (Full Pre-Launch Red-Team Audit, read-only first, local/emulator checks only) across the codebase, auth/roles, APIs / backend endpoints, database/storage security rules, secrets, outdated packages/licences, and dependencies.
 Give me the plain-English exploit report grouped by severity so I can approve fixes and Prove-It negative security tests.`
+      },
+      {
+        id: 'p-qa-m4',
+        group: 'audit',
+        title: 'Pre-Deploy Release Check & Live Tagging',
+        command: '/flow-qa (Mode 4)',
+        when: 'Stage 4: Clean working tree right before deploying to real users',
+        prompt:
+`/flow-qa Run Mode 4 (Release Check, local-only inspection on a clean working tree) before deploying.
+Walk the 6-item release checklist (marking each item checked by tool vs. confirmed by you), generate or update docs/RUNBOOK.md, run first-go-live sweeps if this is our initial launch, draft plain-language change notes, and place a local ready-* tag. (After I deploy, I will say "it's live" to tag live-* and update docs/CHANGELOG.md.)`
       },
       {
         id: 'p-deep-overhaul',

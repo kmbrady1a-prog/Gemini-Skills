@@ -35,11 +35,11 @@ This workflow combines **4 always-on global rules** + **7 on-demand topic rules*
 [/flow-plan: Auto Phase 0 + Anchor SCR-001] ◀───────────────────┘
         │
         ├─▶ (Daily features & warm tweaks) ──▶ [/flow-plan] + [/flow-qa (M1)] + [/flow-refactor-audit Lock-In]
-        ├─▶ (Fast bug <= 2 files) ───────────▶ [/flow-debug] ──(3+ files / Front Door)──▶ [/flow-research-resolve]
-        ├─▶ (Every ~4–5 features / pivot) ───▶ [/flow-spec-check (M2)] + [/flow-refactor-audit Pit-Stop]
-        │                                      + [/flow-qa (M2–3)] + [/flow-project-map (M3)]
-        └─▶ (Pre-launch / Graduation) ───────▶ [/flow-security-audit (M3)] + [/flow-refactor-audit Deep Overhaul]
-                                               + [/flow-qa (M2–3)] + [docs/RUNBOOK.md]
+        ├─▶ (Fast bug <= 2 files, non-risk-zone) ─▶ [/flow-debug] ──(3+ files / Front Door / live)──▶ [/flow-research-resolve] / [hotfix/*]
+        ├─▶ (Every ~4–5 features / pivot) ────────▶ [/flow-spec-check (M2)] + [/flow-refactor-audit Pit-Stop]
+        │                                            + [/flow-qa (M2–3)] + [/flow-project-map (M3)]
+        └─▶ (Pre-launch / Graduation) ─────────────▶ [/flow-security-audit (M3)] + [/flow-refactor-audit Deep Overhaul]
+                                                     + [/flow-qa (M2–4: ready-*/live-*)] + [RUNBOOK + CHANGELOG]
 ```
 
 ---
@@ -107,7 +107,7 @@ Keep Cycle 1 scoped to Phase 0 plus our first anchor screen (SCR-001) so every f
 
 ## Stage 2 — Prototyping, Iterating, Debugging & Verifying Safely ("Sketch Freely, Then Lock It In")
 
-During daily feature work, use **`/flow-plan`** as your default iterative cycle *(reserving built-in `/plan` for ad-hoc, non-feature housekeeping like dependency bumps or folder cleanup)*. `/flow-plan` orients in 1 hop (running the mechanical map check and reading bucket ① sources + `"one thing at a time"` + `"never confirmed live"` reminders in the plan header), aligns with `Key Entities & Rules` & **Hard Boundaries** (`Boundaries Preserved`), checks the 4-Point Foundation Check + `## Review Focus` (`1–5` domain/input edge cases + `Riskiest Step & Early Signal`), orders acceptance tests **first (`tests-red`)** for logic/data requirements, takes a hidden **before snapshot** on Approve, builds in thin verified slices, lets you run an **In-Cycle Live-Tweak Loop** (`<= 2` already-touched files, no risk zone/Front Door/data-structure change), displays a **Change Table** + auto-runs embedded **Mode 3** on risk-zone diffs + `"Done means…"` evidence, and closes out with a 3-option green-only **working checkpoint** (protected by the local save guard) and `[x]` living-spec sync.
+During daily feature work, use **`/flow-plan`** as your default iterative cycle *(reserving built-in `/plan` for ad-hoc, non-feature housekeeping like dependency bumps or folder cleanup)*. `/flow-plan` orients in 1 hop (running the mechanical map check and reading bucket ① sources + `"one thing at a time"` + `"never confirmed live"` reminders in the plan header), aligns with `Key Entities & Rules`, **Hard Boundaries** (`Boundaries Preserved`), **Assumed acceptance checks** (for vague REQs), and lopsided **Test Mix** warnings, checks the 4-Point Foundation Check + `## Review Focus` (`1–5` domain/input edge cases + `Riskiest Step & Early Signal`), **plans** acceptance tests first for logic/data requirements, takes a hidden **before snapshot** on `Approve`, observes/records failing tests (`refs/flow/tests-red/*`) before writing code (flagging post-code test edits `"⚠ Test changed after code"`), builds in thin verified slices, lets you run an **In-Cycle Live-Tweak Loop** (`<= 2` already-touched files, no risk zone/Front Door/data-structure change), displays a **Change Table** + auto-runs embedded **Mode 3** on risk-zone diffs + `"Done means…"` evidence, and closes out with a 3-option green-only **working checkpoint** (protected by the local save guard) and `[x]` living-spec sync.
 
 #### Copy-Paste: Build the Next Vertical Slice or Feature Update (`/flow-plan`)
 ```text
@@ -217,13 +217,20 @@ Give me the full plain-English report grouped by P0–P3 priority so I can choos
 
 After resolving P0/P1 findings, run **`/flow-qa` Mode 4 (`"Release check"` / `"ready to deploy"`)** to verify a clean working tree, run the 6-item release checklist (plus first-go-live sweeps, outdated-package/licence check, and PII-scrubbed error-reporting tip), generate/update **`docs/RUNBOOK.md`**, and tag the commit locally as **`ready-YYYY-MM-DD`** (say **`"it's live"`** after deploying to tag **`live-YYYY-MM-DD`** and append **`docs/CHANGELOG.md`**).
 
+#### Copy-Paste: Release Check Prompt (`/flow-qa` Mode 4)
+```text
+/flow-qa Run Mode 4 (Release Check, local-only inspection on a clean working tree) before deploying.
+Walk the 6-item release checklist (marking each item checked by tool vs. confirmed by you), generate or update docs/RUNBOOK.md, run first-go-live sweeps if this is our initial launch, draft plain-language change notes, and place a local ready-* tag. (After I deploy, I will say "it's live" to tag live-* and update docs/CHANGELOG.md.)
+```
+
 ### Prototype → Production Graduation Checklist *(Day-2 Ops & Mode 4 Release Check)*
-Once an app moves past prototype into real use, `/flow-qa` Mode 4 generates/checks **`docs/RUNBOOK.md`** and **`docs/CHANGELOG.md`** covering:
-- [ ] **Dev vs. Prod Isolation**: Live-site config key names verified locally (values never printed) and dev/prod targets kept strictly separate.
-- [ ] **Crash & Error Visibility**: Error boundary + PII-scrubbed logging / crash reporting (free tier or host logs; paid plans require explicit yes) active in production.
-- [ ] **Pre-Migration Backup Command**: Exact steps to snapshot/export live data before running any schema or data migration.
-- [ ] **Repeatable Deploy Order**: Exact sequence (e.g., `1. Run tests & linter` → `2. Deploy DB rules & composite indexes` → `3. Deploy backend services / APIs` → `4. Build & deploy client app` → `5. Run 5-minute Golden Smoke-Test & confirm "it's live"`).
-- [ ] **Rollback Steps & No Test Data**: Ordered rollback steps written down and zero `QA_SYNTH_*` / dev-only `DebugScreenId` switches in production.
+Once an app moves past prototype into real use, `/flow-qa` Mode 4 verifies a clean working tree against these **6 release items** (marking each **checked by tool** vs. **confirmed by you** in **`docs/CHANGELOG.md`**) and keeps **`docs/RUNBOOK.md`** current:
+- [ ] **1. Live-Site Settings Exist**: Live config key names verified locally (values never printed) and dev/prod targets kept strictly separate.
+- [ ] **2. Database Security Rules & Indexes Deployed**: Firestore/Storage rules and composite indexes confirmed deployed to the target project.
+- [ ] **3. Pre-Migration Data Backup**: Exact steps to snapshot/export live data confirmed before running any schema or data migration.
+- [ ] **4. Repeatable Deploy Steps (`docs/RUNBOOK.md`)**: Ordered deploy sequence written down (`tests & linter` → `DB rules & indexes` → `backend/APIs` → `build & deploy client` → `5-min smoke test & "it's live"`).
+- [ ] **5. No Test Data or Debug Switches**: Zero `QA_SYNTH_*` records and no dev-only `DebugScreenId` overlays or debug flags exposed in production.
+- [ ] **6. Rollback Steps (`docs/RUNBOOK.md`)**: Ordered rollback instructions written down alongside PII-scrubbed error reporting (free tier or host logs; paid plans require explicit yes).
 
 ### How Decisions, Lessons & Safety Restore Points Are Tracked
 - **Decision Memory & Lessons**: `/flow-refactor-audit` logs accepted trade-offs in `docs/audit-history.md`, `/flow-security-audit` logs deferred risks in `docs/security-history.md`, `/flow-plan` persists open **Prototype Shortcuts** in target spec **Section 7**, `/flow-project-map` Mode 3 regenerates **`docs/BACKLOG.md`** (`①`–`⑥`), and escaped bugs / failed QA / fixed security bugs append 1-line lessons to **`docs/lessons.md`** (suggesting a rule after 2 matching causes).

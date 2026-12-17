@@ -46,7 +46,7 @@
     <section class="hero">
       <div class="container hero-inner">
         <h1>Build fast with AI, curb the slop, and save your tokens</h1>
-        <p class="hero-lead">Nine <code>/flow-*</code> skills (installed as a set), Shared Front Doors, and cache-smart global rules keep rapid prototyping maintainable while cutting token waste and API costs.</p>
+        <p class="hero-lead">Nine <code>/flow-*</code> skills (installed as a set), Shared Front Doors, cache-smart rules, and a built-in Reliability Loop (before snapshots, local save guard, tests-first, and release checks) keep rapid prototyping safe while cutting token waste.</p>
         <a class="btn-primary" href="#workflow">Explore the workflow</a>
 
         <div class="hero-problem-card" id="problem">
@@ -61,6 +61,7 @@
                 <li><strong>Quiet quality shortcuts:</strong> Agents silence compiler warnings, skip failing tests, or swallow errors in empty <code>catch</code> blocks just to report green.</li>
                 <li><strong>Cross-session drift:</strong> Fresh chats do not know about intentional pivots or existing helpers, so they reinvent utilities or undo previous decisions.</li>
                 <li><strong>Missing seams and security gates:</strong> Months pass without spec-drift audits, automated end-to-end QA, or attacker-mindset security reviews.</li>
+                <li><strong>No undo net or repeat-bug memory:</strong> Everyday edits lack one-step before snapshots, mechanical pre-save checks, diff/risk-zone review, and escaped-bug lessons—so fixed bugs recur and live hotfixes ship half-built code.</li>
               </ul>
             </div>
             <div>
@@ -227,6 +228,10 @@
           <div class="workbench-body" id="workflow-stage-panel" role="tabpanel"></div>
         </div>
 
+        <h3 style="margin-top: 2.75rem;">The Reliability Loop built into everyday cycles</h3>
+        <p class="muted">Six zero-ceremony safety mechanisms protect everyday coding, debugging, and launches without drowning you in extra question cards or Git jargon.</p>
+        <div class="grid-3" id="reliability-grid" style="margin-top: 1.5rem;"></div>
+
         <h3 style="margin-top: 2.75rem;">The nine <code>/flow-*</code> skills (installed as a set) and three imported plugins</h3>
         <div class="table-wrap">
           <table>
@@ -293,7 +298,8 @@
             <ul>
               <li><strong>Dev vs. prod isolation:</strong> Live config key names verified locally (values never printed) so experiments never touch live data.</li>
               <li><strong>Crash and error visibility:</strong> PII-scrubbed error boundary and crash logging active (paid services require explicit approval).</li>
-              <li><strong>Pre-migration backups and deploy order:</strong> Snapshot live data first, then deploy rules/indexes, backend, client, smoke test, and confirm <code>"it's live"</code>.</li>
+              <li><strong>Pre-migration backups, deploy order &amp; rollback:</strong> Snapshot live data first, then follow <code>docs/RUNBOOK.md</code> (rules/indexes, backend, client, smoke test, rollback steps) and confirm <code>"it's live"</code>.</li>
+              <li><strong>No test data or debug switches live:</strong> Verify zero <code>QA_SYNTH_*</code> records and no dev-only <code>DebugScreenId</code> overlays or debug toggles ship to production.</li>
               <li><strong>Decision memory &amp; lessons:</strong> Track deferrals in <code>docs/audit-history.md</code>, <code>docs/security-history.md</code>, <code>docs/BACKLOG.md</code>, and escaped-bug rules in <code>docs/lessons.md</code>.</li>
             </ul>
           </div>

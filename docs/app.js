@@ -187,6 +187,17 @@
   }
 
   function renderSkillsAndImports() {
+    var relGrid = byId('reliability-grid');
+    if (relGrid && D.RELIABILITY_PILLARS) {
+      clearNode(relGrid);
+      D.RELIABILITY_PILLARS.forEach(function (rp) {
+        var card = el('article', 'flat-item');
+        card.appendChild(el('h3', '', rp.title));
+        card.appendChild(el('p', '', rp.detail));
+        relGrid.appendChild(card);
+      });
+    }
+
     var tbody = byId('skills-tbody');
     clearNode(tbody);
     D.SKILLS_CATALOG.forEach(function (sk) {

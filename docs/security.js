@@ -38,11 +38,11 @@
       title: 'Full Pre-Launch Red-Team Audit',
       when: 'When: Graduating a prototype to real users or before major releases',
       accentVar: 'var(--stage-4)',
-      trigger: 'In Stage 4 before final /flow-qa and docs/RUNBOOK.md sign-off',
-      summary: 'Spawns 3 parallel zero-history read-only subagents plus safe local dependency, secret, Git-history, and emulator checks across the entire codebase.',
+      trigger: 'In Stage 4 before /flow-qa Mode 4 (Release Check) and docs/RUNBOOK.md sign-off (first go-live also runs outdated-package & licence checks)',
+      summary: 'Spawns 3 parallel zero-history read-only subagents plus safe local dependency, outdated-package/licence, secret, Git-history, and emulator checks across the entire codebase.',
       steps: [
         'Spawns Red-Team 1 (Auth & Business Logic, inherit), Red-Team 2 (Injection & OWASP LLM 2025, inherit), and Red-Team 3 (Secrets, CVEs & Wallet-Drain, flash).',
-        'Runs local-only automated checks: native lockfile CVE audit, redacted secret & Git-history grep, and localhost Firestore/Storage emulator tests.',
+        'Runs local-only automated checks: native lockfile CVE audit, outdated-package & licence check (flagging GPL/AGPL and unknown licences without auto-upgrading), redacted secret & Git-history grep, and localhost Firestore/Storage emulator tests.',
         'Records any timed-out lens or missing emulator explicitly under Skipped / Incomplete Lenses & Coverage Gaps.',
         'Presents P0 to P3 plain-English exploit report and lets you pick Critical & High Fixes, Full Hardening, or Report Only.'
       ]
@@ -91,7 +91,7 @@
       checks: [
         'Secrets in Code, Env & Git History: scans source, tracked .env* files, and git log -p for private keys and API tokens (redacted in reports).',
         'Client-Exposed Privileged Keys: checks VITE_*, REACT_APP_*, NEXT_PUBLIC_*, Dart --dart-define, and Android BuildConfig for leaked server secrets.',
-        'Supply-Chain & Reachable CVEs: checks competing lockfiles, unreviewed postinstall scripts, and native audit (npm audit, pip-audit, dotnet vulnerable).',
+        'Supply-Chain, CVEs & Licences: checks competing lockfiles, unreviewed postinstall scripts, native CVE audit (npm audit, pip-audit, dotnet vulnerable), outdated packages, and GPL/AGPL or unknown licences.',
         'Wallet-Drain & Billing Exhaustion (LLM10): verifies auth, shared-store rate limits, token/cost caps, App Check, and bounded pagination on paid APIs.'
       ],
       rightTitle: 'Real-World Failure Prevented',
@@ -123,7 +123,7 @@
     { name: '2. Strict Local-Only Safety Boundary', detail: 'Never scans, fuzzes, or sends payloads to production, staging, or external hosts. Active CVE, secret, and emulator checks run strictly against local files and localhost.' },
     { name: '3. Mandatory Firestore Rules Delegation', detail: 'Applies firebase-security-rules-auditor during inspection and strictly delegates any firestore.rules creation or modification to the firestore-rules-author subagent.' },
     { name: '4. Verified Evidence, Redaction & Gaps', detail: 'Every SEC-xxx item cites exact file:line evidence, redacts matched tokens (for example AIza...REDACTED), and documents skipped lenses or missing emulators honestly.' },
-    { name: '5. Decision Memory & Restore Tags', detail: 'Respects accepted risks in docs/security-history.md (until scope expands or review dates expire) and creates an annotated pre-security-YYYYMMDD Git tag before any fix.' }
+    { name: '5. Decision Memory, Backlog & Restore Tags', detail: 'Respects accepted risks in docs/security-history.md (overdue SEC-xxx review dates surface automatically in docs/BACKLOG.md bucket ① and /flow-plan headers), creates an annotated pre-security-YYYYMMDD Git tag before any fix, and captures fixed vulnerabilities in docs/lessons.md.' }
   ];
 
   var NEGATIVE_TEST_SAMPLE =
@@ -152,7 +152,7 @@ it('rejects viewer attempting to delete another tenant project (SEC-004)', async
       title: 'Mode 3: Full Pre-Launch Red-Team Audit',
       when: 'Stage 4: Before launching to real users',
       prompt:
-`/flow-security-audit Run Mode 3 (Full Pre-Launch Red-Team Audit, read-only first, local/emulator checks only) across the codebase, auth/roles, APIs / backend endpoints, database/storage security rules, secrets, and dependencies.
+`/flow-security-audit Run Mode 3 (Full Pre-Launch Red-Team Audit, read-only first, local/emulator checks only) across the codebase, auth/roles, APIs / backend endpoints, database/storage security rules, secrets, outdated packages/licences, and dependencies.
 Give me the plain-English exploit report grouped by severity so I can approve fixes and Prove-It negative security tests.`
     }
   ];
