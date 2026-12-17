@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: "Apply at Approve, Apply fix, small-and-safe/risk-zone checks, close-out working checkpoints, save guard, tests-red, revert/undo, escaped-bug lessons, release tags, or hotfixes."
+description: "Apply at Approve, Apply fix, small-and-safe/risk-zone checks, close-out checkpoints, save guard, tests-red, revert, lessons, readiness, release tags, or hotfixes."
 ---
 
 # Reliability Loop (`flow-spec-check`)
@@ -63,3 +63,6 @@ When `/flow-debug` recognizes a live-app bug (user wording or redacted host/Sent
 4. Create `hotfix/<YYYYMMDD-HHMM>` from the **confirmed live commit** (never newer unshipped checkpoints), fix, and save there under the save guard (fix-only commit).
 5. Cherry-pick/carry the verified fix to the working branch **before** restoring in-progress dirty work; on any conflict, stop, keep both versions, and explain plainly.
 6. Explain how to deploy the hotfix branch (explain only); when confirmed `"it's live"`, tag the hotfix commit `live-...`. Flag any resulting `§ Lesson card` with `liveUsers: true`.
+
+## Readiness ledger
+On-demand project skill tracking (`docs/FLOW_STATUS.md`), staleness, waivers, and milestone nudges follow `plugins/flow-project-map/skills/flow-project-map/references/readiness-ledger.md` (load strictly on demand at qualifying pass completion, Mode 3 Health Check, `/flow-plan` milestone close-out, or `/flow-qa` Mode 4 Release Check).

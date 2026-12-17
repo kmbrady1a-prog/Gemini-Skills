@@ -14,7 +14,7 @@ Run a systematic, multi-lens health audit and safe refactoring workflow across a
 
 ## Mandatory Safeguards (Non-Negotiable)
 
-1. **Read-Only Assessment (Steps 0–2)**: NEVER create, edit, or delete code, configs, scripts, CI, or rules before scope selection and plan approval—write only `<appDataDir>/brain/<conversation-id>/refactor_audit_report.md`.
+1. **Read-Only Assessment (Steps 0–2)**: NEVER create, edit, or delete code, configs, scripts, CI, or rules before scope selection and plan approval—write only `<appDataDir>/brain/<conversation-id>/refactor_audit_report.md` (and `docs/FLOW_STATUS.md` / `docs/audit-history.md` on `Audit Report Only` completion).
 2. **Evidence Before Recommendations**: Every `REF-xxx` MUST cite verified `file:///...#Lxx-Lyy` lines, classify honestly (`Confirmed Defect` | `Probable Risk` | `Improvement Opportunity`; oversized file alone = *Opportunity*), and rate **Priority (`P0`–`P3`)**, **Effort (`S`/`M`/`L`)**, and **Regression Risk (`Low`/`Medium`/`High`)** separately.
 3. **No Speculative Rewrites & Behavior Preservation**: Never recommend style-only rewrites. Answer *"What existing behavior could this break, and how will we verify it hasn't?"* and add **characterization tests** first whenever critical behavior lacks coverage.
 4. **Decision Memory (`docs/audit-history.md`)**: Read `<workspace>/docs/audit-history.md` if present; respect accepted trade-offs under *Previously Accepted Trade-Offs* unless newly broken or worsened.
@@ -74,6 +74,7 @@ If the user opts to proceed with fixes:
 1. Execute one sub-phase at a time; run characterization tests *before* splitting fragile modules.
 2. End each sub-phase with a green gate (0 static analyzer/linter issues + passing tests) before advancing, or halt with rollback guidance to the restore tag. Between major phases (`Phase 1` → `Phase 2`), suggest `/compact keep pre-refactor tag, Phase 1 verified files, and Phase 2 plan steps` or a fresh chat pointing at `implementation_plan.md`.
 3. Sync `docs/PROJECT_MAP.md`, `GEMINI.md` (and legacy `DEBUG_SCREEN_ID_MAP.csv` if present) for added/split/updated modules, and log date, mode, `pre-refactor-YYYYMMDD`, resolved `REF-xxx`, and accepted/deferred items in `<workspace>/docs/audit-history.md`.
+4. **Readiness Stamp (Modes 2–3, incl. `Audit Report Only`)**: Follow `plugins/flow-project-map/skills/flow-project-map/references/readiness-ledger.md` to record `REF` in `docs/FLOW_STATUS.md` (`0` open P0/P1 on clean scope -> reset `slicesSincePass` & clear `pit-stop` snooze; open P0/P1 incl. `Audit Report Only` -> `Failed`).
 
 ---
 

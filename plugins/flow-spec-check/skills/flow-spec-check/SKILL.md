@@ -14,7 +14,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 
 ## Mandatory Guardrails (Non-Negotiable)
 
-1. **Read-Only Assessment Default**: During assessment in Modes 1, 2, and 3, NEVER create, edit, or delete application source code, tests, config, or specs. Write **only** report artifacts inside `<appDataDir>/brain/<conversation-id>/`.
+1. **Read-Only Assessment Default**: During assessment in Modes 1, 2, and 3, NEVER create, edit, or delete application source code, tests, config, or specs. Write **only** report artifacts inside `<appDataDir>/brain/<conversation-id>/` (plus `docs/FLOW_STATUS.md` on Mode 2 completion).
 2. **Explicit Approval for Spec Revisions**: Only edit `docs/specs/*-requirements.md` in Mode 1 or Mode 2 after presenting the report and receiving explicit user selection via `ask_question`. Code fixes are never applied directly—hand them off to `/flow-plan` (or `/plan` for ad-hoc non-feature housekeeping).
 3. **Traceability Preservation (`SPEC-REQ-08`)**: Whenever revising a spec file, NEVER renumber existing `REQ-*` or `NFR-*` IDs. Keep modified IDs in place, assign added items the next sequential unused ID, strike through removed items with a deprecation note, preserve unresolved items in the spec's *Open Questions / Unconfirmed Assumptions / Pending Research* section (when present, regardless of section number), and append to its *Revision History* section.
 4. **Zero-History Isolation**: Never leak parent conversation reasoning, author justifications, or leading "is this good?" questions into Goldfish (Mode 1) or Doubt (Mode 3) subagent prompts.
@@ -73,6 +73,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
    - Run fast read-only lint/boundary/test checks (`N/A` if unconfigured) and record observed output.
 5. **Write Drift Report & Offer Next Steps**:
    - Write `<appDataDir>/brain/<conversation-id>/spec_drift_report.md` (`UserFacing: true`, `RequestFeedback: false`).
+   - **Readiness Stamp (Mode 2)**: Follow `plugins/flow-project-map/skills/flow-project-map/references/readiness-ledger.md` to record `SPEC` in `docs/FLOW_STATUS.md` (`0` Missing/Broken active `REQ-*` & `0` Floor violations -> `openBlockers = 0`; else `Failed`).
    - Call `ask_question` with clickable next steps:
      - `(Recommended) Hand Real Gaps & Floor violations to /flow-plan (or /flow-debug)`
      - `Sync Intentional Evolution to living spec & update verified [x] checkboxes (immutable IDs)`

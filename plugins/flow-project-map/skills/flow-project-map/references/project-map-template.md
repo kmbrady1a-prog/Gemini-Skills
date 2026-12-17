@@ -38,4 +38,5 @@
 | :--- | :--- | :--- |
 | `<docs/specs/example-requirements.md>` | `<What this spec defines>` | `<Specific task/feature trigger to open this doc>` |
 | `docs/lessons.md` | Escaped-bug lessons and prevention rules *(include once created)* | Debugging or planning |
+| `docs/FLOW_STATUS.md` | On-demand skill pass ledger, project profile overrides & waivers *(include once created)* | Checking release readiness, running Health Check, or stamping a completed sweep |
 ```

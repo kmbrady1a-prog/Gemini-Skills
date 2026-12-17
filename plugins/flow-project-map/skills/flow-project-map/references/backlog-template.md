@@ -7,6 +7,7 @@
 ## Generation Rules
 
 1. **Collect open items** across these sources:
+   - Live readiness evaluation of `docs/FLOW_STATUS.md` (via [readiness-ledger.md](readiness-ledger.md): committed + dirty + untracked + rebased diffs + `ProjectProfile`)
    - Unchecked slices (`[ ]`) in `docs/specs/*-requirements.md`
    - Open `REF-` deferrals in `docs/audit-history.md`
    - Open `SEC-` deferrals (with optional `reviewDate`) in `docs/security-history.md`
@@ -14,15 +15,21 @@
    - Repeated lesson groups in `docs/lessons.md` (`2+` saved lessons sharing the same `category` **and** `escapedPast`, with no matching rule added yet)
    - Unconfirmed **ready version** (`ready-*` local tag with no `live-*` tag on its commit per `plugins/flow-spec-check/rules/reliability-loop.md` § Release tags; newer `ready-*` supersedes older ones in reminders)
 2. **One line per open item**, linking to its source ID and file path: `- [<sourceId>](<sourceFile>) — <plain-language summary> *(optional: review by YYYY-MM-DD)*`.
-3. **Strict fixed order (`①` through `⑥`)**—omit empty buckets only if desired, or write `*(None)*`:
+3. **Strict fixed order** (`## Readiness Summary` at top whenever any `ReleaseBlocker` is unready or any `MilestoneTracked` gate is `Failed`/overdue, followed by `①` through `⑥`—keeping `② Unfinished Slice` strictly for `[ ]` spec slices)—omit empty buckets only if desired, or write `*(None)*`:
 
 ```markdown
 # Project To-Do View (`docs/BACKLOG.md`)
 
-> *Auto-generated from project specs, audit/security logs, lessons, and version tags. Do not hand-edit; edit the linked source file and re-run `/flow-project-map` (Mode 3) to refresh.*
+> *Auto-generated from project specs, readiness ledger, audit/security logs, lessons, and version tags. Do not hand-edit; edit the linked source file and re-run `/flow-project-map` (Mode 3) to refresh.*
 
-## ① Urgent & Overdue *(Overdue security/review dates or unconfirmed ready version)*
+## Readiness Summary *(Shown when any ReleaseBlocker is Ready/Never run/Needs re-check/Blocked or REF/SPEC is Blocked/overdue)*
+| Gate | Plain Status | Reason / Next Action |
+| :--- | :--- | :--- |
+| `SEC` / `QA` / `MAP` / `REF` / `SPEC` | `<Ready \| Never run \| Needs re-check \| Blocked (open findings) \| Accepted risk>` | `<e.g., Run /flow-security-audit Mode 3 — auth.ts changed>` |
+
+## ① Urgent & Overdue *(Failed/stale SEC items, overdue review dates, or unconfirmed ready version)*
 - [`SEC-001`](docs/security-history.md) — <Summary> *(Review due: YYYY-MM-DD)*
+- [`SEC`](docs/FLOW_STATUS.md) — <Needs re-check / Blocked (open findings) summary>
 - `ready-YYYY-MM-DD` — never confirmed live; say *it's live* if it went out
 
 ## ② Unfinished Slice *(Partially delivered `[ ]` slices)*
