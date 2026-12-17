@@ -46,7 +46,7 @@
     <section class="hero">
       <div class="container hero-inner">
         <h1>Build fast with AI, curb the slop, and save your tokens</h1>
-        <p class="hero-lead">Nine <code>/flow-*</code> skills, Shared Front Doors, and cache-smart global rules keep rapid prototyping maintainable while cutting token waste and API costs.</p>
+        <p class="hero-lead">Nine <code>/flow-*</code> skills (installed as a set), Shared Front Doors, and cache-smart global rules keep rapid prototyping maintainable while cutting token waste and API costs.</p>
         <a class="btn-primary" href="#process">Explore the workflow</a>
 
         <div class="workbench" aria-label="Interactive 4-stage development workbench">
@@ -234,7 +234,7 @@
           <div class="workbench-body" id="process-stage-panel" role="tabpanel"></div>
         </div>
 
-        <h3 style="margin-top: 2.75rem;">The nine <code>/flow-*</code> skills and three imported plugins</h3>
+        <h3 style="margin-top: 2.75rem;">The nine <code>/flow-*</code> skills (installed as a set) and three imported plugins</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -296,12 +296,12 @@
           </div>
           <div>
             <h3>Prototype to production Day-2 checklist</h3>
-            <p class="muted">Before opening an app to real users, document a 1-page <code>docs/RUNBOOK.md</code> alongside Git restore tags (<code>pre-refactor-*</code>, <code>pre-security-*</code>):</p>
+            <p class="muted">Before opening an app to real users, run <code>/flow-qa</code> Mode 4 (Release Check) to generate <code>docs/RUNBOOK.md</code> and <code>docs/CHANGELOG.md</code> alongside local <code>ready-*</code> / <code>live-*</code> release tags and <code>pre-*</code> audit tags:</p>
             <ul>
-              <li><strong>Dev vs. prod isolation:</strong> Explicit commands and env flags preventing experiments from touching live data.</li>
-              <li><strong>Crash and error visibility:</strong> Error boundary and structured logging active in production.</li>
-              <li><strong>Pre-migration backups and deploy order:</strong> Snapshot live data first, then deploy rules/indexes, backend, client, and 5-minute smoke test.</li>
-              <li><strong>Decision memory:</strong> Track accepted trade-offs in <code>docs/audit-history.md</code> and <code>docs/security-history.md</code>.</li>
+              <li><strong>Dev vs. prod isolation:</strong> Live config key names verified locally (values never printed) so experiments never touch live data.</li>
+              <li><strong>Crash and error visibility:</strong> PII-scrubbed error boundary and crash logging active (paid services require explicit approval).</li>
+              <li><strong>Pre-migration backups and deploy order:</strong> Snapshot live data first, then deploy rules/indexes, backend, client, smoke test, and confirm <code>"it's live"</code>.</li>
+              <li><strong>Decision memory &amp; lessons:</strong> Track deferrals in <code>docs/audit-history.md</code>, <code>docs/security-history.md</code>, <code>docs/BACKLOG.md</code>, and escaped-bug rules in <code>docs/lessons.md</code>.</li>
             </ul>
           </div>
         </div>

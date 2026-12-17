@@ -1,6 +1,6 @@
 # Layer 2 Overlay: Android, Flutter, Dart & SQLite Security
 
-Load this overlay alongside `universal-redteam-lenses.md` whenever `pubspec.yaml` or `android/` is present.
+Load this overlay alongside `universal-redteam-lenses.md` whenever `pubspec.yaml` or `android/` is present. Also serves as the embedded Mode 3 attacker checklist for Android/Flutter risk-zone diffs (slice by §1 Storage/SQLite, §2 Manifest/IPC, §3 Biometrics/Auth, §4 Release/Logs).
 
 ---
 

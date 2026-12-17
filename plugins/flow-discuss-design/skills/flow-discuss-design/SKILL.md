@@ -42,22 +42,19 @@ Before asking domain questions, quietly inspect the active workspace using read-
 2. **Scan for existing specs & docs**:
    - Check `docs/specs/*-requirements.md` as well as common Markdown docs (`SPEC.md`, `DESIGN.md`, `REQUIREMENTS.md`, `docs/*.md`, or any file the user mentions).
    - **Structured specs found (`docs/specs/*-requirements.md`)**: Read them to ensure cross-spec consistency (tech stack, terminology, entities). If the user's intent is ambiguous, summarize the existing spec(s) briefly in chat and use `ask_question` to choose between **Revise existing spec** (loading it onto the Board with immutable IDs) vs. **Create new feature spec** (using a short ID prefix like `AUTH-REQ-01` per [spec-template.md](references/spec-template.md)).
-   - **Legacy unstructured `.md` specs found**: Summarize what was found in chat and use `ask_question` to offer two clear choices:
+   - **Legacy unstructured `.md` specs found**: Summarize in chat and offer via `ask_question`:
      1. **Reference Only**: Keep the legacy `.md` untouched as background context.
-     2. **One-Time Import, Audit & Rebuild**: Parse the legacy `.md` onto the live Requirements Board—drafting candidate `REQ-*`/`NFR-*` items, cross-checking against existing code (flagging *already built* vs. *unbuilt* vs. *doc/code mismatches*), and pulling vague or conflicting points into **Open Questions** for cleanup before saving to `docs/specs/<slug>-requirements.md`.
+     2. **One-Time Import, Audit & Rebuild**: Import, cross-check vs code, and pull vague/conflicting points into **Open Questions** per [spec-template.md](references/spec-template.md).
 
 ---
 
 ## Step 2: Initialize & Maintain the Live Requirements Board
 
-Read [board-template.md](references/board-template.md) and create the visible **Requirements Board** artifact on your first turn after discovery (with `UserFacing: true`, `RequestFeedback: false`).
+Read [board-template.md](references/board-template.md) and create the **Requirements Board** artifact after discovery (`UserFacing: true`, `RequestFeedback: false`), following its maintenance rules:
 
-- **Adaptive 2-Pace Discovery Mode (`REQ-16`)**: Offer **Quick Outline** (~2–3 turns capturing core goal, rough screen/feature list, `Now / Next / Later` slices, and compact inline `Key Entities & Rules`) alongside **Deep Spec** (full 5-bucket interview). Default smoothly to Quick Outline when the user pitches an iterative build-and-tweak workflow, while letting the user switch depth or wrap up early at any time.
-- **Vertical Slices & Inline `Key Entities & Rules` (`REQ-17`)**: Organize workflows and user journeys into **`Now (Slice 1 — MVP)`**, **`Next (Slice 2)`**, and **`Later`** with `[ ]`/`[x]` completion checkboxes and **Given / When / Then** scenarios, plus a compact inline **`Key Entities & Rules`** block (entity names, required/nullable flags, max lengths, enums, state rules)—never a separate `data-model.md` file.
-- Update the Board dynamically as decisions, assumptions, best practices, and research outcomes emerge—enforcing **Zero Silent Product Additions (`REQ-21`)**: any agent-inferred unstated *product behavior* goes strictly into `Unconfirmed Assumptions` or `Open Questions` (never silently into locked `REQ-*`), while proactively supplied engineering best practices remain explicitly tagged as `Stewarded Best Practices` with a 1-line *Why*.
-- Include **Mermaid diagrams** (flowcharts, state transitions, sequence diagrams, entity relationships) on the Board whenever visual flows make logic or structure easier to verify than text alone.
-- **Just-in-Time Visual Mockups (Zero `scratch/` Spikes)**: Offer an interactive visual mockup via `generative_ui` (falling back cleanly to Mermaid diagrams or ASCII wireframes on the Requirements Board if `generative_ui` is unavailable or errors) **only** when visual look, layout, or UI hierarchy is the active design decision—never upfront during initial scoping or for non-visual backend/API/architecture decisions. Remember a user's decline for the rest of the session (do not re-offer unless asked), persist chosen layout decisions to the Requirements Board and exported spec, and keep `scratch/` code spikes prohibited (route technical feasibility spikes to `/flow-research-resolve` or `/flow-plan`).
-- **Do not repeat the full Board in chat**; briefly note what updated on the Board, give full plain-language context + a mirrored question summary in chat, and ask your next round of questions via `ask_question`.
+- **Adaptive 2-Pace Discovery (`REQ-16`)**: Offer **Quick Outline** (~2–3 turns: goal, rough screens/features, `Now / Next / Later` slices, compact inline `Key Entities & Rules`) alongside **Deep Spec** (5 buckets), defaulting to Quick Outline for iterative pitches while letting users switch or wrap up anytime.
+- **Vertical Slices & Inline `Key Entities & Rules` (`REQ-17`)**: Group journeys into **`Now (Slice 1 — MVP)`**, **`Next (Slice 2)`**, and **`Later`** with `[ ]`/`[x]`, **Given / When / Then** scenarios, and inline **`Key Entities & Rules`** (never a separate `data-model.md`).
+- **Dynamic Updates & Mockups**: Update the Board as decisions emerge (Mermaid diagrams where helpful; **Zero Silent Product Additions (`REQ-21`)** and **Just-in-Time Visual Mockups / zero `scratch/` spikes** per [board-template.md](references/board-template.md); route technical feasibility spikes to `/flow-research-resolve`'s **`"Try it safely first"`** path). Do not repeat the full Board in chat; summarize updates + mirrored questions above `ask_question`.
 
 ---
 
@@ -66,18 +63,16 @@ Read [board-template.md](references/board-template.md) and create the visible **
 Conduct an adaptive back-and-forth interview following two core roles simultaneously:
 
 ### A. Plain-Language Facilitator (Product, UX & Scope Choices)
-- **Assume the user may NOT be an experienced programmer.** Avoid raw engineering jargon when an everyday outcome question works instead (e.g., ask about user roles, offline access, budget, or privacy expectations rather than *"RBAC vs. ABAC"* or *"optimistic concurrency"*).
-- Frame trade-offs in **practical real-world consequences** (usability, speed, cost, offline behavior, simplicity, maintenance).
-- Stay **neutral** on product, UX, and scope decisions—present clear options and implications, and let the user choose.
+- **Assume the user may NOT be an experienced programmer.** Avoid raw jargon; frame trade-offs in practical consequences (usability, speed, cost, offline behavior, simplicity, maintenance) and stay **neutral** on product/UX choices.
 - **Interactive Clickable Questioning (`ask_question`)**:
-  - **Full Chat Explanation + Mirrored Summary**: Present full plain-language context/trade-offs AND a concise mirrored summary of the questions in chat right above the clickable `ask_question` cards so the transcript stays readable both before and after clicking.
-  - **Adaptive Batching (1–4 Cards per Turn)**: Send **1–4 clickable questions** per turn in a single `ask_question` call; drop to **1 clickable question** whenever a single foundational decision gates downstream questions (never an overwhelming wall of 8–9 questions).
-  - **Option Hygiene**: Use crisp, unnumbered option labels; never manually add `"Other"` (Antigravity's UI adds numbering and `"Other"` automatically). Prefix `(Recommended)` on the first option *only* for clear engineering/best-practice winners while staying neutral on pure product/UX choices. Set `is_multi_select: true` where multiple choices apply. Fall back to plain text *only* for truly open-ended prompts with no sensible preset options (e.g., an initial blank app pitch).
-- **Breadth-first ordering** (so stopping early still leaves a coherent foundation):
-  1. Problem boundary, **context-gated Pre-Build Sanity & Blast-Radius Filter (`REQ-19`)** *(Greenfield: if not already answered in the pitch, check (a) does something already do this, (b) what happens when it is wrong, and (c) who looks after it; Existing-Repo: skip build-vs-buy & maintenance and ask error blast-radius **only** when non-trivial—data mutation, payments, auth, outbound comms, or calculations, skipping cosmetic/copy tweaks; translate high blast-radius into concrete verification, preview/dry-run, undo, or confirmation `NFR-*` items)*, **3-line User Profile (`REQ-21`)** *(who they are, what they already know/use, what they care about most—brief on internal/dev tools)*, Parking Lot / non-goals, **Anti-Goals** *(UX/quality failure modes, allowing `None identified`)*, and **`Hard Boundaries & Confirmation Gates` (`REQ-20`)** *(testable **Never** limits across `Never touch`, `Never send`, `Never store/upload`, `Never cost`, plus context-relevant **Never without my yes** triggers—destructive deletes, spending money/paid signups, sending messages as user, publishing live, touching secrets—or `None beyond universal security defaults`)*
-  2. Core user workflows & UX states (happy path, empty, loading, error) + **Scope-Triage Heuristic (`REQ-21`)** *(whenever `Now (Slice 1 — MVP)` exceeds ~5 distinct items, offer: "If Slice 1 did only this, would you still use it next week?" to move non-essentials to `Next` / `Later`)*
+  - Present plain-language context/trade-offs + a concise mirrored question summary in chat above the cards.
+  - Send **1–4** questions per `ask_question` call (drop to **1** when a foundational decision gates downstream questions).
+  - Use crisp unnumbered labels; never add `"Other"`. Prefix `(Recommended)` first only for clear engineering winners (neutral on UX/product choices). Set `is_multi_select: true` where multiple apply; plain text *only* when open-ended.
+- **Breadth-first ordering** (stopping early still leaves a coherent foundation):
+  1. Problem boundary, **Pre-Build Sanity & Blast-Radius Filter (`REQ-19`)**, **3-line User Profile (`REQ-21`)**, Parking Lot/non-goals, **Anti-Goals**, and **`Hard Boundaries & Confirmation Gates` (`REQ-20`: Never / Never without my yes)** per [board-template.md](references/board-template.md)
+  2. Core workflows & UX states (happy, empty, loading, error) + **Scope-Triage Heuristic (`REQ-21`)** per [board-template.md](references/board-template.md)
   3. Domain entities, data ownership & lifecycle
-  4. System constraints, external integrations & platform targets
+  4. System constraints, external integrations & platform targets; ask **once per project** inside existing discovery (skip if already recorded in existing specs/`GEMINI.md`, no extra card): *"Will this ever need other languages or regions?"* (record answer; if yes, add the single-source text NFR in [spec-template.md](references/spec-template.md))
   5. Edge cases, failure recovery & state conflicts
 
 ### B. Proactive Technical Steward (Engineering Best Practices & Stack)
@@ -88,7 +83,7 @@ Conduct an adaptive back-and-forth interview following two core roles simultaneo
   - Clean, maintainable architecture
 - Tag each agent-supplied item with a one-sentence plain-English *"Why"* on the Board so the user understands its value and can question it if desired.
 - **Tech Stack Direction (Greenfield / Undecided)**: Recommend a practical, modern tech stack and platform direction matched to the user's goals, target devices, and budget (plus any relevant installed ecosystem tools like Firebase when appropriate), explained in plain English so `/flow-plan` inherits clear architectural direction.
-- **Stack-Aware Guardrails & Project Overrides (3-Layer Alignment)**: Once the target platform/stack is chosen (e.g., Web frontend, Phone/Mobile app, Dual Web + Mobile, or Backend/CLI), review the active universal Architectural Guardrails (`flow-refactor-audit/rules/AGENTS.md`) against that stack—without duplicating the universal laws—and surface any stack-specific NFRs or intentional project overrides on the Board (e.g., `DebugScreenId` + Settings toggle behavior, mobile offline-first/lifecycle/safe-area rules, web responsive/a11y/bundle-secret rules, or explicit exemptions like skipping debug markers on public marketing pages).
+- **Stack-Aware Guardrails & Project Overrides (3-Layer Alignment)**: Once the target platform/stack is chosen (e.g., Web frontend, Phone/Mobile app, Dual Web + Mobile, or Backend/CLI), review the active universal Architectural Guardrails (`flow-refactor-audit/rules/AGENTS.md`) against that stack—without duplicating the universal laws—and surface any stack-specific NFRs or intentional project overrides on the Board (e.g., dev-only `DebugScreenId`—with Settings toggle opt-in only for production-style beta builds—mobile offline-first/lifecycle/safe-area rules, web responsive/a11y/bundle-secret rules, or explicit exemptions like skipping debug markers on public marketing pages).
 
 ### C. User-Controlled Outside-World, Domain, Cost & Licensing Research
 Whenever accurate requirements depend on **non-programming outside-world knowledge** (e.g., recipe nutrition math, unit conversions, financial/tax formulas, industry standards) or **third-party datasets/APIs**:
@@ -101,12 +96,12 @@ Whenever accurate requirements depend on **non-programming outside-world knowled
 
 ## Step 4: Proactive Readiness Check & User Control
 
-- **Active-Slice 10-Category Ambiguity Readiness Scan (`REQ-18`)**: Before proposing readiness, quietly scan the active **`Now`** slice across 10 categories (Scope, Data Model, UX States, NFRs, Integrations, Edge Cases, Constraints, Terminology, Completion Signals, Vague Adjectives). Surface only high-impact gaps blocking the active slice, leaving `Next` / `Later` slices lightweight until reached.
+- **Active-Slice 10-Category Ambiguity Readiness Scan (`REQ-18`)**: Before proposing readiness, run the 10-category scan on `Now` per [board-template.md](references/board-template.md) (leave `Next`/`Later` lightweight).
 - **Suggest readiness when core buckets are solid**: Once the 5 breadth-first buckets in Step 3A (or the Quick Outline core) have clear coverage, proactively let the user know in chat that the core specification looks ready to wrap up:
   - Explicitly call out any remaining **Open Questions**, **Unconfirmed Assumptions**, or **Pending Research** items still on the Board, and mention 1–2 optional deeper areas if they want to discuss further.
   - Present a clickable `ask_question` card offering: **Export spec now**, **Resolve open/pending items first**, or **More to discuss**.
 - **Full user override**:
-  - If the user chooses **More to discuss**, pause quietly with a brief plain-chat prompt (no `ask_question` cards, zero spec/code edits), wait for their free-text reply, discuss freely, and then return to the Readiness Check (or continue interviewing / exit cleanly if requested).
+  - If the user chooses **More to discuss**, follow the `"More to discuss"` pause in `plugins/flow-research-resolve/rules/AGENTS.md`, then return to the Readiness Check (or continue interviewing / exit cleanly if requested).
   - If the user asks to wrap up earlier at any point, honor that immediately without forcing extra rounds.
 
 ---
@@ -120,7 +115,7 @@ Once the user signs off to finalize/export:
    - Include verifiable **Acceptance Criteria** for every `REQ-*` and `NFR-*`.
    - Preserve any remaining **Open Questions**, **Unconfirmed Assumptions**, and **Pending Research** items verbatim in Section 7—never drop them or invent unapproved answers.
    - If revising an existing structured spec, keep all existing IDs **immutable** (never renumber; mark removed items *Deprecated / Superseded*; check ripple effects against existing requirements and code; append to **Revision History**).
-   - If finishing a **Legacy Markdown Import**, record the source file in **Revision History** and ask the user via `ask_question` how to handle the superseded `.md` file: **Move superseded `.md` to `docs/specs/archive/`**, **Add pointer banner to original file** (`> Superseded by docs/specs/<slug>-requirements.md`), or **Leave untouched** (never silently delete original files).
+   - For a **Legacy Markdown Import**, record the source in **Revision History** and ask via `ask_question` how to handle the original `.md` per [spec-template.md](references/spec-template.md) (archive, pointer banner, or leave untouched—never silently delete).
 3. Provide a clickable link to the saved `docs/specs/<slug>-requirements.md` file, remind the user about `docs/PROJECT_MAP.md` Smart Doc Index + `GEMINI.md` (Layer 3) override sync when `docs/PROJECT_MAP.md` exists, and end with this harmonized closing block:
    - **Next Steps**: Run **`/flow-plan`** to plan & build Slice 1 (or **`/flow-spec-check`** Mode 1 to Goldfish stress-test the spec first, and **`/flow-security-audit`** Mode 1 if handling auth, sensitive data, or external APIs).
    - **Session Hygiene**: *Tip: run `/compact keep docs/specs/<slug>-requirements.md and key decisions` (CLI) or start `/flow-spec-check` / `/flow-plan` in a fresh chat referencing `@docs/specs/<slug>-requirements.md`.*

@@ -182,8 +182,8 @@ stateDiagram-v2
 
 ### Iterative Vertical Slices (`Now / Next / Later`)
 
-- **`Now (Slice 1 — Lean Foundation)`**: *trim first, then add the safety net*
-  - [ ] **`REL-REQ-11` — Single-source protocol text (D5 + D3)**: Repeated protocol blocks live once, and skills reference them in one line:
+- **`Now (Slice 1 — Lean Foundation)`**: *trim first, then add the safety net* — *(Verified complete 2026-12-17: `validate-suite.ps1 -CheckGlobalParity` 0 issues; `smoke_wave1b.sh` exit 0; GREEN `S6`–`S9` `2/2`)*
+  - [x] **`REL-REQ-11` — Single-source protocol text (D5 + D3)**: Repeated protocol blocks live once, and skills reference them in one line:
     - The "More to discuss" pause behavior, the 4-Point Check and the Artifact-Only Plan Mode hand-off use the always-on Plan Approval Gate rule (`flow-research-resolve/rules/AGENTS.md`) as their canonical source.
     - The **Slice #0 checklist** items have one canonical source, `flow-refactor-audit/rules/day-0-greenfield.md`, which loads on demand at bootstrap from any skill. `flow-project-map/references/slice-0-checklist.md` keeps only stack-specific how-to notes that point to the rule without restating items. `flow-plan/references/plan-template.md` §1 references the rule, and its "zero dependencies on other plugins" claim is updated to name this rule dependency.
     - README and `docs/install.html` state that the `/flow-*` suite is installed as a set.
@@ -191,11 +191,11 @@ stateDiagram-v2
     - **Given** the repo after Slice 1, **When** `plugins/flow-*/**` is searched, **Then** "More to discuss" pause behavior is fully defined in exactly one file and every other mention is a one-line reference.
     - **Given** the repo after Slice 1, **When** Slice #0 items are searched in `plugins/flow-*/**`, **Then** the checklist items exist only in `day-0-greenfield.md`.
     - **Given** a skill referencing a missing rule file, **When** `validate-suite.ps1` runs, **Then** it fails and names the reference.
-  - [ ] **`REL-REQ-12` — Reliability-loop rule home**: Create `plugins/flow-spec-check/rules/reliability-loop.md` (`trigger: model_decision`, with a description). It holds the canonical **checkpoint recipe**, **save-guard spec**, **change table format**, **risk-zone list**, **lesson card** and **small-and-safe test**. Skills reference it instead of restating recipes. Its single description (≤ 180 characters) must make it load at Approve, close-out, revert and lesson time.
+  - [x] **`REL-REQ-12` — Reliability-loop rule home**: Create `plugins/flow-spec-check/rules/reliability-loop.md` (`trigger: model_decision`, with a description). It holds the canonical **checkpoint recipe**, **save-guard spec**, **change table format**, **risk-zone list**, **lesson card** and **small-and-safe test**. Skills reference it instead of restating recipes. Its single description (≤ 180 characters) must make it load at Approve, close-out, revert and lesson time.
     - **Given** the new file, **When** `validate-suite.ps1` runs, **Then** its frontmatter and caps pass.
     - **Given** any skill that uses a recipe, **When** it is inspected, **Then** it references the rule file and does not duplicate the recipe.
     - **Given** a fresh chat reaching Approve, close-out, a revert request or a lesson, **When** the pressure scenario runs (REL-NFR-05), **Then** the agent loads `reliability-loop.md`.
-  - [ ] **`REL-REQ-13` — Small & safe gate (D6)**: In the Plan Approval Gate rule, replace the 6-item "Skip Gate For" list and `/flow-plan`'s "≤ 2 cumulative distinct already-touched non-Front-Door slice files" micro-tweak rule with one test. The full plan is skipped **only** for read-only work, re-running checks, changes already approved, or **small & safe** edits (≤ 2 files, no risk zone, no Shared Front Door, no data-structure change, no logic or state change).
+  - [x] **`REL-REQ-13` — Small & safe gate (D6)**: In the Plan Approval Gate rule, replace the 6-item "Skip Gate For" list and `/flow-plan`'s "≤ 2 cumulative distinct already-touched non-Front-Door slice files" micro-tweak rule with one test. The full plan is skipped **only** for read-only work, re-running checks, changes already approved, or **small & safe** edits (≤ 2 files, no risk zone, no Shared Front Door, no data-structure change, no logic or state change).
     - A one-line risk-zone summary lives inside the always-on gate rule itself, so the test works even when `reliability-loop.md` isn't loaded.
     - If an edit outgrows small & safe mid-flow, the agent stops and presents the plan.
     - Already-approved work (a `/flow-debug` confirmed fix, tweaks inside an Approved `/flow-plan` cycle) keeps its existing limits.
@@ -205,7 +205,7 @@ stateDiagram-v2
     - **Given** a 2-file change that alters a calculation, outside an approved cycle, **When** the gate is evaluated, **Then** the full plan is required.
     - **Given** a small & safe edit that grows to a third file, **When** this is detected, **Then** editing stops and the plan is presented.
     - **Given** the always-on gate rule, **When** it is read, **Then** its exception logic is a single sentence and the rule stays within its line cap.
-  - [ ] **`REL-REQ-01` — Shared checkpoint recipe (G1a)**: `/flow-plan`, `/flow-debug`, `/flow-refactor-audit` and `/flow-security-audit` follow the REL-REQ-12 recipe:
+  - [x] **`REL-REQ-01` — Shared checkpoint recipe (G1a)**: `/flow-plan`, `/flow-debug`, `/flow-refactor-audit` and `/flow-security-audit` follow the REL-REQ-12 recipe:
     - A **before snapshot** is taken on the **first** Approve or Apply fix click of a cycle (later clicks in the same cycle reuse it), and the plan or diagnosis text says so. Small & safe edits also take one silently when Git exists. Untracked files over 50 MB are left out and named.
     - Before editing a git-ignored file (for example `.env`), the agent copies it to `.git/flow-backup/<id>/` so a revert can restore it.
     - A **working checkpoint** is created through the existing `/flow-plan` close-out option, relabeled (for example "Update spec & save working checkpoint"), **only when checks are green**; otherwise the failing checks are explained and the option is not offered. Clicking it runs the build, then creates the commit (the save guard runs), and only after the commit succeeds marks the spec `[x]`. If the build or guard fails, the spec is left unchanged, the failing check is named, and the cycle returns to Building.
@@ -226,7 +226,7 @@ stateDiagram-v2
     - **Given** no Git and the user declines Git setup, **When** the fix is applied, **Then** no snapshot is taken and the diagnosis says undo is limited to the agent's own edits.
     - **Given** a mid-build cancel in `/flow-plan`, **When** the user says "revert", **Then** the same preview is shown before any file changes.
     - **Given** any of these flows, **When** cards are counted per REL-NFR-02, **Then** this requirement adds none.
-  - [ ] **`REL-REQ-02` — Local save guard (G1b)**: The Slice #0 checklist installs a zero-dependency save guard: a versioned script (for example `scripts/save-guard.sh`) installed inside marker comments into the project's **active** hooks path (`.git/hooks`, Husky's `.husky/`, lefthook's config, or `core.hooksPath`).
+  - [x] **`REL-REQ-02` — Local save guard (G1b)**: The Slice #0 checklist installs a zero-dependency save guard: a versioned script (for example `scripts/save-guard.sh`) installed inside marker comments into the project's **active** hooks path (`.git/hooks`, Husky's `.husky/`, lefthook's config, or `core.hooksPath`).
     - It runs the project's own scripts (`package.json` scripts or the stack equivalent, recorded at Slice #0): **map freshness → lint → type check → tests**, fastest first. It stops at the first failure and prints plain progress lines. If the map check is already part of the lint or test script, it doesn't run twice.
     - The **build** runs at the close-out click (REL-REQ-01) and in the release check (REL-REQ-24), not on every save, so ordinary saves stay fast. *(v1.3)*
     - A failing check blocks the save and is named in plain language. `N/A` means no script is configured for that check. A configured check that cannot run (for example `node` missing from a GUI Git client's PATH) is a **failure**, with a plain cause.
@@ -242,15 +242,15 @@ stateDiagram-v2
     - **Given** a project with no test script, **When** the guard runs, **Then** the test step reports `N/A`.
     - **Given** a re-cloned project without the guard, **When** the health check runs, **Then** the missing guard is reported.
 
-  - [ ] **`REL-REQ-15` — Trim low-value gates (v1.1, review gap G8 sub-item)**:
+  - [x] **`REL-REQ-15` — Trim low-value gates (v1.1, review gap G8 sub-item)**:
     - `/flow-plan`'s close-out card drops from 4 to 3 options; "Run `/flow-spec-check` Mode 2" becomes a one-line text tip, since risky changes are now auto-reviewed (REL-REQ-03).
     - `/flow-qa`'s "Approve & Run QA" preview card appears **only when the run creates or deletes data** (seeding, cleanup, writes); read-only runs show the journey table as text and proceed.
     - Together with the lesson card (REL-REQ-06), no typical flow gains a card except the lesson paths (REL-NFR-02).
     - **Given** a close-out, **When** the card is shown, **Then** it has 3 options and Mode 2 appears as a tip.
     - **Given** a read-only `/flow-qa` run, **When** journeys are planned, **Then** no preview card appears; **Given** a run that seeds data, **Then** the preview card appears.
 
-- **`Next (Slice 2 — Prove & Review)`**:
-  - [ ] **`REL-REQ-03` — Change review & risk-zone auto-review (G8)**:
+- **`Next (Slice 2 — Prove & Review)`**: *(Verified complete 2026-12-17: `validate-suite.ps1 -CheckGlobalParity` 0 issues; single-source greps; GREEN `S10`–`S11` `2/2`)*
+  - [x] **`REL-REQ-03` — Change review & risk-zone auto-review (G8)**:
     - `/flow-plan` and `/flow-debug` close-outs show a plain-language **change table** (file → what changed → risk level), diffed against the before snapshot (untracked files included), and highlight the single riskiest change.
     - When the diff touches a **risk zone** (matched by path and diff keywords), `/flow-spec-check` Mode 3 (Doubt Diff) runs **automatically** in an embedded form before the close-out options. Its findings go into the close-out summary instead of its own card.
     - **Reducing shared blind spots (v1.1, revised v1.3)**: the reviewer (a) receives a risk-zone attacker checklist drawn from `/flow-security-audit`'s existing red-team lenses and stack overlays (no new checklist files), plus only the diff and contract (Mode 3 already strips builder reasoning); (b) runs on the session model or a stronger tier (`inherit` or higher), never a weaker one. ~~(c) optionally adds an other-model-family review when a cross-model plugin is installed~~ *(removed v1.3: no such plugin exists; YAGNI)*.
@@ -260,7 +260,7 @@ stateDiagram-v2
     - **Given** a diff adding a user-deletion call outside any risk-zone path, **When** close-out runs, **Then** Mode 3 runs (keyword match).
     - **Given** an open `Valid + Actionable` finding, **When** the close-out card is shown, **Then** it is the only card, the plain working-checkpoint option is absent, and it offers fixing or accepting the trade-off.
     - **Given** a risk-zone review, **When** the reviewer starts, **Then** it receives only the diff, the contract and the matching attacker checklist, on `inherit` or a stronger tier.
-  - [ ] **`REL-REQ-04` — Acceptance tests first (G6)**:
+  - [x] **`REL-REQ-04` — Acceptance tests first (G6)**:
     - For logic and data requirements (calculations, saving and loading, permissions, state rules), the `/flow-plan` plan orders one acceptance test per REQ, derived from its Given/When/Then, **before** the implementation step. The test must be observed failing before code is written.
     - Visual UI criteria keep the existing "automated checks + user visual confirmation" path.
     - Zero-spec cycles list 1–3 acceptance checks derived from the plan goal, visible at Approve.
@@ -270,7 +270,7 @@ stateDiagram-v2
     - **Given** an acceptance test modified after the `tests-red` ref was recorded, **When** close-out runs, **Then** the change table flags it with a reason.
     - **Given** a zero-spec cycle, **When** the plan is presented, **Then** it lists 1–3 acceptance checks.
     - **Given** no test runner and the setup item removed, **When** close-out runs, **Then** the acceptance checks show "not automated".
-  - [ ] **`REL-REQ-05` — "Done means…" list (G6)**: The `GEMINI.md` template in `flow-project-map` gains a ~6-line, plain-language, user-editable **Done means…** block seeded from the Standing Definition of Done:
+  - [x] **`REL-REQ-05` — "Done means…" list (G6)**: The `GEMINI.md` template in `flow-project-map` gains a ~6-line, plain-language, user-editable **Done means…** block seeded from the Standing Definition of Done:
     - checks green through the save guard
     - acceptance tests pass
     - no suppressions or stubs
@@ -282,24 +282,24 @@ stateDiagram-v2
     - **Given** `/flow-project-map` setup on a new project, **When** `GEMINI.md` is written, **Then** it contains the block and stays ≤ 120 lines.
     - **Given** a close-out, **When** the summary is shown, **Then** each Done item has a status with evidence.
 
-  - [ ] **`REL-REQ-20` — Readiness: "so that" and assumed acceptance checks (v1.1, scorecard area 2)**:
+  - [x] **`REL-REQ-20` — Readiness: "so that" and assumed acceptance checks (v1.1, scorecard area 2)**:
     - The `/flow-discuss-design` spec template gains an optional **"so that \<benefit\>"** clause per requirement.
     - When an in-scope requirement has no testable acceptance criteria, `/flow-plan` lists **"Assumed acceptance checks"** for it in the plan, seen and correctable at Approve. No card.
     - **Given** a requirement without acceptance criteria, **When** the plan is presented, **Then** it shows assumed checks for that requirement.
     - **Given** the `/flow-discuss-design` spec template, **When** a requirement is drafted, **Then** an optional "so that" clause is available.
-  - [ ] **`REL-REQ-21` — Test mix guidance (v1.1, scorecard area 8)**:
+  - [x] **`REL-REQ-21` — Test mix guidance (v1.1, scorecard area 8)**:
     - `flow-spec-check/rules/test-quality.md` gains a short rule of thumb: mostly fast logic tests; some saving, loading and permission tests against local emulators; 1–3 click-through tests for the most important journeys only.
     - A `/flow-plan` plan shows a one-line **test mix** (for example "0 logic / 1 data / 4 click-through") only when it is lopsided: 0 logic tests, or more than 3 click-through tests.
     - **Given** a plan with 0 logic tests, **When** it is presented, **Then** it contains the test-mix line; **Given** a balanced plan, **Then** no line appears.
     - **Given** the updated `test-quality.md`, **When** it is read, **Then** it contains the rule of thumb.
-  - [ ] **`REL-REQ-22` — Single-source checks (v1.1, D11)**:
+  - [x] **`REL-REQ-22` — Single-source checks (v1.1, D11)**:
     - Skills that verify map freshness (`/flow-plan`, `/flow-spec-check` Mode 2, `/flow-refactor-audit` Specialist D, `/flow-project-map` Mode 3) **run the project's mechanical check and quote its output** instead of re-verifying by hand. They fall back to a hand path check only when the project has no mechanical check.
     - The suppression and tampering ("cheat") scan has one canonical recipe in the Floor Guard / `reliability-loop.md` rule, referenced by `/flow-debug`, `/flow-spec-check` Mode 2 and the Mode 3 review.
     - **Given** the repo after Slice 2, **When** `plugins/flow-*/**` is searched, **Then** the cheat-scan recipe is defined in one file and the map-check procedure is not restated in the four skills.
     - **Given** a map check run by one of the four skills, **When** it reports, **Then** it quotes the check's actual output.
 
-- **`Next (Slice 3 — Learn & See)`**:
-  - [ ] **`REL-REQ-06` — Lessons loop (G2)**:
+- **`Next (Slice 3 — Learn & See)`**: *(Verified complete 2026-12-17: `validate-suite.ps1 -CheckGlobalParity` 0 issues; card walk; GREEN `S12` `2/2`)*
+  - [x] **`REL-REQ-06` — Lessons loop (G2)**:
     - After a `/flow-debug` fix of an **escaped bug** (see Glossary), a failed `/flow-qa` journey, or a fixed `/flow-security-audit` vulnerability, the skill drafts a one-line lesson (see `Lesson` entity). A bug the agent introduced and fixed in the same session gets a one-line "say *save lesson*" tip instead of a card.
     - It shows the **"Save lesson?" card (Yes / Edit / Skip)**, the spec's single sanctioned new card.
     - Saved lessons go to `docs/lessons.md`, which is registered in the Smart Doc Index as "read when debugging or planning."
@@ -310,7 +310,7 @@ stateDiagram-v2
     - **Given** the user picks Yes or Edit, **When** the flow ends, **Then** the drafted or edited line is appended to `docs/lessons.md`.
     - **Given** the user picks Skip, **When** the flow ends, **Then** `docs/lessons.md` is unchanged.
     - **Given** a 2nd saved lesson with the same category and `escapedPast`, **When** it is saved, **Then** the add-rule tip appears and no extra card is shown.
-  - [ ] **`REL-REQ-09` — One to-do view (G4)**:
+  - [x] **`REL-REQ-09` — One to-do view (G4)**:
     - `/flow-project-map` defines a generated `docs/BACKLOG.md`: one line per open item, each linking to its source ID.
     - Sources: unchecked spec slices; `REF-` deferrals in `audit-history.md`; `SEC-` deferrals and review dates in `security-history.md`; open Prototype Shortcut cleanup triggers; lesson categories with 2+ saved lessons; *(v1.2)* an unconfirmed **ready version** (bucket ①).
     - Items are ordered by the fixed safety-first buckets ①–⑥ (see `BacklogItem`).
@@ -319,11 +319,11 @@ stateDiagram-v2
     - **Given** a `SEC-` item past its review date, **When** `BACKLOG.md` is generated, **Then** it ranks first, and **When** `/flow-plan` next runs (even before regeneration), **Then** its plan header names it.
     - **Given** a health check, **When** `BACKLOG.md` is regenerated, **Then** it lists no item already marked done in its source.
     - **Given** an unfinished slice, a repeated-lesson category, a Next slice, an open Prototype Shortcut and a Later slice, **When** `BACKLOG.md` is generated, **Then** they appear in buckets ②, ③, ④, ⑤ and ⑥ in that order.
-  - [ ] **`REL-REQ-08` — One thing at a time (G5)**: When `/flow-plan` targets a new slice while another slice is partially delivered (`[ ]` with verified sub-items), the plan header names the unfinished slice and suggests finishing or parking it first. No card.
+  - [x] **`REL-REQ-08` — One thing at a time (G5)**: When `/flow-plan` targets a new slice while another slice is partially delivered (`[ ]` with verified sub-items), the plan header names the unfinished slice and suggests finishing or parking it first. No card.
     - **Given** a spec with a partial slice, **When** `/flow-plan` targets a different slice, **Then** the plan header mentions the unfinished slice, suggests finishing or parking it, and no card appears.
 
-- **`Next (Slice 4 — Quality Sweeps)`** *(added v1.1)*:
-  - [ ] **`REL-REQ-16` — Automated accessibility scan (v1.1, honourable mention)**:
+- **`Next (Slice 4 — Quality Sweeps)`** *(added v1.1; verified complete 2026-12-17: `validate-suite.ps1 -CheckGlobalParity` 0 issues; recursive `Settings toggle` grep opt-in only)*:
+  - [x] **`REL-REQ-16` — Automated accessibility scan (v1.1, honourable mention)**:
     - `/flow-qa`'s visual sweep (Mode 3) injects the open-source `axe` checker into each mapped screen (no project install). If a page's security policy (CSP) blocks injection, that screen is reported "not scanned", never passed. When Playwright tests exist (Mode 2), the scan is added there through an `@axe-core` dev dependency approved via the plan gate.
     - **Serious or critical** issues fail QA for that screen and suggest `/flow-debug`. Moderate and minor issues are reported only. Never blocks saving or deploying.
     - The report states that automated checks catch roughly 57% of issues (Deque) and that a clean scan is not full accessibility.
@@ -331,33 +331,33 @@ stateDiagram-v2
     - **Given** only minor issues, **When** the sweep runs, **Then** the screen passes and the issues are listed.
     - **Given** a CSP that blocks injection, **When** the sweep runs, **Then** that screen is reported "not scanned".
     - **Given** any sweep report, **When** it is shown, **Then** it states the ~57% limitation.
-  - [ ] **`REL-REQ-17` — Dependency update & licence check (v1.1, honourable mention)**:
+  - [x] **`REL-REQ-17` — Dependency update & licence check (v1.1, honourable mention)**:
     - `/flow-security-audit`'s pre-launch audit (Mode 3) extends its existing package-audit step with an outdated-package report and a licence check that flags GPL/AGPL and unknown licences in plain language. *(v1.2)* The same check also runs in the **first go-live** release check (REL-REQ-24). It never runs in `/flow-refactor-audit`'s Pit-Stop audit (Mode 2) or in security audit Modes 1–2.
     - The agent never auto-upgrades major versions; upgrades go through `/flow-plan` with the save guard.
     - **Given** a dependency under AGPL, **When** the pre-launch audit runs, **Then** it is flagged with a plain-language explanation of the obligation.
     - **Given** a dependency with an unknown licence, **When** the pre-launch audit runs, **Then** it is flagged.
     - **Given** a package two major versions behind, **When** the pre-launch audit runs, **Then** it appears in the outdated report and nothing is upgraded.
     - **Given** a Pit-Stop audit or a security audit Mode 2 run, **When** it runs, **Then** no outdated-package or licence check runs.
-  - [ ] **`REL-REQ-18` — Performance warnings (v1.1, honourable mention)**:
+  - [x] **`REL-REQ-18` — Performance warnings (v1.1, honourable mention)**:
     - `/flow-qa`'s visual sweep measures each mapped screen on a **production-build preview** (not the dev server) against Google's "good" Core Web Vitals thresholds for LCP (≤ 2.5 s) and CLS (≤ 0.1), explained in plain words. INP needs real user interactions, so it is marked "field-only" and the report points to the host's analytics.
     - Results are **warnings only**: never blocking, never part of the save guard.
     - **Given** a page with LCP of 4 s, **When** the sweep runs, **Then** a plain-language warning appears and QA does not fail for it.
     - **Given** a page with CLS of 0.3, **When** the sweep runs, **Then** a warning appears.
     - **Given** a save, **When** the save guard runs, **Then** no performance check runs.
-  - [ ] **`REL-REQ-19` — Languages & regions (v1.1, honourable mention)**:
+  - [x] **`REL-REQ-19` — Languages & regions (v1.1, honourable mention)**:
     - `/flow-discuss-design` asks **once** per project, inside its existing discovery questions (no extra card): "Will this ever need other languages or regions?"
     - **If yes**: an NFR requires user-facing text to live in one place (never inline). Dates, numbers and currency already go through the shared formatter Front Door.
     - **If no**: nothing is added. The existing shared-formatter rule (`shared-code-buckets.md`) already applies.
     - **Given** a new spec, **When** discovery finishes, **Then** the answer is recorded and, if yes, the matching NFR exists.
     - **Given** a project whose answer is already recorded, **When** a new spec is drafted, **Then** the question is not asked again.
-  - [ ] **`REL-REQ-23` — DebugScreenId in development builds (v1.1, D8)**:
+  - [x] **`REL-REQ-23` — DebugScreenId in development builds (v1.1, D8)**:
     - `flow-refactor-audit/rules/ui-screens-and-debug-ids.md` changes from "visibility controlled by a Settings toggle" to **shown in development builds only and automatically hidden in production**. A Settings toggle becomes an opt-in for projects that test on production-style builds (for example mobile beta builds).
     - The `plan-template.md` and Slice #0 references are updated to match.
     - **Given** a production build, **When** any screen renders, **Then** no DebugScreenId overlay or Settings toggle is visible unless the project opted in.
     - **Given** a development build, **When** any screen renders, **Then** its DebugScreenId is visible.
 
-- **`Later (Slice 5 — Release, Live Bugs & Experiments)`**:
-  - [ ] **`REL-REQ-24` — Release check: `/flow-qa` Mode 4 (v1.2, review gap G1c)**:
+- **`Later (Slice 5 — Release, Live Bugs & Experiments)`**: *(Verified complete 2026-12-17: `validate-suite.ps1 -CheckGlobalParity` 0 issues; `smoke_wave5.sh` exit 0; GREEN `S13`–`S15` `2/2`)*
+  - [x] **`REL-REQ-24` — Release check: `/flow-qa` Mode 4 (v1.2, review gap G1c)**:
     - **Trigger**: the user asks for a release check or mentions deploying, going live or publishing. These words are added to `/flow-qa`'s deterministic routing list and its description (≤ 280 characters). No new card; the existing mode card still appears only when routing is ambiguous.
     - **Safety**: Mode 4 inspects only local config and repo files and never touches production. Its sweeps run against non-prod targets, consistent with `/flow-qa`'s production hard block. It needs a clean working tree: if work is unsaved, it asks the user (in text) to save a working checkpoint first through the normal close-out.
     - **Checklist** (seeded from the playbook's Graduation Checklist, plain language):
@@ -388,7 +388,7 @@ stateDiagram-v2
     - **Given** an unconfirmed ready version, **When** `/flow-plan` or `/flow-debug` next runs, **Then** its header carries the one-line "never confirmed live" note.
     - **Given** two unconfirmed ready versions, **When** the user says "it's live", **Then** both are listed and the user is asked which one before any tag is placed.
     - **Given** a second release on the same day, **When** its tag is placed, **Then** it gets a `-HHMM` suffix instead of failing or overwriting.
-  - [ ] **`REL-REQ-07` — Safe experiments (G5, fixes D1)**:
+  - [x] **`REL-REQ-07` — Safe experiments (G5, fixes D1)**:
     - `/flow-research-resolve`'s existing readiness card gains **"Try it safely first."**
     - It takes a before snapshot, allows at most **3 attempts in place**, writes findings to the resolution doc, then undoes the experiment with the REL-REQ-01 revert contract (preview first). No branch is created. *(v1.3: replaces the `exp/<slug>` branch, which conflicted with the save guard and let uncommitted edits follow the user between branches.)*
     - The wrap-up option label states the undo ("Save findings & undo experiment").
@@ -398,7 +398,7 @@ stateDiagram-v2
     - **Given** the user picks "Try it safely first", **When** wrap-up completes, **Then** every path the experiment touched matches the snapshot and paths it didn't touch are unchanged.
     - **Given** 3 failed attempts, **When** the budget is reached, **Then** editing stops and findings are written.
     - **Given** wrap-up, **When** the labeled option is picked, **Then** the experiment's edits are undone, and not before.
-  - [ ] **`REL-REQ-10` — Live-app bug path (G7)**: When `/flow-debug` recognizes a live-app bug (user wording, or a pasted host or Sentry log, redacted before quoting), its existing Diagnosis Card says so and:
+  - [x] **`REL-REQ-10` — Live-app bug path (G7)**: When `/flow-debug` recognizes a live-app bug (user wording, or a pasted host or Sentry log, redacted before quoting), its existing Diagnosis Card says so and:
     1. gives a host-specific rollback tip (explain only)
     2. sets aside half-built work as a before snapshot. It states the live tag's date and the working checkpoints made after it, and asks in plain text "Is this still what's live?" before editing. *If there is no live tag (only an unconfirmed ready tag, or nothing), it lists the ready version and recent working checkpoints with dates and asks which one is live.* It then creates a `hotfix/<YYYYMMDD-HHMM>` branch from the confirmed live version and saves the fix there (normal guard). It applies the same fix to the working branch with a real merge (cherry-pick) **before** restoring the in-progress work, and explains in plain words how to deploy that branch on the user's host (explain only; never pushes). On any conflict it stops, keeps both versions and explains in plain language. When the user confirms the hotfix is live, a new live tag is placed on the hotfix commit.
     3. flags the lesson "reached live users"
@@ -410,7 +410,7 @@ stateDiagram-v2
     - **Given** the user confirms the hotfix is live, **When** they say "it's live", **Then** a new live tag points at the hotfix commit.
     - **Given** a live diagnosis, **When** the card is shown, **Then** it includes a host-specific rollback tip, and any saved lesson is flagged "reached live users".
     - **Given** any live diagnosis, **When** the flow runs, **Then** no deploy, rollback or push command is executed.
-  - [ ] **`REL-REQ-14` — Error reporting at go-live (v1.1, review gap G7 sub-item)**:
+  - [x] **`REL-REQ-14` — Error reporting at go-live (v1.1, review gap G7 sub-item)**:
     - When an app first goes live to real users (the **first go-live release check**, REL-REQ-24, or the user mentions deploying), the skill adds a one-line tip offering error reporting: the host's built-in logs or a free-tier crash service, set up through `/flow-plan`.
     - Reports must scrub personal data (emails, tokens, user IDs) through a filter in the setup code (for example a `beforeSend`-style hook). Any paid signup requires the user's yes.
     - **Given** a first deploy mention, **When** the skill responds, **Then** the tip appears once and no card is added.
@@ -561,3 +561,4 @@ stateDiagram-v2
 | 2026-12-17 | `v1.1` | Closed the remaining review items. **Added** REL-REQ-14 (error reporting at go-live), 15 (gate trims), 16 (accessibility scan), 17 (dependency & licence check), 18 (performance warnings), 19 (languages & regions), 20 (readiness), 21 (test mix), 22 (single-source checks, D11), 23 (DebugScreenId dev-only, D8). **Modified** REL-REQ-02 (map sync before the guard, D7), REL-REQ-03 (pro-tier attacker-checklist reviewer, optional cross-model), REL-NFR-02 (net-zero new cards). **Non-goals added**: D9 Rule of Two, end-user docs. **Slices**: new Slice 4 "Quality Sweeps"; the former Slice 4 becomes Slice 5. |
 | 2026-12-17 | `v1.2` | Re-addressed G1c and G3. **Added** REL-REQ-24 (release check, `/flow-qa` Mode 4, Ready → Live tags, `RUNBOOK.md`, `CHANGELOG.md`). **Modified** REL-REQ-10 (fix base = live tag; ask if missing), REL-REQ-14 (triggered by first go-live), REL-REQ-17 (also runs at first go-live), REL-REQ-09 (unconfirmed ready version in bucket ①). New `Release` entity. G3 re-confirmed out of scope. Slice 5 renamed "Release, Live Bugs & Experiments". |
 | 2026-12-17 | `v1.3` | Applied the `/flow-spec-check` Mode 1 Goldfish stress-test (all Must Fix and Worth Considering items, SC-01–SC-35). **Modified**: REL-REQ-01 (revert restores only agent-touched paths, with a safety snapshot first; one snapshot per cycle with `<id>`, retention and lookup; change-table-only commits with a secret block; spec marked only after a successful save; no-Git fallback; audits keep `pre-*` tags), REL-REQ-02 (versioned script in the active hooks path, project scripts, build moved to close-out and release check, `N/A` vs failure, marked-block exemption, users may save unfinished work), REL-REQ-03 (embedded review, keyword matching, `inherit` or higher, existing security lenses; cross-model option removed), REL-REQ-04 (`tests-red` ref, no-test-runner path), REL-REQ-05, REL-REQ-06 (escaped bugs only; tip on category + cause), REL-REQ-07 (snapshot-only experiments, no branch), REL-REQ-09 (regenerated at health check), REL-REQ-10 (hotfix branch carried to the working branch, "still live?" check, new live tag), REL-REQ-11, 12, 13 (no logic or state change; inline risk-zone summary), 14, 16, 17, 18 (LCP/CLS on a production preview; INP field-only), 19, 21, 22, 24 (local-only, tool vs user-confirmed items, clean tree, deterministic triggers), REL-NFR-02 (cards per typical flow), 03 (byte baselines including rules), 04, 05, 06, 07. **Added**: Suite Terms and Review Tags glossaries, Escaped bug term, GuardFailed state, missing acceptance criteria, Unconfirmed Assumptions, verified restore-order fix (staged-file pitfall). |
+| 2026-12-17 | `v1.4` | Marked all 5 slices (`REL-REQ-01`–`24`) `[x]` after Waves 1a–5 completion, single user-approved `PushToGlobal`, and full verification: `validate-suite.ps1 -CheckGlobalParity` passed (`0 issues`, 12 plugins synced, 110 rule refs); `REL-NFR-03` byte budget passed (`SKILL.md + rules/*.md` `128,173 / 134,066` B; `AGENTS.md` `8,152 / 8,542` B; total `328,043` B); Git for Windows smoke tests (`smoke_wave1b.sh`, `smoke_wave5.sh`) passed (`exit 0`); `REL-NFR-01` & `REL-NFR-02` checks passed; Skill-TDD `S6`–`S15` GREEN (`2/2` variant passes each vs pushed global files in `docs/skill-tdd-playbook.md`, with host swarm-worker prompt cache documented for manual top-level fresh-chat fallback). |

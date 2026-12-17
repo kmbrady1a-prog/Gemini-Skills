@@ -44,11 +44,8 @@
 
 ## Mode 2: Execution Floor Guard Scan Patterns
 
-Scan `git diff` (or target files) for quality-bar erosion:
-- **Suppressions**: `@ts-ignore`, `@ts-expect-error` (unexplained), `eslint-disable`, `// ignore:`, `# noqa`, `# type: ignore`, `istanbul ignore`, `c8 ignore`, `nosemgrep`, `gitleaks:allow`.
+Follow `reliability-loop.md` § Cheat scan for suppressions, skipped/deleted tests, weakened assertions, empty `catch` blocks, production `TODO`/`FIXME`/`NotImplemented` stubs, silent post-`tests-red` test edits, and hook tampering, plus:
 - **Boundary-Rule & Map-Check Erosion**: Commented-out/removed `no-restricted-imports`, `no-restricted-globals`, `TID251`, `ForbiddenImport`, or boundary unit tests; unauthorized expansion of `ignorePatterns` or brownfield legacy-ratchet lists; stale ghost paths or unmapped structural files in `docs/PROJECT_MAP.md`.
-- **Test Erosion**: `.skip(`, `.only(`, `xit(`, `xdescribe(`, `skip=True`, `@pytest.mark.skip`, `Skip(...)`, deleted test files/cases, or assertions removed without replacement.
-- **Unfinished / Silenced Failure**: `TODO` / `FIXME` stubs in production paths, `NotImplementedError` / `throw new Error("Not implemented")`, or empty `catch` / `except: pass` blocks.
 - **Test Quality ("Name the Break")**: Flag mirror assertions (computing `expected` via production logic), mock-only tests on the system under test, brittle change-detector tests, or tests lacking a concrete named regression—while respecting `test-quality.md` Allowed Boundaries (external I/O fakes asserting real SUT behavior, round-trip/invariant/independent-oracle tests, scoped pre-refactor characterization tests).
 - **Anti-Rationalization Check**:
 
@@ -63,7 +60,13 @@ Scan `git diff` (or target files) for quality-bar erosion:
 
 ## Mode 3: High-Stakes Doubt Diff Reviewer & Standing Definition of Done
 
-### Adversarial Doubt Prompt (Pass `ARTIFACT` + `CONTRACT` Only)
+### Embedded Form (Called by `/flow-plan` & `/flow-debug` on Risk Zones)
+When a cycle diff matches `reliability-loop.md` § Risk zones (by path or diff keywords), run Mode 3 automatically before close-out options:
+- **Model Tier**: `inherit` or stronger tier (never weaker).
+- **Inputs**: Reasoning-stripped `ARTIFACT` (diff vs `refs/flow/before/<id>`), `CONTRACT` (active `REQ-*`/`NFR-*` or goal), and matching attacker checklist from `/flow-security-audit` (`universal-redteam-lenses.md` + stack overlays)—omit builder reasoning.
+- **Output**: Return reconciled findings to the caller to handle inside its existing close-out card (`Valid + Actionable` withholds working checkpoint until fixed or accepted as `Valid Trade-Off`); do **not** pop a separate card or write a standalone report.
+
+### Adversarial Doubt Prompt (Pass `ARTIFACT` + `CONTRACT` Only; Append `ATTACKER_CHECKLIST` in Embedded Mode)
 ```text
 Adversarial review. Find what is wrong with this artifact.
 Assume the author is overconfident. Look for:
@@ -79,6 +82,7 @@ Find concrete issues with file:line evidence, or state explicitly that you canno
 
 ARTIFACT: <targeted diff / function + callers/guards/tests>
 CONTRACT: <exact REQ/NFR acceptance criteria & invariants>
+ATTACKER_CHECKLIST: <matching /flow-security-audit red-team checklist when embedded>
 ```
 *(Never pass the parent agent's reasoning or unverified `CLAIM` to the reviewer.)*
 
@@ -91,5 +95,5 @@ Classify every reviewer finding by re-reading the real code/spec in strict order
 
 ### Standing Definition of Done Checklist (Mode 3 Gate)
 - [ ] **Correctness**: Contract acceptance criteria met; runtime/test behavior verified (not just compiled/typechecked); edge & error paths covered; existing tests pass.
-- [ ] **Quality & Floor**: No new suppressions, skipped tests, weakened assertions, empty `catch` blocks, `TODO` stubs, dead code, or leftover debug logs; lint/format clean; tests name the break and assert real behavior (no mirror/mock-only theater).
+- [ ] **Quality & Floor**: Passes `reliability-loop.md` § Cheat scan (no suppressions, skipped tests, stubs, weakened assertions, empty `catch`), no dead code/debug logs; lint/format clean; tests name the break and assert real behavior (no mirror/mock-only theater).
 - [ ] **Integration & Safety**: Works with callers/shared Front Doors (zero bypassed imports/globals/inline theme or math, zero weakened boundary rules), migrations/backward compatibility accounted for, untrusted input/auth/secrets reviewed.

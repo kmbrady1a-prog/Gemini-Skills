@@ -151,7 +151,7 @@
     colLeft.appendChild(ulLeft);
 
     var colRight = el('div');
-    colRight.appendChild(el('h3', '', 'Four on-demand topic rules (model_decision)'));
+    colRight.appendChild(el('h3', '', 'Seven on-demand topic rules (model_decision)'));
     var ulRight = el('ul');
     D.GLOBAL_RULES.onDemand.forEach(function (r) {
       var li = el('li');

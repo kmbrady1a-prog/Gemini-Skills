@@ -58,4 +58,15 @@
 - **Human-Failed / Skipped Checkpoints**: <Journey ID, reason recorded>
 - **Blocked Downstream Journeys**: <Journey IDs blocked by upstream failures>
 - **Mode 3 Batch Status** *(if applicable)*: <e.g., Swept 12/12 mapped screens at `1280×800` and `390×844` (or Batch 1 of 2: screens 1–15 complete)>
+
+---
+
+## Accessibility & Performance Sweeps *(Mode 3 / Release Check)*
+- **Accessibility (`axe`, `REL-REQ-16`)**: <Pass | Fail (serious/critical listed for `/flow-debug`) | Not scanned (CSP blocked)> — *Automated scans catch ~57% of accessibility issues (Deque); a clean scan is not full accessibility.*
+  - **Moderate / Minor Issues (Informational)**: <screen + plain-language summary, or None>
+- **Performance Warnings** *(production-build preview only, `REL-REQ-18`)*:
+  - **LCP** *(main content load time; good `<= 2.5 s`)*: <measured value / warning, or N/A on dev server>
+  - **CLS** *(unexpected layout jump; good `<= 0.1`)*: <measured value / warning, or N/A on dev server>
+  - **INP**: `field-only` *(requires real user interactions—check your hosting analytics).*
+  - *(Warnings only: performance findings never fail QA or block saving/deploying.)*
 ```

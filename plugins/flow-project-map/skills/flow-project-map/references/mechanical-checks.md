@@ -208,3 +208,77 @@ void main() {
 }
 ```
 *(Update `allowedFrontDoors` / `excludes` whenever registering a new Front Door in `docs/PROJECT_MAP.md`.)*
+
+---
+
+## 3. Local Save Guard (`scripts/save-guard.sh` + Hook Installation)
+
+> **Contract**: Follow `plugins/flow-spec-check/rules/reliability-loop.md` § Save guard and `plugins/flow-spec-check/rules/AGENTS.md` (Floor Guard: never run `--no-verify` and never edit hooks outside the marked block). Required for new projects (Slice #0); offered as a non-card plan line and **appended** (never overwriting) on existing projects.
+
+### Cross-Platform `#!/bin/sh` Template (`scripts/save-guard.sh`)
+
+```sh
+#!/bin/sh
+# Local Save Guard — runs map freshness -> lint -> type check -> tests (fastest first, fail-fast).
+# Set each CMD_* to the project's configured script (leave "" only if no script exists -> N/A).
+# Skip CMD_MAP if lint or test already runs the map check. Keep build out (runs at close-out/release).
+
+CMD_MAP="node scripts/check-map.mjs"
+CMD_LINT="npm run lint"
+CMD_TYPECHECK="npx tsc --noEmit"
+CMD_TEST="npm test"
+
+run_step() {
+  label="$1"
+  cmd="$2"
+  if [ -z "$cmd" ]; then
+    echo "Save guard: $label -> N/A (not configured)"
+    return 0
+  fi
+  tool="${cmd%% *}"
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "Save guard BLOCKED: $label failed — '$tool' not found on PATH." >&2
+    exit 1
+  fi
+  echo "Save guard: running $label..."
+  if ! sh -c "$cmd"; then
+    echo "Save guard BLOCKED: $label failed. Fix before saving." >&2
+    exit 1
+  fi
+}
+
+run_step "map freshness" "$CMD_MAP"
+run_step "lint" "$CMD_LINT"
+run_step "type check" "$CMD_TYPECHECK"
+run_step "tests" "$CMD_TEST"
+echo "Save guard PASSED."
+exit 0
+```
+
+- **Exit codes & `N/A` rule**: Exit `0` when all configured checks pass; non-zero blocks the save and names the failing check in plain language. Report `N/A` **only** when `CMD_*=""` (no script configured); a configured check whose runtime/tool is missing from `PATH` (e.g., `node` missing in a GUI Git client) **fails** with exit `1` and names the missing tool.
+- **Stack adaptation**: Replace `CMD_*` with the stack's configured commands recorded at Slice #0 (e.g., Python: `pytest tests/test_project_map.py`, `ruff check .`, `mypy .`, `pytest`; Flutter: `flutter analyze`, `flutter test`; Android/Kotlin: `./gradlew detekt test`).
+
+### Per-Hook-Manager Installation (Append Only — Never Overwrite)
+
+1. **Detect active hooks setup first** (in precedence order):
+   - Check `git config --get core.hooksPath`
+   - Check `.husky/` (Husky)
+   - Check `lefthook.yml` or `.lefthook.yml` (Lefthook)
+   - Otherwise default to `.git/hooks/pre-commit`
+2. **If `# >>> flow save-guard >>>` is already present**, leave the hook untouched. Otherwise **append** (never overwrite existing hook lines):
+   - **Plain `.git/hooks/pre-commit`**, **Husky (`.husky/pre-commit`)**, or **custom `core.hooksPath` (`<hooksPath>/pre-commit`)**:
+     Create the file starting with `#!/bin/sh` only if it does not exist; otherwise append to the end of the existing file and ensure it is executable (`chmod +x <hook-file>`):
+     ```sh
+     # >>> flow save-guard >>>
+     sh scripts/save-guard.sh || exit 1
+     # <<< flow save-guard <<<
+     ```
+     *(Preserves existing Husky v8 shims, v9 commands, or custom hook checks above the marker block; never change `core.hooksPath` if already set.)*
+   - **Lefthook (`lefthook.yml` / `.lefthook.yml`)**:
+     Do not replace `lefthook.yml` or write a competing `.git/hooks/pre-commit`. Append the job inside marker comments under `pre-commit.commands` (adding `pre-commit:` / `commands:` only if absent):
+     ```yaml
+     # >>> flow save-guard >>>
+         save-guard:
+           run: sh scripts/save-guard.sh
+     # <<< flow save-guard <<<
+     ```

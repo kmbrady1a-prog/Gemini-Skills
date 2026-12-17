@@ -51,14 +51,14 @@
     <section class="section section-alt" id="antigravity">
       <div class="container">
         <h2>Option 1: Install natively for Google Antigravity</h2>
-        <p class="section-intro">Keep this Git repository as your single source of truth, push plugins atomically into <code>~/.gemini/config/plugins/</code>, and verify parity with one read-only validator command.</p>
+        <p class="section-intro">Keep this Git repository as your single source of truth, push the nine <code>/flow-*</code> plugins <strong>installed as a set</strong> into <code>~/.gemini/config/plugins/</code> (skills share cross-plugin rules), and verify parity with one read-only validator command.</p>
 
         <div class="prompt-grid" id="agy-commands-grid"></div>
 
         <div class="callout-row">
           <div>
             <h3>macOS, Linux, or manual global setup</h3>
-            <p>On macOS or Linux without PowerShell, copy the folders inside <code>plugins/</code> directly into <code>~/.gemini/config/plugins/</code>. You can also sync edits made live inside global plugins back into Git with <code>sync-plugins.ps1 -Direction PullFromGlobal</code>.</p>
+            <p>On macOS or Linux without PowerShell, copy all nine <code>flow-*</code> folders inside <code>plugins/</code> <strong>as a set</strong> directly into <code>~/.gemini/config/plugins/</code> so shared cross-plugin rules resolve. You can also sync edits made live inside global plugins back into Git with <code>sync-plugins.ps1 -Direction PullFromGlobal</code>.</p>
           </div>
           <div>
             <h3>Using a non-Gemini model inside Antigravity</h3>
@@ -71,7 +71,7 @@
     <section class="section" id="other-agents">
       <div class="container">
         <h2>Option 2: Import and convert for any other coding agent</h2>
-        <p class="section-intro">Rather than bloating our native Antigravity skills with cross-platform branches, let your target agent (Claude Code, Codex CLI, Cursor, Windsurf, OpenCode, or Cline) translate the nine <code>/flow-*</code> plugins into its own native idioms.</p>
+        <p class="section-intro">Rather than bloating our native Antigravity skills with cross-platform branches, let your target agent (Claude Code, Codex CLI, Cursor, Windsurf, OpenCode, or Cline) translate all nine <code>/flow-*</code> plugins <strong>as a set</strong> into its own native idioms.</p>
 
         <div class="table-wrap">
           <table>

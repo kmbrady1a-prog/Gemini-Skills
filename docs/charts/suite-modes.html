@@ -163,7 +163,7 @@
     <div class="m-box">
       <h3>Mode 1 — New Project Scaffold</h3>
       <p class="start">Start: Auto on empty folder (no source code/specs yet)</p>
-      <p>Scaffolds Context Kit + Slice #0 (incl. <code>mechanical-checks.md</code>).</p>
+      <p>Scaffolds Context Kit (<code>Done means…</code>) + Slice #0 (<code>day-0-greenfield</code> + <code>mechanical-checks</code>).</p>
     </div>
     <div class="m-box">
       <h3>Mode 2 — Existing Project One-Time Scan</h3>
@@ -173,7 +173,7 @@
     <div class="m-box">
       <h3>Mode 3 — Health Check / Prune (Audit)</h3>
       <p class="start">Start: Auto if map exists | "/flow-project-map health check"</p>
-      <p>Runs repo map check, prunes ghosts, segments <code>docs/maps/*</code> (&lt;=200 lines).</p>
+      <p>Runs map check, audits save guard, prunes ghosts &amp; regenerates <code>docs/BACKLOG.md</code> (①–⑥).</p>
     </div>
   </section>
 
@@ -235,7 +235,7 @@
               <span class="sk-name amber">/flow-debug</span>
               <span class="pill p-amber">AUTO BY INPUT</span>
             </div>
-            <p class="sk-sub">&lt;=4 reads → bypass check → 4-Line Card → &lt;=2 files (+ lint/suppression-diff gate; 3+ files/bypass → <code>/flow-research-resolve</code>)</p>
+            <p class="sk-sub">&lt;=4 reads → bypass/risk check → 4-Line Card (<code>BeforeSnapshot</code>) → &lt;=2 files (Cheat Scan, scoped <code>Revert &amp; stop</code>, <code>lessons.md</code>, or <code>hotfix/*</code>)</p>
             <div class="sub-box">
               <h4>Path A — Anchor-First Triage</h4>
               <p>Paste error, stack trace, or failing test. Opens cited <code>file:line</code> + checks Front-Door safety.</p>
@@ -255,7 +255,7 @@
               <span class="sk-name purple">/flow-research-resolve</span>
               <span class="pill p-adaptive">ADAPTIVE</span>
             </div>
-            <p class="sk-sub">Read-only "As-Is" Mermaid trace + 2–3 options → <code>*-resolution.md</code> or <code>/flow-plan</code></p>
+            <p class="sk-sub">Read-only "As-Is" Mermaid trace + 2–3 options + <code>"Try it safely first"</code> (3-try undoable) → <code>*-resolution.md</code> or <code>/flow-plan</code></p>
             <div class="sub-box">
               <h4>Mode A — Feature Change / Extension</h4>
               <p>Ask how to extend an existing <code>SCR-xxx</code> or feature. Traces Front Doors &amp; coupling.</p>
@@ -285,18 +285,18 @@
           </div>
         </div>
         <div class="flow-bar">
-          <span class="flow-step">1. Orient (+Phase 0)</span>
-          <span class="flow-step">2. Align, Review Focus &amp; Approve</span>
-          <span class="flow-step">3. Thin-Slice ([ ]/[/]/[x]/[~])</span>
-          <span class="flow-step">4. Close-Out</span>
+          <span class="flow-step">1. Orient (+Phase 0 / ①)</span>
+          <span class="flow-step">2. Align, Tests-Red &amp; Approve</span>
+          <span class="flow-step">3. Snapshot + Thin-Slice</span>
+          <span class="flow-step">4. Review &amp; Save</span>
         </div>
         <div class="sub-box">
           <h4>Mode 1 — Brand-New Repo (Auto Phase 0 + Anchor Screen)</h4>
-          <p><strong>Start:</strong> Auto on empty/scaffold repo. Bundles Slice #0 as Phase 0 → Green Checkpoint (0 lint + boundary + map + smoke test) → <code>SCR-001</code>.</p>
+          <p><strong>Start:</strong> Auto on empty repo. Bundles canonical Slice #0 as Phase 0 (0 lint, boundary, map, <code>save-guard.sh</code>, dev-only <code>DebugScreenId</code>) → <code>SCR-001</code>.</p>
         </div>
         <div class="sub-box">
           <h4>Mode 2 — Living Spec / Next Vertical Slice</h4>
-          <p><strong>Start:</strong> Bare <code>/flow-plan</code> or named slice. Map pre-flight → entity/boundary &amp; <strong>Review Focus</strong> → Approve → build + allowlist/map sync.</p>
+          <p><strong>Start:</strong> Bare <code>/flow-plan</code> or named slice. Map check + bucket ① header → <code>tests-red</code> → <code>BeforeSnapshot</code> → build + Change Table + risk Mode 3.</p>
         </div>
         <div class="sub-box">
           <h4>Mode 3 — Existing Feature Update / Zero-Spec Start</h4>
@@ -304,10 +304,10 @@
         </div>
         <div class="sub-box">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <h4>Step 4 · 1-Click Close-Out &amp; Tiered Warm Live-Tweak Loop</h4>
+            <h4>Step 4 · 3-Option Close-Out &amp; In-Cycle Live-Tweak Loop</h4>
             <span class="pill p-kw">0 always-on rules</span>
           </div>
-          <p><code>1. Update [x] Spec</code> · <code>2. Keep Tweaking (&lt;=2 files)</code> · <code>3. Skip</code> · <code>4. Spec-Check M2</code>. Structural tweaks (&gt;2 files / Front Door) escalate back to Step 2.</p>
+          <p><code>1. Spec + Working Checkpoint (Save Guard)</code> · <code>2. Keep Tweaking (&lt;=2 files)</code> · <code>3. Skip</code> + <em>Mode 2 tip</em>. Risk-zone/Front-Door/schema tweaks escalate to Step 2.</p>
         </div>
         <div class="dark-panel">
           <div class="dp-title">ALWAYS-ON GLOBAL GUARDRAILS ACTIVE DURING BUILD</div>
@@ -324,8 +324,8 @@
             </div>
             <div class="dp-card hl">
               <h4>3. Execution Floor, Test Quality &amp; Rigor</h4>
-              <p>Zero suppressions/skips/stubs; "Name the Break" tests; verify-first, anti-sycophancy &amp; clarify-all.</p>
-              <div class="dp-src">flow-spec-check (AGENTS + 2 model_decision)</div>
+              <p>Zero suppressions/skips/<code>--no-verify</code>; 11 canonical safety recipes (snapshots, save guard, revert, lessons).</p>
+              <div class="dp-src">flow-spec-check (AGENTS + 3 model_decision)</div>
             </div>
             <div class="dp-card">
               <h4>/flow-debug Fast Carve-Out</h4>
@@ -348,11 +348,11 @@
         </div>
         <div class="sub-box">
           <h4>Mode 2 — Spec-vs-Code Drift, Floor &amp; Test Quality</h4>
-          <p>Map-vs-File-Tree Integrity + Boundary-Rule Erosion + Real Gaps vs. Evolution &amp; <code>test-quality.md</code>.</p>
+          <p>Map-vs-File-Tree Integrity + Cheat Scan + Boundary Erosion + Real Gaps vs. Evolution &amp; <code>test-quality.md</code>.</p>
         </div>
         <div class="sub-box">
           <h4>Mode 3 — High-Stakes Doubt Diff Check</h4>
-          <p>Zero-history disproof of risky diffs + Standing Definition of Done ("Doubt check").</p>
+          <p>Zero-history disproof (standalone or embedded on risk-zone diffs) + Standing DoD ("Doubt check").</p>
         </div>
       </div>
 
@@ -363,15 +363,19 @@
         </div>
         <div class="sub-box">
           <h4>Mode 1 — Live Checklist QA</h4>
-          <p>3-tier Test Oracle + live app journeys, bounded logs &amp; human checkpoints.</p>
+          <p>3-tier Oracle + live journeys (data-only preview card), failed-journey <code>docs/lessons.md</code> capture.</p>
         </div>
         <div class="sub-box">
           <h4>Mode 2 — Repeatable E2E Suite</h4>
-          <p>Plan Gate → Playwright, Maestro, or Flutter E2E scripts (hand-derived Tier-1 assertions).</p>
+          <p>Plan Gate → E2E scripts (<code>@axe-core</code> gated, hand-derived Tier-1 assertions).</p>
         </div>
         <div class="sub-box">
-          <h4>Mode 3 — Visual &amp; Viewport Smoke Sweep</h4>
-          <p>Desktop <code>1280×800</code> + mobile <code>390×844</code> <code>SCR-xxx</code> batches (&lt;=15) &amp; prod hard-block.</p>
+          <h4>Mode 3 — Visual, A11y &amp; Perf Sweep</h4>
+          <p><code>1280×800</code> + <code>390×844</code> <code>SCR-xxx</code> sweep, <code>axe</code> a11y &amp; LCP/CLS warnings.</p>
+        </div>
+        <div class="sub-box">
+          <h4>Mode 4 — Release Check</h4>
+          <p>Clean tree + 6-item check, <code>RUNBOOK.md</code>, <code>CHANGELOG.md</code>, <code>ready-*</code> → <code>live-*</code> tags &amp; error tip.</p>
         </div>
       </div>
 
@@ -405,7 +409,7 @@
         </div>
         <div class="sub-box">
           <h4>Mode 3 — Full Pre-Launch Red-Team Audit</h4>
-          <p>3 Red-Team subagents + local-only CVE, secret &amp; negative rules tests.</p>
+          <p>3 Red-Team subagents + local CVE, outdated/licence check, secret &amp; rules tests + <code>docs/lessons.md</code>.</p>
         </div>
       </div>
     </section>
@@ -415,7 +419,7 @@
     <div class="leg-group"><span class="pill p-kw">KEYWORD / 1-CLICK</span> Name mode directly or run bare <code>/flow-*</code> for 1-click picker</div>
     <div class="leg-group"><span class="pill p-adaptive">AUTO / ADAPTIVE</span> Auto-routed from repo files or prompt</div>
     <div class="leg-group"><span class="pill p-auto">AUTO + 1-CLICK</span> Auto-detects repo state + 1-click close-out gate</div>
-    <div class="leg-group"><strong>Suite Footprint:</strong> <code>4</code> always-on <code>AGENTS.md</code> rules · <code>6</code> on-demand <code>model_decision</code> rules · <code>5</code> zero-rule plugins</div>
+    <div class="leg-group"><strong>Suite Footprint:</strong> <code>4</code> always-on <code>AGENTS.md</code> rules · <code>7</code> on-demand <code>model_decision</code> rules · <code>5</code> zero-rule plugins</div>
   </footer>
 </div>
 </body>

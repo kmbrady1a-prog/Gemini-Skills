@@ -11,18 +11,18 @@ Prototyping freely and discovering features as you build is a superpower, not a 
 2. AI agents take quiet shortcuts mid-build (silencing warnings, skipping tests, leaving stubs) or undo intentional pivots across chats.
 3. Months go by without a spec-drift check, automated QA pass, architectural checkup, or attacker-mindset security review.
 
-This workflow combines **4 always-on global rules** + **6 on-demand topic rules** + **9 focused `/flow-*` plugins** *(with 5 plugins—`/flow-plan`, `/flow-debug`, `/flow-qa`, `/flow-discuss-design`, and `/flow-security-audit`—adding zero always-on rules so per-turn prompt overhead stays lean)*:
+This workflow combines **4 always-on global rules** + **7 on-demand topic rules** + **9 focused `/flow-*` plugins** *(installed as a set so shared rules resolve; 5 plugins—`/flow-plan`, `/flow-debug`, `/flow-qa`, `/flow-discuss-design`, and `/flow-security-audit`—add zero always-on rules so per-turn prompt overhead stays lean)*:
 
 ### Always-On Global Rules *(Active Automatically in Every Chat)*
-- **Project Map & Low-Token Routing** (`flow-project-map/rules/AGENTS.md`): Checks `docs/PROJECT_MAP.md` first before broad searches, runs the repo's map-freshness check when present, flags ghost paths rather than guessing, offers one-time setup when unmapped, and keeps maps updated on structural changes.
-- **Mandatory Plan & Approval Gate** (`flow-research-resolve/rules/AGENTS.md`): Requires a reviewable `implementation_plan.md` + 4-Point Foundation Check + neutral `Approve` / `More to discuss` gate before editing code (fast-path skipped for Q&A and confirmed `/flow-debug` `<= 2`-file non-Front-Door fixes).
-- **Execution Floor, Test Quality & Technical Rigor** (`flow-spec-check/rules/AGENTS.md`, `<= 10` lines): Blocks silent lint/type/security suppressions, skipped/deleted tests, weakened assertions, empty `catch` blocks, and production `TODO` stubs; enforces Evidence-Before-Done, Prove-It/Stop-the-Line, `"Name the Break"` hand-derived test quality (`test-quality.md`), and anti-sycophancy, verify-first, YAGNI pushback, and clarify-all-before-fixing rigor (`receiving-code-review.md`).
+- **Project Map & Low-Token Routing** (`flow-project-map/rules/AGENTS.md`): Checks `docs/PROJECT_MAP.md` first before broad searches, runs the repo's map-freshness check when present, flags ghost paths rather than guessing, offers one-time setup when unmapped, keeps maps updated on structural changes, and surfaces an unfinished-experiment notice once per chat if `refs/flow/experiment/<id>` exists.
+- **Mandatory Plan & Approval Gate** (`flow-research-resolve/rules/AGENTS.md`): Requires a reviewable `implementation_plan.md` + 4-Point Foundation Check + neutral `Approve` / `More to discuss` gate before editing code (fast-path skipped for read-only work, rerunning checks, already-approved changes within skill limits, or **small & safe** edits per `reliability-loop.md`, with an inline risk-zone summary).
+- **Execution Floor, Test Quality & Technical Rigor** (`flow-spec-check/rules/AGENTS.md`, `<= 10` lines): Blocks silent lint/type/security suppressions, skipped/deleted tests, weakened assertions, empty `catch` blocks, production `TODO` stubs, and `--no-verify` bypasses (flagging hook diffs outside save-guard markers); enforces Evidence-Before-Done, Prove-It/Stop-the-Line, `"Name the Break"` hand-derived test quality (`test-quality.md`), and anti-sycophancy, verify-first, YAGNI pushback, and clarify-all-before-fixing rigor (`receiving-code-review.md`).
 - **Architectural & Shared-Code Guardrails** (`flow-refactor-audit/rules/AGENTS.md`): Layer 1 Universal Single Source of Truth enforcing **Laws 1–5** (One Front Door & Reuse, Explicit State Unions, Async Safety & Observability, Data & Multi-Layer Security Parity with `firestore-rules-author` delegation, and Modularity `<= 500` LOC & Behavior Preservation).
 
 ### On-Demand Topic Rules & 3-Layer Precedence
-- **6 On-Demand Topic Rules (`model_decision`)**: Loaded automatically only when relevant:
-  - `flow-refactor-audit/rules/*.md` (`4`): `day-0-greenfield.md` (pairs Front Doors with mechanical import/global boundary & map-freshness checks), `shared-code-buckets.md` (enforces Front-Door boundaries mechanically with a non-destructive **Scoped Ratchet** on brownfield repos), `storage-data-integrity.md`, and `ui-screens-and-debug-ids.md` (`DebugScreenId` red/white overlay marker + Settings toggle for UI apps). *(Stack recipes live on demand in `flow-project-map/skills/flow-project-map/references/mechanical-checks.md`.)*
-  - `flow-spec-check/rules/*.md` (`2`): `test-quality.md` (*"Name the Break"*, hand-derived literals, 3 banned slop patterns & 3 Allowed Boundaries) and `receiving-code-review.md` (anti-sycophancy, 5-point codebase check, YAGNI grep check, override protocol, and batched multi-item clarification).
+- **7 On-Demand Topic Rules (`model_decision`)**: Loaded automatically only when relevant:
+  - `flow-refactor-audit/rules/*.md` (`4`): `day-0-greenfield.md` (canonical **Slice #0** checklist, pairing Front Doors with mechanical import/global boundary, map-freshness, and `scripts/save-guard.sh` checks), `shared-code-buckets.md` (enforces Front-Door boundaries mechanically with a non-destructive **Scoped Ratchet** on brownfield repos), `storage-data-integrity.md`, and `ui-screens-and-debug-ids.md` (`DebugScreenId` red/white overlay marker shown in **development builds only**, with Settings toggle opt-in only for beta builds). *(Stack recipes live on demand in `flow-project-map/skills/flow-project-map/references/mechanical-checks.md`.)*
+  - `flow-spec-check/rules/*.md` (`3`): `test-quality.md` (*"Name the Break"*, hand-derived literals, test-mix rule of thumb, 3 banned slop patterns & 3 Allowed Boundaries), `receiving-code-review.md` (anti-sycophancy, 5-point codebase check, YAGNI grep check, override protocol, and batched multi-item clarification), and `reliability-loop.md` (11 canonical safety recipes: small & safe, risk zones, before snapshots & working checkpoints, scoped revert, local save guard, change table, tests-red, cheat scan, `docs/lessons.md` cards, `ready-*`/`live-*` release tags, and live-app hotfixes).
 - **3-Layer Precedence**: **Layer 1 Universal SSOT (`AGENTS.md`)** → **Layer 2 On-Demand Topic Rules & Stack Overlays** → **Layer 3 Project `GEMINI.md` Overrides/Exemptions**.
 - **Non-Negotiable Hard Floors**: Execution Floor Guard and Law 4 Security may **never** be bent via an *Intentional Prototype Shortcut*; any valid shortcut's cleanup trigger persists to target spec **Section 7**.
 
@@ -67,7 +67,7 @@ Think of every shared capability in your app like a **single front door** into a
 
 ### How Antigravity Remembers Your Front Doors (`GEMINI.md` + `docs/PROJECT_MAP.md`)
 Every project keeps a compact **2-file Context Kit** managed by **`/flow-project-map`**:
-1. **`GEMINI.md`** (`<= ~120` lines) — project overview, Golden Rules, Layer 3 project-specific guardrail overrides/exemptions, and low-token routing discipline.
+1. **`GEMINI.md`** (`<= ~120` lines) — project overview, Golden Rules, editable `"Done means…"` block, Layer 3 overrides/exemptions, and low-token routing discipline.
 2. **`docs/PROJECT_MAP.md`** (`<= ~200` lines) — Screen IDs (`SCR-001`+), parent-owned sub-views, **Shared "Front-Door" Modules**, and a `"Read ONLY When..."` Smart Doc Index for `docs/specs/`.
 
 Antigravity consults these automatically on every chat so new sessions orient fast without duplicating existing Front Doors.
@@ -86,22 +86,19 @@ Before building your first real screen, you **do not** need to know every featur
 
 ### Day-0 Step-by-Step
 1. Create a new empty folder for the project and open it in Antigravity.
-2. Run **`/flow-project-map`** (*Mode 1: New Project Scaffold*) to initialize `GEMINI.md`, `docs/PROJECT_MAP.md`, and your tailored **Slice #0** checklist (including deterministic map-freshness & mechanical Front-Door boundary checks via `references/mechanical-checks.md`).
-3. Run **`/flow-discuss-design`** and answer the 4 Foundation Questions + your initial core idea (choosing **Quick Outline** for rapid iterative builds or **Deep Spec** for detailed design, with context-gated blast-radius checks, **Anti-Goals**, **Hard Boundaries & Confirmation Gates**, `Now / Next / Later` slices, inline `Key Entities & Rules`, and optional just-in-time visual mockups) to export `docs/specs/<slug>-requirements.md`.
+2. Run **`/flow-project-map`** (*Mode 1: New Project Scaffold*) to initialize `GEMINI.md` (including `"Done means…"`), `docs/PROJECT_MAP.md`, and your tailored **Slice #0** checklist (canonical Slice #0 items live in `plugins/flow-refactor-audit/rules/day-0-greenfield.md`, paired with stack-specific boundary, map-freshness, and `scripts/save-guard.sh` recipes in `references/mechanical-checks.md`).
+3. Run **`/flow-discuss-design`** and answer the 4 Foundation Questions + once-per-project languages/regions check + your initial core idea (choosing **Quick Outline** or **Deep Spec**, with context-gated blast-radius checks, **Anti-Goals**, **Hard Boundaries & Confirmation Gates**, `Now / Next / Later` slices, inline `Key Entities & Rules` with optional `"so that"`, and optional just-in-time visual mockups) to export `docs/specs/<slug>-requirements.md`.
 4. Run **`/flow-spec-check`** (*Mode 1: Goldfish Spec Stress-Test*) so 3 fresh, zero-history subagents catch blind spots, ambiguity, and over-engineering before you write code.
    - *If your app handles login/roles, sensitive user data, payments, or external APIs*, also run **`/flow-security-audit`** (*Mode 1: Design Threat Model*) on the spec.
-5. Run **`/flow-plan`** for Cycle 1 with the prompt below—on a brand-new repo, `/flow-plan` automatically bundles missing Slice #0 foundations as **Phase 0**, verifies a **Phase 0 Green Checkpoint** (0-warning linter + mechanical Front-Door boundary + map freshness + 1 passing smoke test), and builds your first anchor screen (`SCR-001`).
+5. Run **`/flow-plan`** for Cycle 1 with the prompt below—on a brand-new repo, `/flow-plan` automatically bundles missing canonical Slice #0 foundations (from `plugins/flow-refactor-audit/rules/day-0-greenfield.md`) as **Phase 0**, verifies a **Phase 0 Green Checkpoint** (0-warning linter + mechanical Front-Door boundary + map freshness + 1 passing smoke test), and builds your first anchor screen (`SCR-001` with dev-only `DebugScreenId`).
 
 #### Copy-Paste: Cycle 1 — Auto Phase 0 (Golden Skeleton) + Anchor Screen (`/flow-plan`)
 ```text
 /flow-plan Start Cycle 1 from our exported spec in docs/specs/.
-Auto-bundle any missing Slice #0 foundations as Phase 0 before Slice 1:
-1. Git repository + .gitignore protecting all secrets, .env* keys, and build/cache artifacts (plus initial clean checkpoint commit).
-2. Strictest built-in compiler/typechecker/linter rules for this language (0 warnings baseline) + mechanical Front-Door import/global boundary checks (native linter rules or unit-test fallback; N/A if unsupported) so bugs, unawaited async calls, and direct SDK/global bypasses fail immediately.
-3. Clean layer boundaries (UI/Entry -> State/Controller -> Front-Door Service/Repo -> DB/API) + deterministic docs/PROJECT_MAP.md freshness check (case-exact paths, <= 200-line/sub-map cap, watchedDirs + ignorePatterns) + 1 minimal vertical slice using an explicit state union.
-4. Central Theme/Design Tokens file + 3 shared UI primitives (confirmation modal, error/success banner, busy/loading button) + a shared DebugScreenId wrapper (red background, bright white text) controlled by a Settings toggle for UI apps, all registered in docs/PROJECT_MAP.md.
-5. 1 passing smoke test verifying our test runner works locally + a test/fixtures/ folder for frozen sample/old-version data fixtures.
-6. Clear dev vs. prod environment separation, central security Front Doors matching our app scope (default-deny DB rules + server-side auth/role wrapper + shared input validation for multi-user apps; central secure storage & safe error/log redaction for local apps), and a tested backup/recovery skeleton.
+Auto-bundle any missing canonical Slice #0 foundations (per plugins/flow-refactor-audit/rules/day-0-greenfield.md) as Phase 0 before Slice 1:
+- Git/secret hygiene, strict 0-warning linter + mechanical Front-Door boundary, deterministic map-freshness & local save-guard checks
+- 1 passing smoke test + test/fixtures/ folder, env/backup skeleton, and central security Front Doors
+- For UI apps: central theme/tokens, 3 shared UI primitives, and dev-only DebugScreenId wrapper registered in docs/PROJECT_MAP.md
 
 Keep Cycle 1 scoped to Phase 0 plus our first anchor screen (SCR-001) so every future screen copies a solid golden example.
 ```
@@ -110,7 +107,7 @@ Keep Cycle 1 scoped to Phase 0 plus our first anchor screen (SCR-001) so every f
 
 ## Stage 2 — Prototyping, Iterating, Debugging & Verifying Safely ("Sketch Freely, Then Lock It In")
 
-During daily feature work, use **`/flow-plan`** as your default iterative cycle *(reserving built-in `/plan` for ad-hoc, non-feature housekeeping like dependency bumps or folder cleanup)*. `/flow-plan` orients in 1 hop (running a map-freshness pre-flight before trusting `PROJECT_MAP.md`), aligns with `Key Entities & Rules` & **Hard Boundaries** (`Boundaries Preserved`), checks the 4-Point Foundation Check + `## Review Focus` (`1–5` domain/input edge cases + `Riskiest Step & Early Signal`), builds in thin verified slices with compaction-proof `[ ]`/`[/]`/`[x]`/`[~]` tracking, lets you run a **Warm Live-Tweak Loop** (`<= 2` touched files) until the screen feels right, and closes out with a 1-click verification-backed `[x]` spec, boundary allowlist, and map-checked `docs/PROJECT_MAP.md` update.
+During daily feature work, use **`/flow-plan`** as your default iterative cycle *(reserving built-in `/plan` for ad-hoc, non-feature housekeeping like dependency bumps or folder cleanup)*. `/flow-plan` orients in 1 hop (running the mechanical map check and reading bucket ① sources + `"one thing at a time"` + `"never confirmed live"` reminders in the plan header), aligns with `Key Entities & Rules` & **Hard Boundaries** (`Boundaries Preserved`), checks the 4-Point Foundation Check + `## Review Focus` (`1–5` domain/input edge cases + `Riskiest Step & Early Signal`), orders acceptance tests **first (`tests-red`)** for logic/data requirements, takes a hidden **before snapshot** on Approve, builds in thin verified slices, lets you run an **In-Cycle Live-Tweak Loop** (`<= 2` already-touched files, no risk zone/Front Door/data-structure change), displays a **Change Table** + auto-runs embedded **Mode 3** on risk-zone diffs + `"Done means…"` evidence, and closes out with a 3-option green-only **working checkpoint** (protected by the local save guard) and `[x]` living-spec sync.
 
 #### Copy-Paste: Build the Next Vertical Slice or Feature Update (`/flow-plan`)
 ```text
@@ -124,14 +121,14 @@ Adding even one or two of these plain-English sentences to a feature prompt prev
 - **Permissions**: *"Only Admins and Editors can edit or delete this; Viewers are read-only."*
 - **Shared Front Doors**: *"Use our central theme/UI components and existing [Notifications / Database / Formatter] Front Door—don't build a separate one here."*
 
-### Habit B: Checkpoint Git Hygiene (Video-Game Save Points)
-- **Commit every green working slice** before starting the next experiment (*"Working X before trying Y"*).
-- **Use a quick throwaway branch** (`git checkout -b exp/<idea>`) before a big UI or architecture pivot so rolling back is instant.
-- **Explain *why* in commit messages** (not just what changed) so future chats reading `git log` don't accidentally revert an intentional pivot.
+### Habit B: Built-In Checkpoints, Save Guard & Safe Experiments *(No Git Jargon Required)*
+- **Before Snapshots & Working Checkpoints**: Every `/flow-plan` `Approve` and `/flow-debug` `Apply fix` silently saves a hidden **before snapshot** (`refs/flow/before/*`) so `"Revert & stop"` or saying `revert` restores **only** agent-touched files safely. At green close-out, one click builds, runs the save guard, saves a **working checkpoint** of only change-table files, and checks off `[x]`.
+- **Local Save Guard (`scripts/save-guard.sh`)**: Automatically runs **map freshness → lint → type check → tests** fail-fast on every working checkpoint so broken code cannot sneak in silently (never bypassed by the agent with `--no-verify`).
+- **Safe Experiments (`"Try it safely first"`)**: For risky feasibility spikes, `/flow-research-resolve` takes a snapshot (`refs/flow/experiment/<id>`), allows up to **3 in-place attempts**, saves findings to `*-resolution.md`, and undoes all experiment edits cleanly on **`Save findings & undo experiment`**—never merging rough spikes directly.
 
 ### Habit C: Real-World Seam Verification (`/flow-qa` Mode 1 + Old-Data Fixtures)
 Unit tests prove isolated logic works, but prototype-and-iterate apps break most often at the **seams**:
-- **Live Checklist QA (`/flow-qa` Mode 1)**: Walks live user journeys step-by-step against your specs using the 3-tier Test Oracle, strict **production hard-block & DB-binding verification**, synthetic `QA_SYNTH_*` test data, human checkpoints (e.g., OAuth/2FA), and `/flow-debug`-ready failure reports.
+- **Live Checklist QA (`/flow-qa` Mode 1)**: Walks live user journeys step-by-step against your specs using the 3-tier Test Oracle, strict **production hard-block & DB-binding verification**, synthetic `QA_SYNTH_*` test data (skipping the preview card on read-only runs), human checkpoints (e.g., OAuth/2FA), `/flow-debug`-ready failure reports, and `"Save lesson?"` capture (`docs/lessons.md`) on failed journeys.
 - **Frozen Old-Version Fixtures (`test/fixtures/`)**: Keep 1–2 sample backup exports or older DB documents from an earlier version in `test/fixtures/` so every schema/model change proves backward compatibility automatically.
 
 #### Copy-Paste: Live Seam Verification (`/flow-qa` Mode 1)
@@ -139,9 +136,10 @@ Unit tests prove isolated logic works, but prototype-and-iterate apps break most
 /flow-qa Run Mode 1 (Live Checklist QA) on our newly built journeys using synthetic QA_SYNTH_* test data against local/emulator targets only. Verify UI flows, console/network logs, and DB state, and surface any failures with redacted /flow-debug hand-off blocks.
 ```
 
-### Habit D: Fast Bug Fixes vs. Deep Code Traces + Pivot Memory
-- **Routine localized bugs (`<= 2` production files, not a Shared Front Door)**: Use **`/flow-debug`** for Anchor-First triage, Front-Door bypass detection (escalating unless you explicitly approve a temporary hotfix override; inline theme literals & math remain checked here since import linters only catch module imports/globals), a compact 4-line Diagnosis Card + 1-click confirmation, and Prove-It + lint/boundary + `git diff` suppression-tampering verification (automatically escalates if 3+ files, Front Doors, or ambiguous root causes are involved).
-- **Complex bugs, Shared Front Doors, or changing existing features (`3+` files)**: Use **`/flow-research-resolve`** to trace the current code ("As-Is" Mermaid flow + `file:line` evidence) and compare 2–3 clean options before planning changes.
+### Habit D: Fast Bug Fixes, Lessons Loop, Deep Traces & Live-App Hotfixes
+- **Routine localized bugs (`<= 2` production files, non-Front-Door, non-risk-zone)**: Use **`/flow-debug`** for Anchor-First triage, Front-Door bypass & small-and-safe checks, a compact 4-line Diagnosis Card (`Apply fix` saves a before snapshot), Prove-It + lint/boundary + cheat scan, scoped `Revert & stop` on Attempt 2 failure, Change Table + auto risk-zone Mode 3, and `"Save lesson?"` (`docs/lessons.md`) for escaped bugs (or a 1-line `"say *save lesson*"` tip for same-session bugs; 2nd matching cause suggests `"say *add rule*"`).
+- **Complex bugs, Shared Front Doors, risk zones, or feasibility spikes (`3+` files)**: Use **`/flow-research-resolve`** to trace current code ("As-Is" Mermaid flow + `file:line` evidence), compare 2–3 options, or run a 3-attempt undoable **`"Try it safely first"`** experiment before planning via `/flow-plan`.
+- **Live-app bug path (`REL-REQ-10`)**: When `/flow-debug` sees a live-app bug, it gives a host rollback tip, protects dirty work with a before snapshot, asks `"Is this still what's live?"` against `live-*` (or `ready-*`) tags, fixes on `hotfix/<YYYYMMDD-HHMM>` from the confirmed live commit, cherry-picks back to the working branch, and flags any saved lesson as `liveUsers: true`.
 - **Pivot Memory**: Whenever an iteration **intentionally changes behavior** away from your original spec, check off or update that `REQ-*` line during `/flow-plan` close-out (or run `/flow-spec-check` Mode 2 after a sprint) so future chats don't fight your past self.
 
 #### Copy-Paste: Fast Bug Triage (`/flow-debug`)
@@ -192,22 +190,22 @@ Focus on implicit state machines, async/listener races, data & security rule par
 Present your plain-English findings report before making any edits.
 ```
 
-#### Copy-Paste: Repeatable E2E Suite or Visual Smoke Sweep (`/flow-qa` Modes 2 & 3)
+#### Copy-Paste: Repeatable E2E Suite or Visual/Accessibility/CWV Smoke Sweep (`/flow-qa` Modes 2 & 3)
 ```text
-/flow-qa Run Mode 2 (Repeatable E2E Suite) and/or Mode 3 (Visual & Viewport Smoke Sweep across 1280x800 desktop and 390x844 mobile SCR-xxx screens) using synthetic QA_SYNTH_* data against local/emulator targets only.
+/flow-qa Run Mode 2 (Repeatable E2E Suite) and/or Mode 3 (Visual, axe Accessibility & LCP/CLS Performance Sweep across 1280x800 desktop and 390x844 mobile SCR-xxx screens) using synthetic QA_SYNTH_* data against local/emulator targets only.
 ```
 
-*(Tips: After a Pit-Stop refactor that moves or splits files, run **`/flow-project-map`** Mode 3 to run the repo's map check, prune ghost paths, segment large maps into `docs/maps/<domain>.md`, and enforce `GEMINI.md <= ~120` / `docs/PROJECT_MAP.md <= ~200` lines. For a single risky diff like auth, rules, payments, or migrations, run **`/flow-spec-check`** Mode 3 [Doubt Diff] or **`/flow-security-audit`** Mode 2 [Targeted Red-Team].)*
+*(Tips: After a Pit-Stop refactor that moves or splits files, run **`/flow-project-map`** Mode 3 to run the repo's map check, verify the local save guard is active, prune ghost paths, regenerate `docs/BACKLOG.md` in `①`–`⑥` safety-first order, segment large maps into `docs/maps/<domain>.md`, and enforce `GEMINI.md <= ~120` / `docs/PROJECT_MAP.md <= ~200` lines. For a single risky diff like auth, rules, payments, or migrations, run **`/flow-spec-check`** Mode 3 [Doubt Diff] or **`/flow-security-audit`** Mode 2 [Targeted Red-Team].)*
 
 ---
 
-## Stage 4 — Pre-Launch Security, Deep Overhaul, Final QA & Day-2 Operations
+## Stage 4 — Pre-Launch Security, Deep Overhaul, Release Check & Day-2 Operations
 
 Before launching a major version, opening an app to real users, or graduating a prototype into daily production use, run these complementary final gates:
 
 #### Copy-Paste: Pre-Launch Red-Team Security Audit Prompt (`/flow-security-audit` Mode 3)
 ```text
-/flow-security-audit Run Mode 3 (Full Pre-Launch Red-Team Audit, read-only first, local/emulator checks only) across the codebase, auth/roles, APIs / backend endpoints, database/storage security rules, secrets, and dependencies.
+/flow-security-audit Run Mode 3 (Full Pre-Launch Red-Team Audit, read-only first, local/emulator checks only) across the codebase, auth/roles, APIs / backend endpoints, database/storage security rules, secrets, outdated packages/licences, and dependencies.
 Give me the plain-English exploit report grouped by severity so I can approve fixes and Prove-It negative security tests.
 ```
 
@@ -217,26 +215,26 @@ Give me the plain-English exploit report grouped by severity so I can approve fi
 Give me the full plain-English report grouped by P0–P3 priority so I can choose what we fix now vs. accept for later.
 ```
 
-After resolving P0/P1 findings, run a final **`/flow-qa`** (Modes 2 & 3) pass with production hard-block and synthetic `QA_SYNTH_*` fixtures before deploying.
+After resolving P0/P1 findings, run **`/flow-qa` Mode 4 (`"Release check"` / `"ready to deploy"`)** to verify a clean working tree, run the 6-item release checklist (plus first-go-live sweeps, outdated-package/licence check, and PII-scrubbed error-reporting tip), generate/update **`docs/RUNBOOK.md`**, and tag the commit locally as **`ready-YYYY-MM-DD`** (say **`"it's live"`** after deploying to tag **`live-YYYY-MM-DD`** and append **`docs/CHANGELOG.md`**).
 
-### Prototype → Production Graduation Checklist *(Day-2 Ops)*
-Once an app moves past prototype into real use, create a 1-page **`docs/RUNBOOK.md`** covering:
-- [ ] **Dev vs. Prod Isolation**: Exact commands/env flags to switch targets safely so experiments never touch live user data.
-- [ ] **Crash & Error Visibility**: Error boundary + structured logging / error reporting (e.g., Sentry, Crashlytics) enabled so failures in the wild aren't silent.
+### Prototype → Production Graduation Checklist *(Day-2 Ops & Mode 4 Release Check)*
+Once an app moves past prototype into real use, `/flow-qa` Mode 4 generates/checks **`docs/RUNBOOK.md`** and **`docs/CHANGELOG.md`** covering:
+- [ ] **Dev vs. Prod Isolation**: Live-site config key names verified locally (values never printed) and dev/prod targets kept strictly separate.
+- [ ] **Crash & Error Visibility**: Error boundary + PII-scrubbed logging / crash reporting (free tier or host logs; paid plans require explicit yes) active in production.
 - [ ] **Pre-Migration Backup Command**: Exact steps to snapshot/export live data before running any schema or data migration.
-- [ ] **Repeatable Deploy Order**: Exact sequence (e.g., `1. Run tests & linter` → `2. Deploy DB rules & composite indexes` → `3. Deploy backend services / APIs` → `4. Build & deploy client app` → `5. Run 5-minute Golden Smoke-Test`).
-- [ ] **Rollback Steps**: How to revert app, backend services, and security rules cleanly if a release misbehaves.
+- [ ] **Repeatable Deploy Order**: Exact sequence (e.g., `1. Run tests & linter` → `2. Deploy DB rules & composite indexes` → `3. Deploy backend services / APIs` → `4. Build & deploy client app` → `5. Run 5-minute Golden Smoke-Test & confirm "it's live"`).
+- [ ] **Rollback Steps & No Test Data**: Ordered rollback steps written down and zero `QA_SYNTH_*` / dev-only `DebugScreenId` switches in production.
 
-### How Decisions & Safety Restore Points Are Tracked
-- **Decision Memory**: `/flow-refactor-audit` records accepted trade-offs in `docs/audit-history.md`, `/flow-security-audit` records accepted/deferred risks in `docs/security-history.md`, and `/flow-plan` persists any still-open **Intentional Prototype Shortcut** cleanup triggers into target spec **Section 7**, so future audits respect intentional choices.
-- **Git Restore Tags**: Before modifying code, `/flow-refactor-audit` creates `pre-refactor-YYYYMMDD` and `/flow-security-audit` creates `pre-security-YYYYMMDD`.
-  1. **List your saved restore tags**:
+### How Decisions, Lessons & Safety Restore Points Are Tracked
+- **Decision Memory & Lessons**: `/flow-refactor-audit` logs accepted trade-offs in `docs/audit-history.md`, `/flow-security-audit` logs deferred risks in `docs/security-history.md`, `/flow-plan` persists open **Prototype Shortcuts** in target spec **Section 7**, `/flow-project-map` Mode 3 regenerates **`docs/BACKLOG.md`** (`①`–`⑥`), and escaped bugs / failed QA / fixed security bugs append 1-line lessons to **`docs/lessons.md`** (suggesting a rule after 2 matching causes).
+- **Restore Points**: Everyday cycles use hidden before snapshots (`refs/flow/before/*`) + local working checkpoints; `/flow-refactor-audit` and `/flow-security-audit` keep visible `pre-refactor-*` / `pre-security-*` tags, and `/flow-qa` Mode 4 tracks local `ready-*` / `live-*` release tags (never pushed).
+  1. **List your saved audit or release tags**:
      ```text
-     git tag -l "pre-*"
+     git tag -l "pre-*" "ready-*" "live-*"
      ```
   2. **Restore safely with Antigravity** *(avoids accidental data loss)*:
      ```text
-     Restore this workspace cleanly back to our Git tag pre-refactor-YYYYMMDD (check git status first and confirm with me before discarding anything).
+     Say "revert" to undo agent-touched files back to the latest before snapshot, or restore cleanly to tag pre-refactor-YYYYMMDD after checking git status.
      ```
 
 ---
@@ -254,15 +252,15 @@ Once an app moves past prototype into real use, create a 1-page **`docs/RUNBOOK.
 
 | Command | When to Reach for It |
 | :--- | :--- |
-| **`/flow-project-map`** | Starting a new project (**Mode 1: Scaffold**), onboarding an existing repo (**Mode 2: Scan**), or running deterministic map checks & pruning stale paths (**Mode 3: Health Check**; recipes in `mechanical-checks.md`). |
-| **`/flow-discuss-design`** | Turning an idea or rough notes into `Now / Next / Later` slices, **Anti-Goals**, **Hard Boundaries**, optional visual mockups & `Key Entities & Rules` in `docs/specs/*-requirements.md`. |
-| **`/flow-spec-check`** | Right after design (**Mode 1: Goldfish Stress-Test**), during/after building (**Mode 2: Drift, File-Tree Map, Boundary Erosion & Floor Check**), or before merging risky code (**Mode 3: Doubt Diff**); backed by always-on rigor (`AGENTS.md`) + `test-quality.md` & `receiving-code-review.md`. |
-| **`/flow-plan`** | Default iterative **"Plan & Build a Cycle"** workflow—Step 1 map pre-flight, Phase 0 boundary/map checkpoint, `Boundaries Preserved`, `## Review Focus` (+ `Riskiest Step`), `[ ]`/`[/]`/`[x]`/`[~]` tracking, Warm Live-Tweak Loop, and `[x]` spec + `PROJECT_MAP.md` sync. |
-| **`/flow-debug`** | Fast-start bug triage (`<= 2` prod files, non-Front-Door, zero bypasses) with Anchor-First reads, 4-line Diagnosis Card, and Prove-It + lint/boundary + suppression-diff checks. |
-| **`/flow-research-resolve`** | Tracing how existing code works right now ("As-Is" Mermaid flow), resolving 3+ file/Front-Door bugs, checking SDK versions, and comparing 2–3 fix options. |
-| **`/flow-qa`** | Automated QA against non-prod targets: **Mode 1 (Live Checklist)**, **Mode 2 (Repeatable E2E Suite)**, or **Mode 3 (Visual & Viewport Smoke Sweep)**. |
-| **`/flow-refactor-audit`** | Right after prototyping a feature (**Mode 1: Module Lock-In**), every ~4–5 features (**Mode 2: Pit-Stop**), or before launch (**Mode 3: Deep Overhaul**), including brownfield **Scoped Ratchet** boundary adoption & deterministic map audits. |
-| **`/flow-security-audit`** | Sensitive new designs (**Mode 1: Design Threat Model**), auth/API/rules changes (**Mode 2: Targeted Red-Team**), or before launch (**Mode 3: Full Pre-Launch Red-Team**), checking Security Front-Door boundary hardening. |
+| **`/flow-project-map`** | Starting a new project (**Mode 1: Scaffold**), onboarding an existing repo (**Mode 2: Scan**), or running deterministic map checks, save-guard audit, pruning & regenerating `docs/BACKLOG.md` (**Mode 3: Health Check**; recipes in `mechanical-checks.md`). |
+| **`/flow-discuss-design`** | Turning an idea or rough notes into `Now / Next / Later` slices, once-per-project languages/regions check, **Anti-Goals**, **Hard Boundaries**, optional visual mockups & `Key Entities & Rules` in `docs/specs/*-requirements.md`. |
+| **`/flow-spec-check`** | Right after design (**Mode 1: Goldfish**), during/after building (**Mode 2: Drift, File-Tree Map, Cheat Scan & Boundary Erosion**), or before merging risky code (**Mode 3: Doubt Diff**, standalone or auto-embedded); backed by `AGENTS.md` + `test-quality.md`, `receiving-code-review.md`, & `reliability-loop.md`. |
+| **`/flow-plan`** | Default iterative **"Plan & Build a Cycle"** workflow—bucket ① + one-thing-at-a-time header, canonical Slice #0 Phase 0 (`day-0-greenfield.md` + save guard), tests-first (`tests-red`), before snapshots, change table + auto risk-zone Mode 3, `"Done means…"` evidence, in-cycle tweaks, and green-only working-checkpoint + `[x]` spec sync. |
+| **`/flow-debug`** | Fast-start bug triage (`<= 2` prod files, non-Front-Door, non-risk-zone) with Anchor-First reads, 4-line Diagnosis Card, before snapshot + scoped `Revert & stop`, change table + auto risk-zone Mode 3, escaped-bug `docs/lessons.md` cards, and `hotfix/*` live-app fixes. |
+| **`/flow-research-resolve`** | Tracing how existing code works right now ("As-Is" Mermaid flow), resolving 3+ file/Front-Door bugs, comparing 2–3 fix options, or running a 3-attempt undoable **`"Try it safely first"`** experiment (`refs/flow/experiment/*`). |
+| **`/flow-qa`** | Automated QA & release checks against non-prod/local targets: **Mode 1 (Live Checklist)**, **Mode 2 (E2E Suite)**, **Mode 3 (Visual, `axe` Accessibility & LCP/CLS Sweep)**, or **Mode 4 (Release Check: `ready-*`/`live-*` tags, `RUNBOOK.md`, `CHANGELOG.md`)**, plus failed-journey lessons. |
+| **`/flow-refactor-audit`** | Right after prototyping a feature (**Mode 1: Module Lock-In**), every ~4–5 features (**Mode 2: Pit-Stop**), or before launch (**Mode 3: Deep Overhaul**), keeping visible `pre-*` tags, brownfield **Scoped Ratchet** & deterministic map audits. |
+| **`/flow-security-audit`** | Sensitive new designs (**Mode 1: Design Threat Model**), auth/API/rules changes (**Mode 2: Targeted Red-Team**), or before launch (**Mode 3: Full Pre-Launch Red-Team** incl. outdated-package/licence check), plus fixed-vuln `docs/lessons.md` capture. |
 | **`/plan`** *(built-in)* | Ad-hoc, non-feature housekeeping (dependency bumps, CI tweaks, folder cleanup) outside `/flow-plan`. |
 | **`/grill-me`** *(built-in)* | When you want Antigravity to interview you interactively to resolve tough design decisions. |
 | **`/boost`** *(built-in)* | Deep multi-perspective thinking and extra-rigorous verification for tricky architecture or hard bugs. |

@@ -31,7 +31,7 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 4. **Select Mode** (auto-detect from the user's request; if ambiguous, call `ask_question` with these 3 options):
    - **Mode 1 — Goldfish Spec Stress-Test**: Stress-test a spec with 3 parallel zero-history `research` subagents before `/flow-plan`.
    - **Mode 2 — Spec-vs-Code Drift & Floor Check**: Verify every active `REQ-*`/`NFR-*` Acceptance Criterion against real code/tests and scan for Execution Floor violations.
-   - **Mode 3 — High-Stakes Doubt Diff Check**: Subject a targeted diff, risky change, or correctness claim to fresh-context adversarial disproof + Standing Definition of Done verification.
+   - **Mode 3 — High-Stakes Doubt Diff Check**: Subject a targeted diff, risky change, or correctness claim to fresh-context adversarial disproof + Standing Definition of Done verification (standalone report, or embedded for `/flow-plan` / `/flow-debug` risk-zone diffs).
 
 ---
 
@@ -45,18 +45,15 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
      - **Goldfish B (Contrarian / YAGNI & Alternatives Critic)** (`Model: "inherit"` — deep architectural reasoning): receives the target spec file path plus read-only code/module search segmented exclusively to implementation files and shared Front-Door modules (**explicitly excluding `docs/specs/*`, `README.md`, and rationale logs**) to catch reuse opportunities without leaking author bias.
      - **Goldfish C (Blind-Spot, UX-State & Contradiction/TRIZ Critic)** (`Model: "inherit"` — deep edge-case & contradiction reasoning): receives **only** the target spec file path (no codebase search).
      - Pass each subagent **only its own assigned lens section** from [goldfish-lenses.md](references/goldfish-lenses.md) (do not paste unrelated mode/lens blocks).
-4. **Handle Partial & Total Failures Gracefully**:
-   - Wait for all 3 subagents. If 1 or 2 subagents fail, error, or time out, do **not** fabricate their findings or discard completed lenses—synthesize the completed lenses and document any missing lens clearly under **Skipped / Incomplete Lenses** in the report. If all 3 subagents fail, halt and report the failure instead of recommending spec changes on an empty report.
+4. **Handle Partial & Total Failures Gracefully**: Wait for all 3 subagents. If 1–2 fail/time out, never fabricate findings—synthesize completed lenses and list missing ones under **Skipped / Incomplete Lenses**. If all 3 fail, halt and report.
 5. **Synthesize Report Artifact**:
-   - Write `<appDataDir>/brain/<conversation-id>/spec_stress_test_report.md` (`UserFacing: true`, `RequestFeedback: false`) using the Mode 1 template in [report-templates.md](references/report-templates.md):
-     - Include **Paraphrase Check** (Goldfish A's paraphrase vs. spec intent), **Must Fix** (blockers/critical gaps), **Worth Considering** (major/simplification/TRIZ suggestions), **Intentional Trade-Offs** (evaluated and intentionally accepted), and **Skipped / Incomplete Lenses** (if any).
-     - Every finding must cite exact section headings or line ranges and propose a concrete plain-English edit.
+   - Write `<appDataDir>/brain/<conversation-id>/spec_stress_test_report.md` (`UserFacing: true`, `RequestFeedback: false`) using Mode 1 in [report-templates.md](references/report-templates.md) (**Paraphrase Check**, **Must Fix**, **Worth Considering**, **Intentional Trade-Offs**, **Skipped / Incomplete Lenses**); cite exact headings/lines and propose plain-English edits.
 6. **Interactive Revision Gate**:
    - Call `ask_question` offering clickable choices:
      - `(Recommended) Apply all Must Fix revisions to the spec`
      - `Choose specific Must Fix / Worth Considering items to apply`
      - `Dismiss — keep report only (no spec changes)`
-     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero spec edits, waits for the user's free-text reply, discusses freely, and returns to this revision gate or exits cleanly)*
+     - `More to discuss` *(follow the `"More to discuss"` pause in `plugins/flow-research-resolve/rules/AGENTS.md`, then return to this gate or exit cleanly)*
    - If the user chooses to apply revisions, edit `docs/specs/<slug>-requirements.md` cleanly following **Guardrail 3 (Traceability Preservation)** and update its *Revision History* section.
 
 ---
@@ -64,60 +61,42 @@ Catch spec blind spots before coding, detect spec-to-code drift and quality-floo
 ## Mode 2: Spec-vs-Code Drift & Floor Check
 
 1. **Read Templates & Rubrics**: Read [goldfish-lenses.md](references/goldfish-lenses.md) (Floor Guard checklist) and [report-templates.md](references/report-templates.md).
-2. **Route via `docs/PROJECT_MAP.md` & Run Map-vs-File-Tree Integrity Check**:
-   - Open the target `docs/specs/<slug>-requirements.md` (or all active specs if auditing a milestone).
-   - If `docs/PROJECT_MAP.md` is absent, log `Missing PROJECT_MAP.md` as an informational note/gap without crashing and proceed via targeted search.
-   - When `docs/PROJECT_MAP.md` exists, run the repo's configured map-freshness check (`package.json`, `pyproject.toml`, `flutter test`, CI script) OR directly verify every non-fenced backticked path containing `/` (plus root files; stripping `#L...`/`:line` anchors) case-exactly against disk, verify `<= 200` lines per map file (including linked `docs/maps/<domain>.md` sub-maps), and scan mapped `watchedDirs` / `git diff` for newly added unmapped screens, Front Doors, or active specs. Report any ghost paths, case mismatches, or unmapped structural files explicitly under **Real Gaps** in `spec_drift_report.md` (never dismiss them as optional housekeeping), then use the verified map to jump straight to screens (`SCR-xxx`), Shared Front-Door modules, and tests.
+2. **Route via `docs/PROJECT_MAP.md` & Run Mechanical Map Check**:
+   - Open the target `docs/specs/<slug>-requirements.md` (or active milestone specs); if `docs/PROJECT_MAP.md` is absent, log `Missing PROJECT_MAP.md` and proceed via targeted search.
+   - When `docs/PROJECT_MAP.md` exists, run the project's mechanical map check (`package.json`, `pyproject.toml`, `flutter test`, CI script, or `plugins/flow-project-map/skills/flow-project-map/references/mechanical-checks.md`) and **quote its actual output**, logging any failures under **Real Gaps** in `spec_drift_report.md` (fall back to a hand path check using that reference only if no mechanical check exists). Use the verified map to jump to screens (`SCR-xxx`), Shared Front Doors, and tests.
 3. **Verify Every Active `REQ-*` & `NFR-*` Acceptance Criterion & Split Discrepancies (`SPEC-REQ-09`)**:
-   - **Treat `[x]` Checkboxes as Unverified Claims**: Never trust existing `[x]` slice/requirement checkboxes at face value—verify real source files and tests before confirming satisfaction. Recognize explicit `(automated checks + user visual confirmation)` annotations on non-automatable visual/device UI criteria once automated checks are verified.
-   - Classify each criterion honestly with verified `file:line` citations:
-     - **`Implemented`**: Fully present in code and backed by passing/relevant verification.
-     - **`Partial`**: Core path exists, but specific acceptance criteria, edge states, or tests are missing.
-     - **`Missing`**: Specified in the doc, absent from code.
-     - **`Diverged`**: Implemented differently than specified (behavior, schema, or architecture mismatch).
-     - **`Built But Unspecified`**: Substantial implemented behavior/module in scope with no corresponding spec requirement.
-   - Group findings cleanly into **Real Gaps to Fix** (missed/broken requirements or Floor Guard violations -> hand off to `/flow-plan` or `/flow-debug`) vs. **Intentional Evolution** (accepted live tweaks -> 1-click living-spec sync & verified `[x]` checkbox update preserving immutable IDs per Guardrail 3).
+   - **Treat `[x]` Checkboxes as Unverified Claims**: Verify real code/tests before confirming `[x]` (recognizing `(automated checks + user visual confirmation)` once automated checks pass).
+   - Classify each criterion with verified `file:line` citations as **`Implemented`**, **`Partial`**, **`Missing`**, **`Diverged`**, or **`Built But Unspecified`** per [report-templates.md](references/report-templates.md).
+   - Group into **Real Gaps to Fix** (missed/broken REQs or Floor violations -> `/flow-plan` or `/flow-debug`) vs. **Intentional Evolution** (accepted live tweaks -> living-spec sync + verified `[x]` preserving immutable IDs per Guardrail 3).
 4. **Run Execution Floor Guard & Boundary Erosion Scan**:
-   - Inspect `git diff` (or target module files if working tree is clean) for Floor Guard violations:
-     - New lint/type/coverage/security suppressions (`@ts-ignore`, `eslint-disable`, `// ignore:`, `# noqa`, `# type: ignore`, `istanbul ignore`, `nosemgrep`).
-     - **Boundary-Rule Erosion**: Deleted, commented-out, or weakened Front-Door boundary checks (`no-restricted-imports`, `no-restricted-globals`, `TID251`, `ForbiddenImport`, architecture-boundary tests) or unauthorized additions to `ignorePatterns` / brownfield legacy-ratchet lists.
-     - Skipped, commented-out, or deleted tests (`.skip`, `xit`, `xtest`, `skip=True`, `@pytest.mark.skip`, `Skip(...)`).
-     - Weakened assertions, empty `catch` blocks swallowing errors, or unimplemented `TODO`/`NotImplemented` stubs.
-   - Run the project's fast lint/boundary/map/test check if safe and read-only (`N/A` if no supported linter/runner), recording observed pass/fail output.
+   - Follow `reliability-loop.md` § Cheat scan on `git diff` (or target modules), plus boundary-rule erosion and `"Name the Break"` test quality per [goldfish-lenses.md](references/goldfish-lenses.md) and `test-quality.md`.
+   - Run fast read-only lint/boundary/test checks (`N/A` if unconfigured) and record observed output.
 5. **Write Drift Report & Offer Next Steps**:
    - Write `<appDataDir>/brain/<conversation-id>/spec_drift_report.md` (`UserFacing: true`, `RequestFeedback: false`).
    - Call `ask_question` with clickable next steps:
      - `(Recommended) Hand Real Gaps & Floor violations to /flow-plan (or /flow-debug)`
      - `Sync Intentional Evolution to living spec & update verified [x] checkboxes (immutable IDs)`
      - `Keep report only (no changes)`
-     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero spec edits or `/flow-plan` hand-off, waits for free-text reply, discusses freely, and returns to this gate or exits cleanly)*
+     - `More to discuss` *(follow the `"More to discuss"` pause in `plugins/flow-research-resolve/rules/AGENTS.md`, then return to this gate or exit cleanly)*
 
 ---
 
 ## Mode 3: High-Stakes Doubt Diff Check
 
-1. **Read Rubrics & Templates**: Read [goldfish-lenses.md](references/goldfish-lenses.md) (Doubt Diff Reviewer & Standing Definition of Done) and [report-templates.md](references/report-templates.md).
+1. **Read Rubrics & Templates**: Read [goldfish-lenses.md](references/goldfish-lenses.md) (Mode 3 Embedded Form, Doubt Diff Reviewer & Standing DoD) and [report-templates.md](references/report-templates.md).
 2. **Extract `ARTIFACT` + `CONTRACT` (Strip Reasoning)**:
-   - Identify the target diff, function, or high-risk change (auth, security rules, data migration, concurrency, billing, irreversible operation). If the diff is huge (`> ~400–500` changed lines), decompose into focused units first.
-   - Assemble:
-     - **`ARTIFACT`**: Exact diff or target code snippet plus relevant callers/guards/tests.
-     - **`CONTRACT`**: Exact `REQ-*`/`NFR-*` acceptance criteria, invariants, or constraints it must satisfy.
-   - **Strip parent reasoning and unverified `CLAIM` assertions** so the reviewer is not primed to agree.
+   - Assemble **`ARTIFACT`** (exact diff—vs `refs/flow/before/<id>` when embedded—plus callers/guards/tests; decompose if `> ~400–500` lines), **`CONTRACT`** (`REQ-*`/`NFR-*` or cycle invariants), and when embedded by `/flow-plan` or `/flow-debug` for `reliability-loop.md` § Risk zones, the matching `/flow-security-audit` attacker checklist (`universal-redteam-lenses.md` + stack overlays). Strip parent reasoning and `CLAIM` assertions.
 3. **Invoke Fresh-Context Adversarial Doubt Reviewer**:
-   - Spawn a read-only `research` subagent with `Model: "inherit"` (high-stakes adversarial reasoning) and the Doubt Diff Reviewer prompt from [goldfish-lenses.md](references/goldfish-lenses.md) (*"Assume the author is overconfident. Find issues—do NOT validate or summarize..."*), passing **only** `ARTIFACT` + `CONTRACT` (omit unrelated mode rubrics). If the Doubt subagent fails or times out, record the coverage gap explicitly and halt instead of issuing a `Ready to Proceed` verdict.
+   - Spawn a read-only `research` subagent on `Model: "inherit"` (or stronger tier—never weaker) using the Adversarial Doubt Prompt in [goldfish-lenses.md](references/goldfish-lenses.md), passing **only** `ARTIFACT` + `CONTRACT` (+ `ATTACKER_CHECKLIST` when embedded). If it fails or times out, record the coverage gap and halt instead of clearing.
 4. **Reconcile Findings & Run Standing Definition of Done**:
-   - Re-read the actual code against every reviewer finding and classify in strict precedence order:
-     1. **`Contract Misread`** (contract was ambiguous—clarify contract)
-     2. **`Valid + Actionable`** (real defect/risk requiring code or test fix)
-     3. **`Valid Trade-Off`** (real risk explicitly accepted with documented rationale)
-     4. **`Noise`** (false positive given broader verified context—explain why)
-   - Verify **Standing Definition of Done** + **Floor Guard** items (runtime/test/lint evidence observed, edge cases handled, no suppressions/stubs/debug leftovers, no Front-Door bypasses via raw imports/globals/inline literals, and no weakened boundary rules).
-   - *(Bounded Loop)*: Never exceed 3 review cycles on the same unit; escalate unresolved substantive findings to the user.
-5. **Write Doubt Diff Report**:
-   - Write `<appDataDir>/brain/<conversation-id>/doubt_diff_report.md` (`UserFacing: true`, `RequestFeedback: false`) with a clear ship/hold verdict and clickable `ask_question` next step whenever `Valid + Actionable` findings or failed DoD/Floor gates remain:
+   - Re-read actual code against every finding and classify in strict order (`Contract Misread` -> `Valid + Actionable` -> `Valid Trade-Off` -> `Noise` per [goldfish-lenses.md](references/goldfish-lenses.md)).
+   - Verify Standing DoD + `reliability-loop.md` § Cheat scan items (`<= 3` review cycles per unit; escalate unresolved findings).
+5. **Return Embedded Findings OR Write Doubt Diff Report**:
+   - **Embedded (`/flow-plan` / `/flow-debug` risk zone)**: Return reconciled findings to the caller for its existing close-out summary & card (do **not** pop a separate card or write a standalone report).
+   - **Standalone**: Write `<appDataDir>/brain/<conversation-id>/doubt_diff_report.md` (`UserFacing: true`, `RequestFeedback: false`) with verdict and `ask_question` if `Valid + Actionable` or DoD/Floor failures remain:
      - `Hand fixes to /flow-plan`
      - `Accept trade-offs & keep report`
-     - `More to discuss` *(emits a brief plain-chat prompt with no `ask_question` cards and zero edits or `/flow-plan` hand-off, waits for free-text reply, discusses freely, and returns to this gate or exits cleanly)*
+     - `More to discuss` *(follow the `"More to discuss"` pause in `plugins/flow-research-resolve/rules/AGENTS.md`, then return to this gate or exit cleanly)*
 
 ---
 

@@ -37,4 +37,5 @@
 | Doc Path | 1-Line Summary | Read ONLY When... |
 | :--- | :--- | :--- |
 | `<docs/specs/example-requirements.md>` | `<What this spec defines>` | `<Specific task/feature trigger to open this doc>` |
+| `docs/lessons.md` | Escaped-bug lessons and prevention rules *(include once created)* | Debugging or planning |
 ```

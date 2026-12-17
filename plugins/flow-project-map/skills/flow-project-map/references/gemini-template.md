@@ -19,10 +19,18 @@ Keep `GEMINI.md` strictly concise (**~100–120 lines max**). Store detailed scr
 - **Project-Specific Guardrail Overrides**: <Optional Layer 3 exceptions or additions to the universal global Architectural Guardrails (e.g., platform-specific rules or exempting public marketing pages from `DebugScreenId`).>
 - **Prohibited Shortcuts**: <Things agents must never do in this repo.>
 
+## Done means… *(Editable project copy; extends the suite's Standing Definition of Done)*
+- Checks green through the save guard
+- Acceptance tests pass
+- No suppressions or stubs
+- Empty, loading, and error states handled
+- Map synced (`docs/PROJECT_MAP.md`)
+- Working checkpoint saved (if Git is set up)
+
 <!-- Include the Screen ID section below ONLY for UI applications; omit cleanly on CLI/backend/doc repos. -->
 ## Screen ID Convention (`SCR-001`+) & `DebugScreenId`
 - Top-level screens use standardized IDs (`SCR-001`, `SCR-002`, …).
-- **Visible `DebugScreenId` Wrapper**: Wrap every top-level screen (and any complex standalone `SCR-xxx.1` modal) in the shared `DebugScreenId` (or stack-equivalent) overlay marker styled with a **red background and bright white text**, with visibility controlled by a Settings toggle (unless explicitly exempted under *Project-Specific Guardrail Overrides* above).
+- **Visible `DebugScreenId` Wrapper**: Wrap every top-level screen (and any complex standalone `SCR-xxx.1` modal) in the shared `DebugScreenId` (or stack-equivalent) overlay marker styled with a **red background and bright white text**, shown in **development builds only** (`kDebugMode`, `__DEV__`, `NODE_ENV !== 'production'`, or dev build flag) and automatically hidden in production (Settings toggle is opt-in only for production-style beta builds, unless exempted under *Project-Specific Guardrail Overrides* above).
 - Screen-owned cards, modals, and bottom sheets live under their parent screen's row in `docs/PROJECT_MAP.md` (no visible ID needed on minor cards; optional `SCR-001.1` only for complex standalone modals).
 - Shared cards/dialogs used across multiple screens live once under **Shared "Front-Door" Modules & Components** in `docs/PROJECT_MAP.md`.
 
@@ -37,7 +45,7 @@ Keep `GEMINI.md` strictly concise (**~100–120 lines max**). Store detailed scr
 
 ## 2. Non-Destructive Merge Block (When `GEMINI.md` Already Exists)
 
-When onboarding a repository that already has a `GEMINI.md`, **preserve all existing user-authored rules verbatim**. Append only the missing routing/discipline section below (or update only the Screen ID convention if needed), and check that the combined file stays compact (target <= ~120 lines; if already larger, avoid bloating it further).
+When onboarding a repository that already has a `GEMINI.md`, **preserve all existing user-authored rules verbatim**. Append only the missing routing/discipline section below (plus the `## Done means…` block above if absent, and Screen ID convention if needed), and check that the combined file stays compact (target <= ~120 lines; if already larger, avoid bloating it further).
 
 ```markdown
 ---

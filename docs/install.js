@@ -8,11 +8,11 @@
       title: 'Native Plugin Sync & Validation (Windows / macOS / Linux)',
       when: 'Best when: You run Google Antigravity IDE or the agy CLI',
       accentVar: 'var(--stage-1)',
-      summary: 'Clone Gemini-Skills, sync all 12 plugins into ~/.gemini/config/plugins/ with staging-atomic swaps, and verify SHA-256 parity.',
-      note: 'Ships 9 /flow-* skills + 3 imported plugins (/deep-research, /gemini-frontend-design, /floorplan)',
+      summary: 'Clone Gemini-Skills, sync the 9 /flow-* plugins as a set (plus the 3 imported plugins) into ~/.gemini/config/plugins/ with staging-atomic swaps, and verify SHA-256 parity.',
+      note: 'Install the 9 /flow-* skills as a set so shared gate, Slice #0, and reliability-loop rules resolve (+ 3 optional imported plugins)',
       steps: [
         'Clone the repository locally from GitHub.',
-        'Run scripts/sync-plugins.ps1 -Direction PushToGlobal (or copy plugins/* to ~/.gemini/config/plugins/ on macOS/Linux).',
+        'Run scripts/sync-plugins.ps1 -Direction PushToGlobal (or copy all 9 plugins/flow-* folders as a set to ~/.gemini/config/plugins/ on macOS/Linux).',
         'Run scripts/validate-suite.ps1 -CheckGlobalParity to confirm manifests, <= 40-line AGENTS.md rules, <= 180-char model_decision rules, case-exact PROJECT_MAP.md paths/omissions, and SHA-256 parity.',
         'Open any project in Antigravity and type /flow- in chat to launch /flow-project-map, /flow-discuss-design, or /flow-plan.'
       ]
@@ -60,8 +60,8 @@
   var MAPPING_ROWS = [
     { layer: '1. Package & Skill Layout', agy: 'plugins/flow-*/ (plugin.json, assets/logo.svg, skills/flow-*/)', target: 'Drop plugin.json, logos, and sync scripts; move SKILL.md + references/ into native skills/commands directory.' },
     { layer: '2. Always-On Rules', agy: '4 compact rules/AGENTS.md files (5 plugins ship zero rules)', target: 'Keep 5 plugins zero-rule; merge the 4 AGENTS.md files into CLAUDE.md, AGENTS.md, or .cursor/rules/.' },
-    { layer: '3. Conditional Topic Rules', agy: '6 trigger: model_decision rules (4 in flow-refactor-audit/rules/, 2 in flow-spec-check/rules/)', target: 'Map to native path/glob rules or load on demand from references/.' },
-    { layer: '4. Project Context Kit', agy: 'GEMINI.md (<= 120 lines) + docs/PROJECT_MAP.md (<= 200 lines / docs/maps/*) + mechanical-checks.md', target: 'Rename GEMINI.md to native root file (e.g. CLAUDE.md / AGENTS.md) while keeping PROJECT_MAP.md, sub-maps, and mechanical check recipes intact.' },
+    { layer: '3. Conditional Topic Rules', agy: '7 trigger: model_decision rules (4 in flow-refactor-audit/rules/, 3 in flow-spec-check/rules/)', target: 'Map to native path/glob rules or load on demand from references/.' },
+    { layer: '4. Project Context Kit & Logs', agy: 'GEMINI.md (<= 120 lines) + docs/PROJECT_MAP.md (<= 200 lines) + mechanical-checks.md + backlog-template.md + release-check.md', target: 'Rename GEMINI.md to native root file (e.g. CLAUDE.md / AGENTS.md) while keeping PROJECT_MAP.md, sub-maps, save-guard/map recipes, BACKLOG/RUNBOOK templates, and docs/lessons.md intact.' },
     { layer: '5. Tools, Plan Gate & Subagents', agy: 'ask_question, exit_plan_mode, appDataDir, invoke_subagent (flash/inherit), firestore-rules-author', target: 'Translate to native interactive questions, Plan Mode, local scratch reports, subagent tiers, and web/browser tools.' },
     { layer: '6. Operational Hygiene & Check', agy: 'Gemini prompt-caching tips + validate-suite.ps1', target: 'Strip Antigravity-only CLI/caching notes, verify all local paths resolve, and confirm zero unmapped tool names remain.' }
   ];
@@ -75,7 +75,7 @@
     '1. Whether to install globally (user-wide) or locally in a specific project.',
     '2. Whether I use Firebase/Firestore (so you know whether to keep or strip Firestore/emulator overlays and `firestore-rules-author` delegation).',
     '',
-    'Then convert the 9 `/flow-*` plugins into your native format using these exact mapping rules, preserving all engineering guardrails, read-only gates, verification rules, and subagent isolation:',
+    'Then convert all 9 `/flow-*` plugins as a set into your native format using these exact mapping rules, preserving all engineering guardrails, read-only gates, verification rules, and subagent isolation:',
     '',
     '1. **Package & Skill Discovery Layout**',
     '   - Drop Antigravity-only packaging (`plugin.json`, `assets/logo.svg`, `~/.gemini/config/plugins/`, and `scripts/sync-plugins.ps1` / `validate-suite.ps1`).',
@@ -84,7 +84,7 @@
     '2. **Always-On & Conditional Rules**',
     '   - Five plugins (`flow-plan`, `flow-debug`, `flow-qa`, `flow-discuss-design`, `flow-security-audit`) have **zero** always-on rules: keep them that way so baseline context stays lean.',
     '   - Merge the 4 always-on rule files (`plugins/flow-project-map/rules/AGENTS.md`, `plugins/flow-spec-check/rules/AGENTS.md`, `plugins/flow-research-resolve/rules/AGENTS.md`, `plugins/flow-refactor-audit/rules/AGENTS.md`) into your native global/project instruction file (e.g., `CLAUDE.md`, `AGENTS.md`, `.cursor/rules/`, etc.), keeping each section ultra-lean.',
-    '   - Convert the 6 Antigravity `trigger: model_decision` rules—4 in `plugins/flow-refactor-audit/rules/` (`day-0-greenfield.md`, `shared-code-buckets.md`, `storage-data-integrity.md`, `ui-screens-and-debug-ids.md`) and 2 in `plugins/flow-spec-check/rules/` (`test-quality.md`, `receiving-code-review.md`)—into your harness\'s conditional/glob-triggered rules, or move them into each skill\'s `references/` loaded on demand if your harness has no topic-triggered rules.',
+    '   - Convert the 7 Antigravity `trigger: model_decision` rules—4 in `plugins/flow-refactor-audit/rules/` (`day-0-greenfield.md`, `shared-code-buckets.md`, `storage-data-integrity.md`, `ui-screens-and-debug-ids.md`) and 3 in `plugins/flow-spec-check/rules/` (`test-quality.md`, `receiving-code-review.md`, `reliability-loop.md`)—into your harness\'s conditional/glob-triggered rules, or move them into each skill\'s `references/` loaded on demand if your harness has no topic-triggered rules.',
     '',
     '3. **Project Context File (`GEMINI.md` -> Native Equivalent)**',
     '   - Update `/flow-project-map`, its templates (`plugins/flow-project-map/skills/flow-project-map/references/gemini-template.md`), and all rule/skill references from `GEMINI.md` to your harness\'s native project instruction filename (or `AGENTS.md` if supported).',

@@ -45,21 +45,23 @@ Central Git repository for custom Antigravity engineering workflow plugins, skil
 
 All skills in this repository follow the **`/flow-*` prefix standard** so typing **`/flow-`** in the Antigravity chat input immediately filters and groups your personal engineering skills in one place.
 
+> **Installed as a Set**: The nine `/flow-*` plugins are installed and enabled together as a unified suite—individual skills reference shared cross-plugin rules (`flow-research-resolve/rules/AGENTS.md` for the Plan Approval Gate, `flow-refactor-audit/rules/day-0-greenfield.md` for canonical Slice #0, and `flow-spec-check/rules/reliability-loop.md` for reliability-loop checks).
+
 ---
 
 ## Included `/flow-*` Plugins & Skills
 
 | Slash Command | Plugin Folder | Purpose & Workflow Role | Specification |
 | :--- | :--- | :--- | :--- |
-| **`/flow-discuss-design`** | [`plugins/flow-discuss-design/`](plugins/flow-discuss-design/) | **Product & Feature Requirements Discovery**: Adaptive 2-pace interview (*Quick Outline* or *Deep Spec*), context-gated blast-radius filter, **Anti-Goals**, **Hard Boundaries & Confirmation Gates**, `Now / Next / Later` slices + inline `Key Entities & Rules`, active-slice 10-category ambiguity scan, live Requirements Board (with just-in-time `generative_ui` / Mermaid / ASCII mockups), user-controlled external research, and traceable `docs/specs/<slug>-requirements.md` specs. | [`docs/specs/flow-discuss-design-requirements.md`](docs/specs/flow-discuss-design-requirements.md) |
-| **`/flow-spec-check`** | [`plugins/flow-spec-check/`](plugins/flow-spec-check/) | **Goldfish Spec Stress-Test, Drift, Test Quality & Technical Rigor**: Always-on `rules/AGENTS.md` (`<= 10` lines: Floor Guard, `"Name the Break"` Test Quality, anti-sycophancy & clarify-first rigor) + `model_decision` rules (`test-quality.md`, `receiving-code-review.md`) + 3-mode verification (*Goldfish*, *Drift, File-Tree Map & Boundary Erosion*, *Doubt Diff* with Front-Door/boundary DoD). | [`docs/specs/flow-spec-check-requirements.md`](docs/specs/flow-spec-check-requirements.md) |
-| **`/flow-plan`** | [`plugins/flow-plan/`](plugins/flow-plan/) | **Iterative Plan & Build Cycle**: Zero-rule default planning-to-build workflow featuring 1-hop orientation + map-freshness pre-flight, automatic **Phase 0 Slice #0** bundling (with boundary + map green checkpoint), pre-code entity & `Boundaries Preserved` alignment, `## Review Focus` domain edge cases + `Riskiest Step & Early Signal`, `[ ]`/`[/]`/`[x]`/`[~]` tracking, conditional Boundary Contracts, **Warm Live-Tweak Loop**, and `[x]` living-spec + boundary-allowlist/map-check close-out *(built-in `/plan` stays for ad-hoc housekeeping)*. | [`docs/specs/flow-plan-requirements.md`](docs/specs/flow-plan-requirements.md) |
-| **`/flow-debug`** | [`plugins/flow-debug/`](plugins/flow-debug/) | **Fast-Start Bug Triage & Minimal Fixes**: Anchor-First routing (`<= 4` reads), bounded live probes for silent UI bugs, Front-Door bypass detection (escalating unless explicit hotfix override), 4-line Diagnosis Card + 1-click confirmation (skipping `implementation_plan.md`), Prove-It + lint/boundary + `git diff` suppression-tampering verification, and 2-attempt circuit breaker (`<= 2` prod files). | [`docs/specs/flow-debug-requirements.md`](docs/specs/flow-debug-requirements.md) |
-| **`/flow-research-resolve`** | [`plugins/flow-research-resolve/`](plugins/flow-research-resolve/) | **Deep Code Research, Solution Exploration & Global Plan Approval Gate**: Always-on `rules/AGENTS.md` approval gate + read-only code trace ("As-Is" Mermaid flow + `file:line` links), source-driven version checks, 2–3 concrete solution options, and `docs/specs/<slug>-resolution.md` or direct `implementation_plan.md` output. | [`docs/specs/flow-research-resolve-requirements.md`](docs/specs/flow-research-resolve-requirements.md) |
-| **`/flow-refactor-audit`** | [`plugins/flow-refactor-audit/`](plugins/flow-refactor-audit/) | **17-Lens Architectural & Health Audit**: Stack-agnostic 17-lens audit (plus Android/Flutter and Web/Firestore overlays) with 3 modes (*Module Lock-In*, *Pit-Stop*, *Deep Overhaul*), 4 parallel specialists (including brownfield **Scoped Ratchet** boundary adoption & barrel audits in Specialist B and deterministic case-exact map verification in Specialist D), plain-English reports, Git restore tags, characterization tests, and phased execution. | [`docs/specs/flow-refactor-audit-requirements.md`](docs/specs/flow-refactor-audit-requirements.md) |
-| **`/flow-security-audit`** | [`plugins/flow-security-audit/`](plugins/flow-security-audit/) | **Attacker-Mindset Red-Team & Local Security Audit**: 3 modes (*Design Threat Model*, *Targeted Red-Team Check*, *Full Pre-Launch Audit*) with zero-history Red-Team subagents, Security Front-Door mechanical boundary hardening recommendations, Web/Firebase & Android/Flutter overlays, strict local-only safety boundary, `firestore-rules-author` delegation, and Prove-It negative exploit tests. | [`docs/specs/flow-security-audit-requirements.md`](docs/specs/flow-security-audit-requirements.md) |
-| **`/flow-project-map`** | [`plugins/flow-project-map/`](plugins/flow-project-map/) | **Low-Token Project Continuity & Routing Kit**: Always-on global rule + 3-mode skill (*New Project Scaffold*, *Existing Project Scan*, *Health Check / Prune*) maintaining `GEMINI.md` + `docs/PROJECT_MAP.md` (`docs/maps/<domain>.md` sub-maps for large repos) with `SCR-001` IDs, Front-Door modules, `"Read ONLY When..."` triggers, and deterministic map-freshness + Front-Door import/global boundary recipes in `references/mechanical-checks.md`. | [`docs/specs/flow-project-map-requirements.md`](docs/specs/flow-project-map-requirements.md) |
-| **`/flow-qa`** | [`plugins/flow-qa/`](plugins/flow-qa/) | **Automated End-to-End Functional, Data & Visual QA**: Stack-agnostic 3-mode QA (*Live Checklist QA*, *Repeatable E2E Suite*, *Visual & Viewport Smoke Sweep*) with 3-tier Test Oracles, production hard-block & DB-binding gate, synthetic `QA_SYNTH_*` fixtures, human checkpoints, on-demand Web/Firebase/Mobile overlays, and `/flow-debug`-ready reports (zero always-on rules). | [`docs/specs/flow-qa-requirements.md`](docs/specs/flow-qa-requirements.md) |
+| **`/flow-discuss-design`** | [`plugins/flow-discuss-design/`](plugins/flow-discuss-design/) | **Product & Feature Requirements Discovery**: Adaptive 2-pace interview (*Quick Outline* or *Deep Spec*), context-gated blast-radius filter, once-per-project languages/regions check, **Anti-Goals**, **Hard Boundaries & Confirmation Gates**, `Now / Next / Later` slices + inline `Key Entities & Rules` (optional `"so that"`), active-slice 10-category ambiguity scan, live Requirements Board (routing feasibility spikes to `/flow-research-resolve` `"Try it safely first"`), user-controlled external research, and traceable `docs/specs/<slug>-requirements.md` specs. | [`docs/specs/flow-discuss-design-requirements.md`](docs/specs/flow-discuss-design-requirements.md) |
+| **`/flow-spec-check`** | [`plugins/flow-spec-check/`](plugins/flow-spec-check/) | **Goldfish Spec Stress-Test, Drift, Test Quality & Reliability Loop**: Always-on `rules/AGENTS.md` (`<= 10` lines: Floor Guard incl. `--no-verify` ban & hook-diff check, `"Name the Break"` Test Quality, anti-sycophancy & clarify-first rigor) + `model_decision` rules (`test-quality.md`, `receiving-code-review.md`, `reliability-loop.md`) + 3-mode verification (*Goldfish*, *Drift, File-Tree Map, Cheat Scan & Boundary Erosion*, *Doubt Diff* standalone or embedded for risk-zone diffs). | [`docs/specs/flow-spec-check-requirements.md`](docs/specs/flow-spec-check-requirements.md) |
+| **`/flow-plan`** | [`plugins/flow-plan/`](plugins/flow-plan/) | **Iterative Plan & Build Cycle**: Zero-rule default planning-to-build workflow featuring 1-hop orientation + map-freshness pre-flight, bucket ① + one-thing-at-a-time + `"never confirmed live"` header, canonical **Slice #0 Phase 0** (`day-0-greenfield.md` + `scripts/save-guard.sh`), tests-first (`tests-red`), hidden before snapshots, change table + auto risk-zone Mode 3 review, `"Done means…"` evidence, **In-Cycle Live-Tweak Loop**, and 3-option green-only working-checkpoint + `[x]` living-spec close-out *(built-in `/plan` stays for ad-hoc housekeeping)*. | [`docs/specs/flow-plan-requirements.md`](docs/specs/flow-plan-requirements.md) |
+| **`/flow-debug`** | [`plugins/flow-debug/`](plugins/flow-debug/) | **Fast-Start Bug Triage, Scoped Revert & Live Hotfixes**: Anchor-First routing (`<= 4` reads), bounded live probes, Front-Door bypass & small-and-safe/risk-zone gates, 4-line Diagnosis Card (`Apply fix` hidden before snapshot, or live-app `hotfix/<YYYYMMDD-HHMM>` from confirmed `live-*` tag), Prove-It + lint/boundary + cheat scan, 2-attempt circuit breaker (`Revert & stop` scoped to agent-touched paths), change table + auto risk-zone Mode 3, and escaped-bug `"Save lesson?"` (`docs/lessons.md`). | [`docs/specs/flow-debug-requirements.md`](docs/specs/flow-debug-requirements.md) |
+| **`/flow-research-resolve`** | [`plugins/flow-research-resolve/`](plugins/flow-research-resolve/) | **Deep Code Research, Safe Experiments & Global Plan Gate**: Always-on `rules/AGENTS.md` approval gate (single small-and-safe test + inline risk-zone summary) + read-only code trace ("As-Is" Mermaid flow + `file:line` links), source-driven version checks, 2–3 concrete solution options, **`"Try it safely first"`** 3-attempt in-place experiment mode (previewed undo via `§ Revert`), and `docs/specs/<slug>-resolution.md` or direct `implementation_plan.md` output. | [`docs/specs/flow-research-resolve-requirements.md`](docs/specs/flow-research-resolve-requirements.md) |
+| **`/flow-refactor-audit`** | [`plugins/flow-refactor-audit/`](plugins/flow-refactor-audit/) | **17-Lens Architectural & Health Audit**: Stack-agnostic 17-lens audit (plus Android/Flutter and Web/Firestore overlays) with 3 modes (*Module Lock-In*, *Pit-Stop*, *Deep Overhaul*), 4 parallel specialists (Scoped Ratchet & barrel audits in Specialist B; deterministic case-exact map verification in Specialist D), plain-English reports, visible `pre-*` Git restore tags, characterization tests, and phased execution. | [`docs/specs/flow-refactor-audit-requirements.md`](docs/specs/flow-refactor-audit-requirements.md) |
+| **`/flow-security-audit`** | [`plugins/flow-security-audit/`](plugins/flow-security-audit/) | **Attacker-Mindset Red-Team & Local Security Audit**: 3 modes (*Design Threat Model*, *Targeted Red-Team Check*, *Full Pre-Launch Audit* with outdated-package & licence check) using zero-history Red-Team subagents (also reused as attacker checklists for risk-zone Mode 3), Security Front-Door boundary hardening, `pre-security-*` restore tags, `firestore-rules-author` delegation, Prove-It negative tests, and fixed-vuln `"Save lesson?"` capture. | [`docs/specs/flow-security-audit-requirements.md`](docs/specs/flow-security-audit-requirements.md) |
+| **`/flow-project-map`** | [`plugins/flow-project-map/`](plugins/flow-project-map/) | **Low-Token Project Continuity, Backlog & Save-Guard Kit**: Always-on global rule (+ unfinished-experiment notice) + 3-mode skill (*New Project Scaffold*, *Existing Project Scan*, *Health Check / Prune*) maintaining `GEMINI.md` (`"Done means…"` block) + `docs/PROJECT_MAP.md` (`docs/maps/<domain>.md` sub-maps), generated `docs/BACKLOG.md` (`①`–`⑥`), save-guard audit, and map-freshness / boundary / `save-guard.sh` recipes in `references/mechanical-checks.md`. | [`docs/specs/flow-project-map-requirements.md`](docs/specs/flow-project-map-requirements.md) |
+| **`/flow-qa`** | [`plugins/flow-qa/`](plugins/flow-qa/) | **Automated End-to-End QA & Release Check**: Stack-agnostic 4-mode QA (*Live Checklist QA*, *Repeatable E2E Suite* with `@axe-core` gate, *Visual, Accessibility & Performance Sweep* with `axe` + LCP/CLS warnings, *Mode 4 Release Check* with local `ready-*`/`live-*` tags, `docs/RUNBOOK.md`, `docs/CHANGELOG.md` & error-reporting tip), conditional preview card (data-changing runs only), production hard-block, synthetic `QA_SYNTH_*` fixtures, and failed-journey `"Save lesson?"` capture (zero always-on rules). | [`docs/specs/flow-qa-requirements.md`](docs/specs/flow-qa-requirements.md) |
 
 ---
 
@@ -143,41 +145,43 @@ Gemini-Skills/
 │       ├── flow-qa-requirements.md                      # Spec for /flow-qa
 │       ├── flow-plan-requirements.md                    # Spec for /flow-plan
 │       ├── flow-suite-enhancements-requirements.md      # Umbrella spec for Slice 1–2 /flow-* upgrades
-│       └── flow-mechanical-guardrails-requirements.md   # Spec for deterministic map & Front-Door boundary checks
+│       ├── flow-mechanical-guardrails-requirements.md   # Spec for deterministic map & Front-Door boundary checks
+│       └── flow-reliability-loop-requirements.md        # Spec for /flow-* reliability loop (snapshots, save guard, reviews, lessons, release check)
 ├── plugins/
-│   ├── flow-plan/                                       # Standalone plugin bundle (zero always-on rules)
+│   ├── flow-plan/                                       # /flow-* suite plugin (zero always-on rules)
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
 │   │   └── skills/flow-plan/
 │   │       ├── SKILL.md
 │   │       └── references/plan-template.md
-│   ├── flow-debug/                                      # Standalone plugin bundle (zero always-on rules)
+│   ├── flow-debug/                                      # /flow-* suite plugin (zero always-on rules)
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
 │   │   └── skills/flow-debug/
 │   │       ├── SKILL.md
 │   │       └── references/cold-paths.md
-│   ├── flow-discuss-design/                             # Standalone plugin bundle
+│   ├── flow-discuss-design/                             # /flow-* suite plugin
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
 │   │   └── skills/flow-discuss-design/
 │   │       ├── SKILL.md
 │   │       └── references/
-│   ├── flow-spec-check/                                 # Standalone plugin bundle
+│   ├── flow-spec-check/                                 # /flow-* suite plugin
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
 │   │   ├── rules/
 │   │   │   ├── AGENTS.md                                # Lean always-on Execution Floor, Test Quality & Technical Rigor
 │   │   │   ├── test-quality.md                          # model_decision rule ("Name the Break" + Allowed Boundaries)
-│   │   │   └── receiving-code-review.md                 # model_decision rule (5-point check, YAGNI grep, clarify-first)
+│   │   │   ├── receiving-code-review.md                 # model_decision rule (5-point check, YAGNI grep, clarify-first)
+│   │   │   └── reliability-loop.md                      # model_decision rule (small & safe, risk zones, safety recipes)
 │   │   └── skills/flow-spec-check/
 │   │       ├── SKILL.md
 │   │       └── references/
-│   ├── flow-research-resolve/                           # Standalone plugin bundle
+│   ├── flow-research-resolve/                           # /flow-* suite plugin
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
@@ -186,7 +190,7 @@ Gemini-Skills/
 │   │   └── skills/flow-research-resolve/
 │   │       ├── SKILL.md
 │   │       └── references/
-│   ├── flow-refactor-audit/                             # Standalone plugin bundle
+│   ├── flow-refactor-audit/                             # /flow-* suite plugin
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
@@ -199,14 +203,14 @@ Gemini-Skills/
 │   │   └── skills/flow-refactor-audit/
 │   │       ├── SKILL.md
 │   │       └── references/
-│   ├── flow-security-audit/                             # Standalone plugin bundle
+│   ├── flow-security-audit/                             # /flow-* suite plugin
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
 │   │   └── skills/flow-security-audit/
 │   │       ├── SKILL.md
 │   │       └── references/
-│   ├── flow-project-map/                                # Standalone plugin bundle
+│   ├── flow-project-map/                                # /flow-* suite plugin
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
@@ -214,14 +218,14 @@ Gemini-Skills/
 │   │   │   └── AGENTS.md                                # Always-on project map detection, routing & update guardrails
 │   │   └── skills/flow-project-map/
 │   │       ├── SKILL.md
-│   │       └── references/                              # Templates, slice-0-checklist.md & mechanical-checks.md
-│   ├── flow-qa/                                         # Standalone plugin bundle (zero always-on rules)
+│   │       └── references/                              # Templates, slice-0-checklist.md, backlog-template.md & mechanical-checks.md
+│   ├── flow-qa/                                         # /flow-* suite plugin (zero always-on rules)
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── assets/logo.svg
 │   │   └── skills/flow-qa/
 │   │       ├── SKILL.md
-│   │       └── references/
+│   │       └── references/                              # Stack overlays, report template & release-check.md
 │   ├── deep-research/                                   # Imported upstream plugin (Apache-2.0)
 │   │   ├── plugin.json
 │   │   ├── README.md
@@ -256,7 +260,7 @@ Gemini-Skills/
 
 ## Syncing with Global Antigravity Plugins (`~/.gemini/config/plugins/`)
 
-After editing any skill or adding a new plugin in `plugins/<name>/`, push changes to your live global Antigravity config with:
+After editing any skill or adding a new plugin in `plugins/<name>/`, push the `/flow-*` suite as a set to your live global Antigravity config with:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\sync-plugins.ps1 -Direction PushToGlobal
@@ -287,6 +291,6 @@ Toggling plugins or MCP servers *mid-chat* breaks prompt caching—adjust them *
 
 | Category | Installed Plugins | Guidance |
 | :--- | :--- | :--- |
-| **Core Always-On** | `flow-project-map`, `flow-discuss-design`, `flow-spec-check`, `flow-research-resolve`, `flow-refactor-audit`, `flow-security-audit`, `flow-plan`, `flow-debug`, `flow-qa` | Keep enabled across projects; `flow-plan`, `flow-debug`, and `flow-qa` add zero always-on rules, and remaining `always_on` rules are trimmed to lean core invariants + `model_decision` topic rules. |
+| **Core Always-On** | `flow-project-map`, `flow-discuss-design`, `flow-spec-check`, `flow-research-resolve`, `flow-refactor-audit`, `flow-security-audit`, `flow-plan`, `flow-debug`, `flow-qa` | Keep enabled **as a set** across projects (shared gate, Slice #0, and reliability-loop rules span plugins); `flow-plan`, `flow-debug`, and `flow-qa` add zero always-on rules, and remaining `always_on` rules are trimmed to lean core invariants + 7 `model_decision` topic rules. |
 | **Stack-Specific (Toggle Between Chats)** | `firebase`, `chrome-devtools-plugin`, `android-cli-plugin`, `flutter`, `modern-web-guidance-plugin`, `gemini-api` *(has MCP)*, `google-antigravity-sdk`, `gdrive` | Enable only when working on that stack (especially `gemini-api` with its MCP tool schema and `firebase` with its 2.5 KB always-on rule) to shrink per-turn prompt & tool overhead. |
 | **On-Demand Specialty** | `deep-research`, `gemini-frontend-design`, `floorplan` | Low baseline cost (`SKILL.md` descriptions only, no always-on rules or MCPs); toggle off if you rarely use them. |

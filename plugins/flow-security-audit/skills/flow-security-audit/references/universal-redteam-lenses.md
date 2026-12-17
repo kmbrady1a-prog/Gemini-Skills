@@ -6,6 +6,13 @@
 
 Load auto-detected Layer 2 overlays (`web-firebase-security-overlay.md` and/or `android-flutter-security-overlay.md`) alongside these lenses when applicable.
 
+**Embedded Mode 3 Risk-Zone Attacker Checklists**: When `/flow-spec-check` Mode 3 runs on a `reliability-loop.md` § Risk zones diff, pass **only** the matching section(s) below + matching Layer 2 overlay section (strip builder reasoning):
+- **Auth / login / sessions / permissions**: `Red-Team 1` (Access Control, Admin Bypass, Auth/Session) + Web §1–2 / Android §2–3
+- **Security rules (`firestore.rules`, `storage.rules`)**: Web §1 (+ `firebase-security-rules-auditor`) + `Red-Team 1` (Admin Bypass)
+- **Payments / billing / outbound email, SMS, notifications**: `Red-Team 1` (Webhooks, Replay/Race) + `Red-Team 3` (Wallet-Drain/DoS) + Web §2, §4
+- **DB schema / migrations / user-data deletion**: `Red-Team 1` (IDOR/Access) + `Red-Team 2` (Injection, Path Traversal/Destructive Paths, Privacy/Deletion) + Android §1
+- **Secrets / `.env*` / deploy config**: `Red-Team 3` (Secrets, Client Keys) + `Red-Team 2` (Headers/CORS) + Web §3 / Android §1, §4
+
 ---
 
 ## Red-Team 1: Auth, Access Control & Business-Logic Abuse

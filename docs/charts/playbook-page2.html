@@ -82,12 +82,12 @@
   .rule-src { font-family: 'Cascadia Code', Consolas, monospace; font-size: 11px; font-weight: 700; }
   .rule-card p { font-size: 12px; line-height: 1.4; color: #334155; }
 
-  .right-col { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .right-col { display: flex; flex-direction: column; gap: 11px; min-height: 0; }
   .topic-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
   }
   .topic-card {
-    background: #ffffff; border: 1.5px solid #ddd6fe; border-radius: 10px; padding: 9px 11px;
+    background: #ffffff; border: 1.5px solid #ddd6fe; border-radius: 10px; padding: 7px 10px;
   }
   .topic-card.spec { border-color: #6ee7b7; background: #f0fdf4; }
   .topic-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
@@ -192,21 +192,21 @@
             <h3 style="color:#0369a1;">1. Project Map &amp; Low-Token Routing</h3>
             <span class="rule-src" style="color:#0284c7;">flow-project-map</span>
           </div>
-          <p>Auto-detects missing kit once per chat; consults map first; runs repo map check when present; updates case-exactly on structural changes (<code>&lt;= 120</code> / <code>&lt;= 200</code> lines + <code>docs/maps/*</code>).</p>
+          <p>Auto-detects missing kit once per chat; consults map first; runs map check; updates case-exactly (<code>&lt;= 120</code> / <code>&lt;= 200</code> + <code>docs/maps/*</code>); flags unfinished <code>refs/flow/experiment/*</code>.</p>
         </div>
         <div class="rule-card purple">
           <div class="rule-top">
             <h3 style="color:#6d28d9;">2. Mandatory Plan Approval Gate</h3>
             <span class="rule-src" style="color:#7c3aed;">flow-research-resolve</span>
           </div>
-          <p>Requires <code>implementation_plan.md</code> + 4-Point Check + neutral <strong>Approve / More to discuss</strong> gate before mutating edits on <code>/flow-plan</code>, <code>/plan</code>, features &amp; refactors. Skips Q&amp;A and confirmed <code>/flow-debug</code> &lt;=2-file fixes.</p>
+          <p>Requires <code>implementation_plan.md</code> + 4-Point Check + neutral <strong>Approve / More to discuss</strong> gate before mutating edits on <code>/flow-plan</code>, <code>/plan</code>, features &amp; refactors. Skips read-only, reruns, approved limits &amp; small-and-safe edits.</p>
         </div>
         <div class="rule-card green">
           <div class="rule-top">
             <h3 style="color:#15803d;">3. Execution Floor, Test Quality &amp; Technical Rigor</h3>
             <span class="rule-src" style="color:#16a34a;">flow-spec-check (&lt;=10 lines)</span>
           </div>
-          <p>Blocks unapproved suppressions, skipped tests, empty catches &amp; stubs; enforces Evidence-Before-Done, Prove-It, "Name the Break" tests (<code>test-quality.md</code>) &amp; anti-sycophancy / verify-first / clarify-all (<code>receiving-code-review.md</code>).</p>
+          <p>Blocks unapproved suppressions, skipped tests, empty catches, stubs &amp; <code>--no-verify</code> (flags unmarked hook diffs); enforces Prove-It, "Name the Break" &amp; clarify-all.</p>
         </div>
         <div class="rule-card teal">
           <div class="rule-top">
@@ -221,13 +221,13 @@
     <div class="right-col">
       <section class="panel">
         <div class="panel-head">
-          <div class="panel-title">6 ON-DEMAND TOPIC RULES (<code>model_decision</code>)</div>
+          <div class="panel-title">7 ON-DEMAND TOPIC RULES (<code>model_decision</code>)</div>
           <span class="badge b-purple">Loaded Only When Relevant</span>
         </div>
         <div class="topic-grid">
           <div class="topic-card">
             <div class="topic-head"><span class="topic-name">day-0-greenfield.md</span><span class="topic-owner">refactor-audit</span></div>
-            <p>Day-0 linter, mechanical boundary &amp; map-freshness checks bundled as Phase 0 by <code>/flow-plan</code>.</p>
+            <p>Day-0 linter, boundary/map checks &amp; <code>save-guard.sh</code> bundled as Phase 0 by <code>/flow-plan</code>.</p>
           </div>
           <div class="topic-card">
             <div class="topic-head"><span class="topic-name">shared-code-buckets.md</span><span class="topic-owner">refactor-audit</span></div>
@@ -239,15 +239,19 @@
           </div>
           <div class="topic-card">
             <div class="topic-head"><span class="topic-name">ui-screens-and-debug-ids.md</span><span class="topic-owner">refactor-audit</span></div>
-            <p>Atomic UI snapshots, 60fps render hygiene &amp; red/white <code>DebugScreenId</code> overlay sync.</p>
+            <p>Atomic UI snapshots, 60fps render hygiene &amp; dev-only <code>DebugScreenId</code> overlay (toggle opt-in).</p>
           </div>
           <div class="topic-card spec">
             <div class="topic-head"><span class="topic-name">test-quality.md</span><span class="topic-owner">spec-check</span></div>
-            <p>"Name the Break", hand-derived literals, bans mirror/mock slop &amp; spares 3 Allowed Boundaries.</p>
+            <p>"Name the Break", hand-derived literals, test-mix rule, bans slop &amp; spares 3 Allowed Boundaries.</p>
           </div>
           <div class="topic-card spec">
             <div class="topic-head"><span class="topic-name">receiving-code-review.md</span><span class="topic-owner">spec-check</span></div>
             <p>Anti-sycophancy, 5-point codebase check, YAGNI grep, disagree-and-commit &amp; batched clarify-first.</p>
+          </div>
+          <div class="topic-card spec" style="grid-column: span 2;">
+            <div class="topic-head"><span class="topic-name">reliability-loop.md</span><span class="topic-owner">spec-check</span></div>
+            <p>11 canonical recipes: small &amp; safe, risk zones, snapshots, working save, revert, save guard, change table, tests-red, cheat scan, lessons &amp; release/hotfix.</p>
           </div>
         </div>
       </section>

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Read-only suite validator verifying Gemini-Skills manifests, rule hygiene,
     line caps, PROJECT_MAP.md path integrity, SVG XML, and optional global mirror parity.
@@ -178,7 +178,7 @@ foreach ($dir in $flowDirs) {
     }
 }
 
-$requiredSpecCheckRules = @('test-quality.md', 'receiving-code-review.md')
+$requiredSpecCheckRules = @('test-quality.md', 'receiving-code-review.md', 'reliability-loop.md')
 foreach ($ruleName in $requiredSpecCheckRules) {
     $rulePath = Join-Path $RepoRoot "plugins\flow-spec-check\rules\$ruleName"
     if (-not (Test-Path $rulePath)) {
@@ -332,7 +332,117 @@ foreach ($svg in $svgFiles) {
 }
 Pass-Check "Validated $($svgFiles.Count) SVG XML file(s)"
 
-# 8. Optional global plugin mirror parity check
+# 8. Skill/rule reference integrity (REL-REQ-11) and working-tree byte budgets (REL-NFR-03)
+$knownRuleFiles = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+foreach ($dir in $flowDirs) {
+    $rDir = Join-Path $dir.FullName 'rules'
+    if (Test-Path $rDir) {
+        Get-ChildItem -Path $rDir -Filter '*.md' -File | ForEach-Object {
+            [void]$knownRuleFiles.Add($_.Name)
+        }
+    }
+}
+
+$btChar = [char]96
+$secChar = [char]0x00A7
+$pathRuleRegex = "(?:^|[\s($btChar`"'\[])((?:plugins/)?(?:flow-[a-z0-9-]+/)?rules/([A-Za-z0-9_.-]+\.md))"
+$bareRuleRegex = "(?i)(?:follow|load|per|see\s+rule|rule)\s+$btChar([A-Za-z0-9_.-]+\.md)$btChar|$btChar([A-Za-z0-9_.-]+\.md)$btChar\s*$secChar"
+$checkedRuleRefs = 0
+$missingRuleRefs = 0
+
+foreach ($dir in $flowDirs) {
+    $localRefNames = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+    $refDir = Join-Path $dir.FullName "skills\$($dir.Name)\references"
+    if (Test-Path $refDir) {
+        Get-ChildItem -Path $refDir -Filter '*.md' -File | ForEach-Object {
+            [void]$localRefNames.Add($_.Name)
+        }
+    }
+
+    $mdTargets = @()
+    $sDir = Join-Path $dir.FullName 'skills'
+    if (Test-Path $sDir) {
+        $mdTargets += Get-ChildItem -Path $sDir -Recurse -Filter '*.md' -File
+    }
+    $rDir = Join-Path $dir.FullName 'rules'
+    if (Test-Path $rDir) {
+        $mdTargets += Get-ChildItem -Path $rDir -Filter '*.md' -File
+    }
+
+    foreach ($mdFile in $mdTargets) {
+        $relFile = $mdFile.FullName.Substring($RepoRoot.Length + 1).Replace('\', '/')
+        $rawMd = Get-Content -Path $mdFile.FullName -Raw -Encoding UTF8
+
+        foreach ($m in [regex]::Matches($rawMd, $pathRuleRegex)) {
+            $checkedRuleRefs++
+            $rawRef = $m.Groups[1].Value
+            $resolvedRel = if ($rawRef -match '^(?:plugins/)?(flow-[a-z0-9-]+)/rules/(.+)$') {
+                "plugins/$($matches[1])/rules/$($matches[2])"
+            }
+            else {
+                "plugins/$($dir.Name)/rules/$($m.Groups[2].Value)"
+            }
+            if (-not (Test-CaseExactRepoPath -BaseRoot $RepoRoot -RelPath $resolvedRel)) {
+                $missingRuleRefs++
+                Add-Failure "$($dir.Name) ($relFile) references missing rule $rawRef"
+            }
+        }
+
+        foreach ($m in [regex]::Matches($rawMd, $bareRuleRegex)) {
+            $checkedRuleRefs++
+            $bareRef = if ($m.Groups[1].Success) { $m.Groups[1].Value } else { $m.Groups[2].Value }
+            if (-not $knownRuleFiles.Contains($bareRef) -and -not $localRefNames.Contains($bareRef)) {
+                $missingRuleRefs++
+                Add-Failure "$($dir.Name) ($relFile) references missing rule $bareRef"
+            }
+        }
+    }
+}
+if ($missingRuleRefs -eq 0) {
+    Pass-Check "Verified $checkedRuleRefs rule reference(s) across flow-* skills and rules"
+}
+
+$skillAndRuleFiles = @()
+$agentsFiles = @()
+$allFlowMdFiles = @()
+foreach ($dir in $flowDirs) {
+    $allFlowMdFiles += Get-ChildItem -Path $dir.FullName -Recurse -Filter '*.md' -File
+    $skillMd = Join-Path $dir.FullName "skills\$($dir.Name)\SKILL.md"
+    if (Test-Path $skillMd) {
+        $skillAndRuleFiles += Get-Item -Path $skillMd
+    }
+    $rDir = Join-Path $dir.FullName 'rules'
+    if (Test-Path $rDir) {
+        $rFiles = @(Get-ChildItem -Path $rDir -Filter '*.md' -File)
+        $skillAndRuleFiles += $rFiles
+        $agentsFile = Join-Path $rDir 'AGENTS.md'
+        if (Test-Path $agentsFile) {
+            $agentsFiles += Get-Item -Path $agentsFile
+        }
+    }
+}
+$skillRulesBytes = ($skillAndRuleFiles | Measure-Object -Property Length -Sum).Sum
+if ($null -eq $skillRulesBytes) { $skillRulesBytes = 0 }
+$agentsBytes = ($agentsFiles | Measure-Object -Property Length -Sum).Sum
+if ($null -eq $agentsBytes) { $agentsBytes = 0 }
+$totalFlowMdBytes = ($allFlowMdFiles | Measure-Object -Property Length -Sum).Sum
+if ($null -eq $totalFlowMdBytes) { $totalFlowMdBytes = 0 }
+
+if ($skillRulesBytes -gt 134066) {
+    Add-Failure "Byte budget exceeded: SKILL.md + rules/*.md = $skillRulesBytes bytes (limit <= 134066)"
+}
+else {
+    Pass-Check "Byte budget SKILL.md + rules/*.md: $skillRulesBytes / 134066 bytes"
+}
+if ($agentsBytes -gt 8542) {
+    Add-Failure "Byte budget exceeded: flow-* AGENTS.md = $agentsBytes bytes (limit <= 8542)"
+}
+else {
+    Pass-Check "Byte budget flow-* AGENTS.md: $agentsBytes / 8542 bytes"
+}
+Pass-Check "Total flow-* markdown: $totalFlowMdBytes bytes (visibility)"
+
+# 9. Optional global plugin mirror parity check
 if ($CheckGlobalParity) {
     $globalDir = Join-Path $env:USERPROFILE '.gemini\config\plugins'
     $repoPluginDirs = Get-ChildItem -Path (Join-Path $RepoRoot 'plugins') -Directory

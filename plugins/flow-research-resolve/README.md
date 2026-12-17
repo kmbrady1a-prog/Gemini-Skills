@@ -17,10 +17,11 @@ An Antigravity plugin for **deep read-only code investigation and plain-language
 - **Trace-First Autonomous Code Investigation**: Immediately traces the execution path (entry points -> state controllers/notifiers -> services/repositories -> database/API boundaries) in 100% read-only mode before its first substantive response.
 - **Plain-Language Cause & Effect + Visual & Clickable Evidence**: Explains what the code is doing in everyday language without raw code dumps—anchoring every factual claim to clickable `file:line` links and a Mermaid diagram of the current ("As-Is") flow.
 - **Structured Solution Options with `(Recommended)` Engineering Guidance**: Compares 2–3 concrete ways to solve the problem, detailing each option's **Blast Radius** (files and shared Front Doors touched), **Pros/Cons**, and **Regression Risk**, highlighting the `(Recommended)` engineering option while staying neutral on product/UX preferences.
-- **Dual Wrap-Up Hand-Off**: Once you lock in a solution, choose whether to:
+- **Dual Wrap-Up Hand-Off (plus Safe Experiments)**: Once you lock in a solution, choose whether to:
   1. **Save a Workspace Resolution Spec** (`docs/specs/<slug>-resolution.md`) for `/flow-plan` (or built-in `/plan` as fallback) in any session, or
-  2. **Generate `implementation_plan.md` Directly** (complete with the 4-point Foundation & Reuse Check and approval prompt).
-- **Always-On Global Plan Approval Gate (`rules/AGENTS.md`)**: Enforces a reviewable Implementation Plan + 4-point Foundation & Reuse Check + hard stop before `exit_plan_mode` or code edits across every project, with a read-only Plan Mode chat fallback.
+  2. **Generate `implementation_plan.md` Directly** (complete with the 4-point Foundation & Reuse Check and approval prompt), or
+  3. **Try it safely first** — run a 3-attempt in-place feasibility experiment behind a hidden snapshot and undo all experiment edits cleanly via **`Save findings & undo experiment`**.
+- **Always-On Global Plan Approval Gate (`rules/AGENTS.md`)**: Enforces a reviewable Implementation Plan, 4-point Foundation & Reuse Check, and hard stop before Plan Mode exit or code edits across every project, with a read-only Plan Mode fallback.
 
 ## Repository Structure
 

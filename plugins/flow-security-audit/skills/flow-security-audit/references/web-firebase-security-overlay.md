@@ -1,6 +1,6 @@
 # Layer 2 Overlay: Web (React / Vite / JS / TS) & Firebase / Firestore Security
 
-Load this overlay alongside `universal-redteam-lenses.md` whenever `package.json`, `firebase.json`, `firestore.rules`, or `storage.rules` is present. When rules files exist, also consult the `firebase-security-rules-auditor` skill checklist.
+Load this overlay alongside `universal-redteam-lenses.md` whenever `package.json`, `firebase.json`, `firestore.rules`, or `storage.rules` is present. When rules files exist, also consult the `firebase-security-rules-auditor` skill checklist. Also serves as the embedded Mode 3 attacker checklist for Web/Firebase risk-zone diffs (slice by §1 Rules, §2 Functions, §3 Secrets/Headers, §4 XSS/Billing).
 
 ---
 

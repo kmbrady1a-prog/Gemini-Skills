@@ -19,10 +19,9 @@ Write finalized specifications to `docs/specs/<slug>-requirements.md` inside the
    - **Modified requirements**: Keep the original ID, update the Acceptance Criteria, and record the change in **Revision History**.
 3. **Preserving Unresolved Items (`REQ-12`)**:
    - Never fabricate answers or silently drop unresolved items from the Board. Copy any remaining *Open Questions*, *Unconfirmed Assumptions*, and *Pending Research* items verbatim into Section 7 of the exported spec.
-4. **Legacy Markdown Archiving (`REQ-04`)**:
-   - When exporting a spec rebuilt from a legacy unstructured `.md` file:
-     - Record `"Imported and normalized from <legacy-path>"` in **Revision History**.
-     - Never silently delete the original `.md` file. Present the archiving choice via `ask_question`—offering **Move superseded `.md` to `docs/specs/archive/`**, **Add pointer banner to original file** (prepending `> Superseded by docs/specs/<slug>-requirements.md`), or **Leave untouched**.
+4. **Legacy Markdown Import & Archiving (`REQ-04`)**:
+   - **Import & Audit**: Parse candidate `REQ-*`/`NFR-*` onto the Board, cross-check against existing code (flagging *already built* vs. *unbuilt* vs. *doc/code mismatches*), and pull vague/conflicting items into **Open Questions**.
+   - **On Export**: Record `"Imported and normalized from <legacy-path>"` in **Revision History**. Never silently delete the original `.md`; ask via `ask_question` to **Move superseded `.md` to `docs/specs/archive/`**, **Add pointer banner to original file** (`> Superseded by docs/specs/<slug>-requirements.md`), or **Leave untouched**.
 
 ---
 
@@ -57,6 +56,7 @@ Write finalized specifications to `docs/specs/<slug>-requirements.md` inside the
 ### Tech Stack & Platform Context
 - **Target Platform(s)**: <Web, Mobile, Desktop, CLI, etc.>
 - **Stack / Integration Context**: <Recommended best-practice stack (for greenfield) or summary of existing repo architecture and integration touchpoints>
+- **Languages & Regions**: <Yes (see NFR-XX) | No — asked once per project>
 
 ### System / Workflow Diagrams *(Include when applicable)*
 ```mermaid
@@ -75,7 +75,7 @@ flowchart TD
 
 ### Iterative Vertical Slices (`Now / Next / Later`)
 - **`Now (Slice 1 — MVP)`**:
-  - [ ] **`REQ-01` — <Requirement Title>**: <What the system must do>
+  - [ ] **`REQ-01` — <Requirement Title>**: <What the system must do> *(optional: so that <benefit>)*
     - **Given** <initial state>, **When** <user/system action>, **Then** <verifiable outcome>.
 - **`Next (Slice 2)`**:
   - [ ] **`REQ-02` — <Requirement Title>**: <Lightweight outline until reached>
@@ -90,6 +90,10 @@ flowchart TD
   - **Description**: <Requirement detail and plain-language engineering rationale>
   - **Acceptance Criteria**:
     - <Verifiable condition>
+- *(Include only if Languages & Regions = Yes)* **`NFR-XX` — Localization & Regional Formatting**:
+  - **Description**: Keep all user-facing text in one localization source (never inline); format dates, numbers, and currency via the shared formatter Front Door.
+  - **Acceptance Criteria**:
+    - Zero inline user-facing string literals in UI components; dates/numbers/currency use the shared formatter Front Door.
 
 ---
 

@@ -1,28 +1,12 @@
 # Flow Plan Reference Templates (`/flow-plan`)
 
-Self-contained templates for Phase 0 bundling, `implementation_plan.md`, conditional Boundary Contracts, and Step 4 close-out (zero workspace-relative dependencies on other plugins).
+Templates for `implementation_plan.md`, conditional Boundary Contracts, and Step 4 close-out; depends on `plugins/flow-refactor-audit/rules/day-0-greenfield.md` for canonical Slice #0 (and `plugins/flow-research-resolve/rules/AGENTS.md`, `plugins/flow-spec-check/rules/AGENTS.md`, `plugins/flow-spec-check/rules/reliability-loop.md` for shared suite rules).
 
 ---
 
-## 1. Self-Contained Essential Slice #0 Checklist (Phase 0)
+## 1. Slice #0 / Phase 0 Pointer
 
-Use **only** on brand-new repositories with no existing production feature screens/modules (never auto-trigger on populated brownfield repos). Inspect each item individually so retries bundle **only** missing items, and recommend capping Cycle 1 feature scope to **1 anchor screen** (`SCR-001`).
-
-### Universal Core (All Projects)
-- [ ] **Git & Secret Hygiene**: Git initialized + `.gitignore` blocking `.env*`, private keys, build artifacts, and caches; clean checkpoint ready.
-- [ ] **Strict Linter / Analyzer (`0` Warnings Baseline)**: Strict static analysis and compiler/type checks enabled so errors fail immediately.
-- [ ] **Clean Layer Boundaries + Mechanical Boundary Gate**: Canonical layout (`UI/Entry -> State/Controller -> Front-Door Service/Repository -> DB/API`) with initial shared Front Door registered in `docs/PROJECT_MAP.md`, enforced via native import/global linter rules or unit-test fallback (`N/A` if no supported linter/runner; use Scoped Ratchet on brownfield repos).
-- [ ] **Deterministic Map Freshness Check**: Zero-dependency `docs/PROJECT_MAP.md` check (case-exact disk paths, `<= 200`-line / sub-map cap, broad `watchedDirs` + default `ignorePatterns`) wired into `test`/`lint`.
-- [ ] **1 Passing Smoke Test + Fixtures Folder**: 1 working unit/smoke test verifying local test execution + `test/fixtures/` folder ready for frozen sample/old-version fixtures.
-- [ ] **Environment & Backup Skeleton**: Explicit `dev` vs. `prod` configuration separation and basic recovery/backup approach matching the storage model.
-- [ ] **Project Context Kit**: Initialize `GEMINI.md` + `docs/PROJECT_MAP.md` scaffold (for low-token routing and Front-Door registration).
-- [ ] **Central Security Front Doors *(Matched to Scope)***: Auth/role guards (client usability guard **plus** server-side enforcement + default-deny DB rules for multi-user apps), shared input validation/sanitization, central secrets/secure-storage loader, outbound rate-limit/abuse guards, and redacted logging.
-
-### UI Applications Only *(Include ONLY When a UI Framework / Entrypoint Is Present)*
-- [ ] **Central Theme & Design Tokens**: Single authoritative tokens/theme file (colors, typography, spacing)—no hardcoded hex colors or inline styles in screens.
-- [ ] **3 Shared UI Primitives + `DebugScreenId` Overlay**: Reusable confirmation modal, error/success banner, busy/loading button, plus a shared `DebugScreenId` (debug screen identifier overlay/const, red background + bright white text) controlled by a Settings toggle.
-
-*(Post-Checkpoint Cycle 1 Feature Scope: Build **1 Canonical Anchor Screen (`SCR-001`)** wrapped in `DebugScreenId` with an explicit state union (`idle | loading | ready | error`) and register it in `docs/PROJECT_MAP.md` **after** the Phase 0 Green Checkpoint passes.)*
+Use **only** on brand-new repositories with no existing production feature screens/modules (never auto-trigger on populated brownfield repos). Follow `plugins/flow-refactor-audit/rules/day-0-greenfield.md` for the canonical Slice #0 checklist (Universal Core + UI Applications Only + 1 anchor screen `SCR-001` cap). Inspect each item individually so retries bundle **only** missing items.
 
 ### Quick Stack Reminders *(Select Matching Stack Only)*
 - **Web / React / TS / Firebase**: `tsc --strict` + ESLint (`no-restricted-imports` + `no-restricted-globals` on UI layers) + Node `check-map.mjs`; no secrets in `VITE_*`/`REACT_APP_*`; `AbortController` on async fetches; responsive breakpoints & keyboard a11y; local Firebase Emulator for auth/rules tests.
@@ -43,6 +27,9 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 - **Source**: `<docs/specs/<slug>-requirements.md | docs/specs/<slug>-resolution.md | Prompt (zero-spec)>`
 - **Active Scope**: `<Slice N / Anchor Screen SCR-xxx / Feature Update>`
 - **Phase 0 Bundled?**: `<Yes — missing items: ... (Green Checkpoint before Slice 1) | No (existing project / already complete)>`
+- **Before Snapshot / Save Guard**: `<First Approve takes a hidden before snapshot (reused on later clicks) | No Git: 2–3 plain lines on limited undo + declinable Git setup line>` · `<Save guard active / Phase 0 | Offer local save guard install as declinable plan line on existing repo>`
+- **Top Priority Check (Bucket ①)**: `<None | Top overdue SEC-/REF- review date, unconfirmed ready-* tag ("never confirmed live; say *it's live* if it went out"), or open item read directly from source docs>`
+- **One Thing at a Time**: `<Focus on one slice/bug per fresh chat (no card) | Partial slice [ ] in progress: <Slice X> — finish or park it before starting a new slice>`
 
 ## 1. Mini Spec-to-Plan Alignment Check
 | Spec ID / Goal | Planned Step(s) | Verification |
@@ -55,6 +42,7 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 | `<User.email>` | `<string, required>` | `<max 254, lowercase, valid email>` | `<Validator + Repo + Form>` |
 
 - **Contradictions / Precedence Confirmed**: `<None | Highlight prompt or *-resolution.md conflict vs. Key Entities & Rules for user confirmation>`
+- **Assumed Acceptance Checks *(if any REQ lacks testable criteria)***: `<None | REQ-xx: <assumed check user can correct at Approve>>`
 - **Unrequested Scope Additions Flagged**: `<None | List any extra items not requested>`
 - **Boundaries Preserved**: `<Confirmed against spec Hard Boundaries & Confirmation Gates | N/A — spec predates Hard Boundaries>`
 
@@ -80,12 +68,15 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 - **`firestore.rules` Pre-Flight**: `<N/A | firestore-rules-author available and delegated | Blocked/split prior to approval>`
 - **Cycle Size Check**: `<N prod files (<= ~10-15) | Split/checkpoint recommended if > ~10-15 prod files or Phase 0 + > 1 anchor screen>`
 *(Update checkboxes post-`Approve` strictly after observed output: `[ ]` pending, `[/]` in-progress or failing with a 1-line blocker/error note, `[x]` verified—reverting to `[/]` if a later step regresses it, `[~]` descoped.)*
+*(Order logic/data acceptance tests BEFORE production code per `reliability-loop.md` § Tests-red. If no test runner exists, first item sets one up; if removed, checks run manually as `"not automated"`. Zero-spec cycles list 1–3 acceptance checks here.)*
 - [ ] **Phase 0 *(if bundled)* ** -> **Green Checkpoint**: `<strict lint + 1 smoke test green>`
+- [ ] `[TEST]` `<Acceptance test(s) for REQ-* (observe failing -> refs/flow/tests-red/<id>)>`
 - [ ] `[NEW/MODIFY] <shared_core / domain / data files>`
-- [ ] `[NEW/MODIFY] <state / UI / test files>`
+- [ ] `[NEW/MODIFY] <state / UI files>`
 
 ## 5. Verification Plan
 - **Automated Checks**: `<Exact build, lint/analyzer, and unit/integration test commands>`
+- **Test Mix *(Include ONLY if lopsided: 0 logic or > 3 click-through tests, per `test-quality.md` §4)***: `<e.g., 0 logic / 1 data / 4 click-through — reason>`
 - **Visual / Device Attestation *(if non-automatable UI)* **: `<Explicit UI checks requiring user confirmation>`
 ```
 
@@ -93,13 +84,32 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 
 ## 3. Step 4 Close-Out, Quick Outline & Spec Sync Snippets
 
-### Shipped vs. Outline / Entities Summary (Present Before Close-Out Gate)
+### Change Table, Auto-Review & Done-Means Summary (Present Before Close-Out Gate)
 ```markdown
-### Shipped vs. Outline / Entities Summary
-- **Verified Shipped**: <Files/screens/tests verified green + observed command results>
-- **Live Deviations / Partial Items**: <Any differences from plan/outline or unchecked remaining items>
+### Change Table (vs. Before Snapshot — Riskiest Highlighted)
+| File | What changed | Risk level |
+| :--- | :--- | :--- |
+| `<path>` | `<plain-language summary (or "⚠ Test changed after code" + reason)>` | `<Low / Medium / High (Riskiest)>` |
+
+- **Risk-Zone Auto-Review (Mode 3)**: <Not triggered | Embedded Mode 3 (`inherit`+) findings: None / Valid + Actionable / Accepted Trade-Offs>
+- **Verified Shipped & Deviations**: <Files/tests verified green + quoted mechanical map-check output + live deviations / partial items>
 - **Active Prototype Shortcuts**: <None | Rule bent — cleanup trigger (to persist under *Open Questions / Unconfirmed Assumptions / Pending Research* on sync)>
+- **Done means...** *(from `GEMINI.md`, with evidence)*:
+  - checks green through the save guard: <Met/Not met — evidence>
+  - acceptance tests pass: <Met/Not met / "not automated" — evidence>
+  - no suppressions or stubs: <Met/Not met — `reliability-loop.md` § Cheat scan output>
+  - empty, loading and error states handled: <Met/Not met — evidence>
+  - map synced: <Met/Not met — quoted map-check output>
+  - working checkpoint saved: <Pending Option 1 click / N/A (no Git)>
 ```
+
+### Close-Out Gate (3 Options + Mode 2 Tip)
+- **Order on Option 1**: green checks + no unresolved `Valid + Actionable` findings (or user chose `Accept as trade-off & save working checkpoint`) + no non-ignored secret changes -> user click -> sync `docs/PROJECT_MAP.md` -> build passes -> save guard passes & save working checkpoint of change-table files only (citing slice + REQ IDs; prune >10 old snapshots) -> mark spec `[x]` (on build/guard failure, name failing check, leave spec unchanged, and return to Building).
+- **Options** (plain-language labels; no second card for Mode 3 findings; omit/withhold Option 1's working-checkpoint save if red or secret-like file changed; without Git, use `Update living spec & check off verified slice`):
+  1. `Update spec & save working checkpoint` *(or `Accept as trade-off & save working checkpoint` when open `Valid + Actionable` findings remain; adapt for partial slice / resolution / `Capture Quick Outline & save working checkpoint`)*
+  2. `Keep tweaking first` *(fix open findings before saving)*
+  3. `Skip spec update for now`
+- **1-Line Tip**: `*Tip: run /flow-spec-check Mode 2 to verify spec-vs-code drift (or Mode 3 when no spec exists).*`
 
 ### Quick Outline Template (Zero-Spec Cycle Close-Out)
 When zero-spec mode selects `Capture Quick Outline (docs/specs/<slug>-requirements.md)`, write using `/flow-discuss-design`'s standard template (`docs/specs/<slug>-requirements.md`), then immediately register it in `docs/PROJECT_MAP.md`'s Smart Doc Index (if present):
