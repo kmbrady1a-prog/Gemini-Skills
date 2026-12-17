@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gemini-Skills | Build Fast with AI, Curb the Slop, and Save Tokens</title>
+  <title>WorkFlow-Skills | Build Fast with AI, Curb the Slop, and Save Tokens</title>
   <meta name="description" content="How the /flow-* Antigravity skill suite, Shared Front Doors, and cache-smart global rules curb vibe-coding slop while cutting token waste and costs.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,13 +13,13 @@
 <body>
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top">Gemini-Skills</a>
+      <a class="brand" href="#top">WorkFlow-Skills</a>
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#problem">Problem</a>
         <a href="#vibe-pitfalls">Vibe Slop</a>
         <a href="#front-doors">Front Doors</a>
         <a href="#tokens">Tokens</a>
-        <a href="#process">Process</a>
+        <a href="#workflow">Workflow</a>
         <a href="#flowcharts">Flowcharts</a>
         <a href="#playbook">Playbook</a>
         <a href="#credits">Credits</a>
@@ -33,7 +33,7 @@
       <a href="#vibe-pitfalls">Vibe Slop</a>
       <a href="#front-doors">Front Doors</a>
       <a href="#tokens">Tokens</a>
-      <a href="#process">Process</a>
+      <a href="#workflow">Workflow</a>
       <a href="#flowcharts">Flowcharts</a>
       <a href="#playbook">Playbook</a>
       <a href="#credits">Credits</a>
@@ -47,39 +47,32 @@
       <div class="container hero-inner">
         <h1>Build fast with AI, curb the slop, and save your tokens</h1>
         <p class="hero-lead">Nine <code>/flow-*</code> skills (installed as a set), Shared Front Doors, and cache-smart global rules keep rapid prototyping maintainable while cutting token waste and API costs.</p>
-        <a class="btn-primary" href="#process">Explore the workflow</a>
+        <a class="btn-primary" href="#workflow">Explore the workflow</a>
 
-        <div class="workbench" aria-label="Interactive 4-stage development workbench">
-          <div class="segmented" id="hero-stage-tabs" role="tablist" aria-label="Lifecycle stages"></div>
-          <div class="workbench-body" id="hero-stage-panel" role="tabpanel"></div>
-        </div>
-      </div>
-    </section>
+        <div class="hero-problem-card" id="problem">
+          <h2>Why AI prototyping breaks down after feature five</h2>
+          <p class="section-intro">Prototyping freely and discovering features as you build is a superpower. Maintenance and security headaches appear when early speed locks messy habits into every later AI conversation.</p>
 
-    <section class="section section-alt" id="problem">
-      <div class="container">
-        <h2>Why AI prototyping breaks down after feature five</h2>
-        <p class="section-intro">Prototyping freely and discovering features as you build is a superpower. Maintenance and security headaches appear when early speed locks messy habits into every later AI conversation.</p>
-
-        <div class="two-col">
-          <div>
-            <h3>What breaks without shared engineering structure</h3>
-            <ul>
-              <li><strong>Messy patterns multiply:</strong> Prototype #1 puts raw database calls, hardcoded colors, and ad-hoc fetches directly inside UI screens, and every future chat copies that pattern.</li>
-              <li><strong>Quiet quality shortcuts:</strong> Agents silence compiler warnings, skip failing tests, or swallow errors in empty <code>catch</code> blocks just to report green.</li>
-              <li><strong>Cross-session drift:</strong> Fresh chats do not know about intentional pivots or existing helpers, so they reinvent utilities or undo previous decisions.</li>
-              <li><strong>Missing seams and security gates:</strong> Months pass without spec-drift audits, automated end-to-end QA, or attacker-mindset security reviews.</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Four Day-0 questions settle what hurts to change later</h3>
-            <p class="muted">You do not need every future feature on Day 0. Answering these four foundation questions before Feature #1 prevents costly rewrites later:</p>
-            <ol>
-              <li><strong>Devices:</strong> Web browser, mobile iOS/Android, desktop, companion device, or CLI/backend.</li>
-              <li><strong>Users and roles:</strong> Single-user local app or multi-user authentication with role permissions (Admin, Editor, Viewer).</li>
-              <li><strong>Internet and offline reality:</strong> Always connected or resilient offline and spotty mobile data support.</li>
-              <li><strong>Storage and backups:</strong> Relational SQL, NoSQL/Firestore, or local files with a tested restore skeleton.</li>
-            </ol>
+          <div class="two-col">
+            <div>
+              <h3>What breaks without shared engineering structure</h3>
+              <ul>
+                <li><strong>Messy patterns multiply:</strong> Prototype #1 puts raw database calls, hardcoded colors, and ad-hoc fetches directly inside UI screens, and every future chat copies that pattern.</li>
+                <li><strong>Quiet quality shortcuts:</strong> Agents silence compiler warnings, skip failing tests, or swallow errors in empty <code>catch</code> blocks just to report green.</li>
+                <li><strong>Cross-session drift:</strong> Fresh chats do not know about intentional pivots or existing helpers, so they reinvent utilities or undo previous decisions.</li>
+                <li><strong>Missing seams and security gates:</strong> Months pass without spec-drift audits, automated end-to-end QA, or attacker-mindset security reviews.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Four Day-0 questions settle what hurts to change later</h3>
+              <p class="muted">You do not need every future feature on Day 0. Answering these four foundation questions before Feature #1 prevents costly rewrites later:</p>
+              <ol>
+                <li><strong>Devices:</strong> Web browser, mobile iOS/Android, desktop, companion device, or CLI/backend.</li>
+                <li><strong>Users and roles:</strong> Single-user local app or multi-user authentication with role permissions (Admin, Editor, Viewer).</li>
+                <li><strong>Internet and offline reality:</strong> Always connected or resilient offline and spotty mobile data support.</li>
+                <li><strong>Storage and backups:</strong> Relational SQL, NoSQL/Firestore, or local files with a tested restore skeleton.</li>
+              </ol>
+            </div>
           </div>
         </div>
       </div>
@@ -224,14 +217,14 @@
       </div>
     </section>
 
-    <section class="section" id="process">
+    <section class="section" id="workflow">
       <div class="container">
-        <h2>The iterative design-and-build process</h2>
+        <h2>The iterative design-and-build workflow</h2>
         <p class="section-intro">From greenfield kickoff to daily thin-slice cycles, periodic Pit-Stops, and pre-launch red-teaming, every stage pairs fast iteration with clear verification gates.</p>
 
         <div class="workbench">
-          <div class="segmented" id="process-stage-tabs" role="tablist" aria-label="Detailed process stages"></div>
-          <div class="workbench-body" id="process-stage-panel" role="tabpanel"></div>
+          <div class="segmented" id="workflow-stage-tabs" role="tablist" aria-label="Detailed workflow stages"></div>
+          <div class="workbench-body" id="workflow-stage-panel" role="tabpanel"></div>
         </div>
 
         <h3 style="margin-top: 2.75rem;">The nine <code>/flow-*</code> skills (installed as a set) and three imported plugins</h3>
@@ -324,7 +317,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p class="small muted" style="margin: 0;">Gemini-Skills <code>/flow-*</code> Engineering Workflow Suite</p>
+      <p class="small muted" style="margin: 0;">WorkFlow-Skills <code>/flow-*</code> Engineering Workflow Suite</p>
       <div class="footer-links">
         <a href="./security.html">Security Audit</a>
         <a href="./install.html">Install</a>

@@ -57,12 +57,13 @@
   }
 
   function syncAllStageViews() {
-    [['hero-stage-tabs', 'hero-stage-panel'], ['process-stage-tabs', 'process-stage-panel']].forEach(function (pair) {
-      renderSegTabs(byId(pair[0]), D.STAGES, function (_, i) { return i === state.stageIndex; },
-        function (s) { return s.shortLabel; },
-        function (_, i) { state.stageIndex = i; syncAllStageViews(); });
-      renderStagePanel(byId(pair[1]), D.STAGES[state.stageIndex]);
-    });
+    var tabs = byId('workflow-stage-tabs');
+    var panel = byId('workflow-stage-panel');
+    if (!tabs || !panel) return;
+    renderSegTabs(tabs, D.STAGES, function (_, i) { return i === state.stageIndex; },
+      function (s) { return s.shortLabel; },
+      function (_, i) { state.stageIndex = i; syncAllStageViews(); });
+    renderStagePanel(panel, D.STAGES[state.stageIndex]);
   }
 
   function renderVibeComparator() {

@@ -1,7 +1,7 @@
 <div align="center">
   <h2>🌐 View the Interactive Showcase Website</h2>
   <p>Explore the visual guide, workflow diagrams, security audit deep-dive, and installation instructions.</p>
-  <h3><a href="https://kmbrady1a-prog.github.io/Gemini-Skills/">👉 Open the Live Gemini-Skills Website</a></h3>
+  <h3><a href="https://kmbrady1a-prog.github.io/Gemini-Skills/">👉 Open the Live WorkFlow-Skills Website</a></h3>
   <p>
     <a href="https://kmbrady1a-prog.github.io/Gemini-Skills/security.html">Security Audit</a>
     &nbsp;&bull;&nbsp;
