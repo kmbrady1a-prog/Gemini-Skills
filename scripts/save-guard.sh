@@ -4,9 +4,9 @@
 # Keep build out (runs at close-out/release).
 
 CMD_MAP="powershell -ExecutionPolicy Bypass -File ./scripts/validate-suite.ps1"
-CMD_LINT="node --check docs/data.js && node --check docs/showcase-shared.js && node --check docs/app.js && node --check docs/install.js && node --check docs/security.js && node --check docs/deep-dive-md.js && node --check docs/deep-dive.js && node --check scripts/check-deep-dive-parity.mjs"
+CMD_LINT='for f in docs/*.js scripts/*.mjs; do node --check "$f" || exit 1; done'
 CMD_TYPECHECK=""
-CMD_TEST="node scripts/check-deep-dive-parity.mjs"
+CMD_TEST="node scripts/check-deep-dive-parity.mjs --all --full && node scripts/test-deep-dive-parity.mjs"
 
 run_step() {
   label="$1"

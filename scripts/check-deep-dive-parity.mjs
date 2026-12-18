@@ -1,51 +1,32 @@
 #!/usr/bin/env node
 /**
- * Deterministic invariant & content-parity validator for the Technical Deep Dive (Part 1).
+ * Deterministic invariant & content-parity validator for the 11-part Technical Deep Dive Series.
  *
  * Modes:
- *   node scripts/check-deep-dive-parity.mjs --sync-bundle [--md-path <file>]
- *     Generates docs/deep-dive-md.js (window.FLOW_DEEP_DIVE_MD) directly from
- *     docs/deep-dive-front-doors-rules-enforcement.md with normalized LF endings.
- *
- *   node scripts/check-deep-dive-parity.mjs --md-only [--md-path <file>]
- *     Validates docs/deep-dive-front-doors-rules-enforcement.md against DIVE-REQ-01,
- *     DIVE-REQ-03 (.md Series Roadmap), DIVE-NFR-01 (3-tier honesty & failure boundaries),
- *     DIVE-NFR-02 (all 9 HTTP-verified citations, zero discarded redirect URLs), and
- *     GFM pipe-table column integrity.
- *
- *   node scripts/check-deep-dive-parity.mjs [--full]
- *     Runs all --md-only checks PLUS verifies exact bundle sync with docs/deep-dive-md.js
- *     (window.FLOW_DEEP_DIVE_MD) and dataset parity with docs/deep-dive.js (DIVE-REQ-05).
+ *   node scripts/check-deep-dive-parity.mjs --sync-bundle [--slug <slug>] [--md-path <file>] [--root <dir>]
+ *   node scripts/check-deep-dive-parity.mjs --dossier-only (--slug <slug> | --all) [--root <dir>]
+ *   node scripts/check-deep-dive-parity.mjs [--md-only | --full] [--slug <slug> | --all] [--md-path <file>] [--root <dir>]
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ROOT = process.cwd();
 const args = process.argv.slice(2);
-const syncBundle = args.includes('--sync-bundle');
-const mdOnly = args.includes('--md-only');
-const mdPathIdx = args.indexOf('--md-path');
-const mdRelPath = mdPathIdx >= 0 && args[mdPathIdx + 1]
-  ? args[mdPathIdx + 1]
-  : 'docs/deep-dive-front-doors-rules-enforcement.md';
 
-if (syncBundle) {
-  const srcFull = path.resolve(ROOT, mdRelPath);
-  if (!fs.existsSync(srcFull)) {
-    console.error(`[FAIL] Cannot sync bundle: ${mdRelPath} does not exist.`);
-    process.exit(1);
-  }
-  const normMd = fs.readFileSync(srcFull, 'utf8').replace(/\r\n/g, '\n');
-  const outRel = 'docs/deep-dive-md.js';
-  const outFull = path.resolve(ROOT, outRel);
-  const content = `// Generated from ${mdRelPath} — do not hand-edit.\nwindow.FLOW_DEEP_DIVE_MD = ${JSON.stringify(normMd)};\n`;
-  fs.writeFileSync(outFull, content, 'utf8');
-  console.log(`[OK] Synced ${outRel} from ${mdRelPath} (${normMd.length} chars).`);
-  process.exit(0);
+function getArgValue(flag) {
+  const idx = args.indexOf(flag);
+  return idx >= 0 && args[idx + 1] ? args[idx + 1] : null;
 }
 
-const REQUIRED_URLS = [
+const ROOT = path.resolve(getArgValue('--root') || process.cwd());
+const syncBundle = args.includes('--sync-bundle');
+const dossierOnly = args.includes('--dossier-only');
+const mdOnly = args.includes('--md-only');
+const runAll = args.includes('--all');
+const requestedSlug = getArgValue('--slug');
+const mdPathOverride = getArgValue('--md-path');
+
+const REQUIRED_PART1_URLS = [
   'https://arxiv.org/abs/2602.11988',
   'https://www.anthropic.com/research/effective-context-engineering-for-ai-agents',
   'https://openai.com/index/harness-engineering/',
@@ -104,6 +85,20 @@ const ALLOWED_ROADMAP_STATUSES = new Set([
   'Upcoming Installment',
 ]);
 
+const ALLOWED_STANCES = new Set([
+  'Supporting',
+  'Contradicting / Nuance',
+]);
+
+const ALLOWED_STAGES = new Set([
+  'Bootstrap',
+  'Foundation',
+  'Design',
+  'Build',
+  'Harden',
+  'Ship',
+]);
+
 const TEN_ROADMAP_PARTS = [
   'Part 1',
   'Part 2',
@@ -126,9 +121,30 @@ const CORE_COUNT_ASSERTIONS = [
   ['9 /flow-* skills', /(?:\b9\b|`9`)\s+`?\/flow-\*`?\s+skills/i],
 ];
 
+const FORBIDDEN_SINK_REGEX = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval)\b|new\s+Function\s*\(/;
+
 const failures = [];
 function fail(breakName, detail) {
   failures.push(`[FAIL] ${breakName}: ${detail}`);
+}
+
+function stripJsComments(code) {
+  return code
+    .replace(/\/\/[^\r\n]*/g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '');
+}
+
+function scanForbiddenSinks(relPath) {
+  const full = path.resolve(ROOT, relPath);
+  if (!fs.existsSync(full)) return;
+  const raw = fs.readFileSync(full, 'utf8');
+  const stripped = relPath.endsWith('.html')
+    ? raw.replace(/<!--[\s\S]*?-->/g, '')
+    : stripJsComments(raw);
+  const m = stripped.match(FORBIDDEN_SINK_REGEX);
+  if (m) {
+    fail('Forbidden DOM or eval sink detected', `${relPath} contains "${m[0]}"`);
+  }
 }
 
 function splitGfmRow(line) {
@@ -153,7 +169,7 @@ function splitGfmRow(line) {
 }
 
 function stripMdFormatting(text) {
-  return text
+  return String(text || '')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/\*\*([^*]+)\*\*/g, '$1')
     .replace(/\*([^*]+)\*/g, '$1')
@@ -198,320 +214,717 @@ function extractGfmTables(rawMd) {
   return tables;
 }
 
-// 1. Canonical Markdown checks
-const mdFullPath = path.resolve(ROOT, mdRelPath);
-if (!fs.existsSync(mdFullPath)) {
-  fail(
-    'Missing canonical Markdown deep dive',
-    `Expected file at ${mdRelPath} does not exist on disk`
-  );
-  console.error(failures.join('\n'));
-  process.exit(1);
-}
-
-const rawMd = fs.readFileSync(mdFullPath, 'utf8');
-
-// 1a. External URLs (all 9 required, 0 banned/redirected)
-for (const url of REQUIRED_URLS) {
-  if (!rawMd.includes(url)) {
-    fail('Missing verified Section 5 citation URL in Markdown', url);
-  }
-}
-for (const badUrl of BANNED_URLS) {
-  if (rawMd.includes(badUrl)) {
-    fail('Discarded or redirected citation URL leaked into Markdown', badUrl);
-  }
-}
-
-// 1b. Placeholder dead-link ban
-if (/\]\(\s*#\s*\)/.test(rawMd) || /href\s*=\s*["']#["']/i.test(rawMd)) {
-  fail('Dead placeholder link detected in Markdown', 'Found ](#) or href="#"');
-}
-
-// 1c. Canonical suite enumerations & reconciled anchors (SC-01)
-if (!/Section\s+1,\s*Path\s+A,\s*step\s+3/i.test(rawMd)) {
-  fail(
-    'Missing exact /flow-debug bypass check anchor',
-    'Expected "Section 1, Path A, step 3" in Markdown'
-  );
-}
-if (/§\s*1\.3\b/.test(rawMd)) {
-  fail(
-    'Bogus section anchor §1.3 present in Markdown',
-    '/flow-debug SKILL.md has no §1.3 heading; cite Section 1, Path A, step 3'
-  );
-}
-for (const [countLabel, countRegex] of CORE_COUNT_ASSERTIONS) {
-  if (!countRegex.test(rawMd)) {
-    fail('Missing or drifted core suite count in Markdown', countLabel);
-  }
-}
-for (const skill of NINE_FLOW_SKILLS) {
-  if (!rawMd.includes(skill)) {
-    fail('Missing /flow-* skill identifier in Markdown', skill);
-  }
-}
-for (const ruleFile of SEVEN_MODEL_DECISION_RULES) {
-  if (!rawMd.includes(ruleFile)) {
-    fail('Missing model_decision topic rule filename in Markdown', ruleFile);
-  }
-}
-for (const imported of THREE_IMPORTED_PLUGINS) {
-  if (!rawMd.includes(imported)) {
-    fail('Missing imported zero-rule plugin reference in Markdown', imported);
-  }
-}
-
-const REQUIRED_TOKENS = [
-  ['ESLint import boundary rule', 'no-restricted-imports'],
-  ['ESLint global boundary rule', 'no-restricted-globals'],
-  ['Python Ruff banned-api rule', 'TID251'],
-  ['Kotlin Detekt boundary rule', 'ForbiddenImport'],
-  ['Dart/Flutter boundary unit test', 'flutter_test'],
-  ['Brownfield adoption pattern', 'Scoped Ratchet'],
-  ['Local save guard script', 'scripts/save-guard.sh'],
-  ['Zero-dep JS map freshness recipe', 'check-map.mjs'],
-  ['Save guard hook marker', '# >>> flow save-guard >>>'],
-  ['Off-index before-snapshot Git ref', 'refs/flow/before/'],
-  ['Tests-red baseline Git ref', 'refs/flow/tests-red/'],
-  ['Skill TDD pressure-test playbook', 'docs/skill-tdd-playbook.md'],
-  ['Internal research baseline cross-reference', 'docs/vibe-coding-research.md'],
-];
-for (const [label, token] of REQUIRED_TOKENS) {
-  if (!rawMd.includes(token)) {
-    fail(`Missing ${label} in Markdown`, `Expected token "${token}"`);
-  }
-}
-
-// Non-AST disclosure (inline domain math & visual literals)
-if (!/inline\s+(domain|business)\s+math/i.test(rawMd) || !/(hardcoded|magic)\s+(visual|theme|color|#hex)/i.test(rawMd)) {
-  fail(
-    'Missing honest non-AST linter boundary disclosure',
-    'Markdown must explicitly disclose inline domain/business math and hardcoded visual/theme literals as workflow/audit-enforced rather than AST-linter-enforced'
-  );
-}
-
-// 1d. GFM table structural integrity across all tables
-const tables = extractGfmTables(rawMd);
-if (tables.length < 3) {
-  fail(
-    'Insufficient structured GFM tables in Markdown',
-    `Expected >= 3 GFM tables (Enforcement Matrix, External Evidence, Series Roadmap); found ${tables.length}`
-  );
-}
-for (const tbl of tables) {
-  const expectedCols = tbl.headers.length;
-  for (const row of tbl.rows) {
-    if (!row.cells || row.cells.length !== expectedCols) {
-      fail(
-        'Broken GFM pipe-table column count (unescaped "|" or malformed row)',
-        `Table at line ${tbl.startLine} expects ${expectedCols} columns, but line ${row.lineNumber} has ${row.cells ? row.cells.length : 0}`
-      );
+function validateGfmTables(scopeLabel, tables) {
+  for (const tbl of tables) {
+    const expectedCols = tbl.headers.length;
+    for (const row of tbl.rows) {
+      if (!row.cells || row.cells.length !== expectedCols) {
+        fail(
+          `${scopeLabel}: Broken GFM pipe-table column count`,
+          `Table at line ${tbl.startLine} expects ${expectedCols} columns, but line ${row.lineNumber} has ${row.cells ? row.cells.length : 0}`
+        );
+      }
     }
   }
 }
 
-// 1e. Enforcement Matrix table validation (DIVE-NFR-01)
-const matrixTable = tables.find((t) => {
-  const norm = t.headers.map((h) => stripMdFormatting(h).toLowerCase());
-  return norm.some((h) => h.includes('tier')) && norm.some((h) => h.includes('failure') || h.includes('bypass'));
-});
-if (!matrixTable) {
-  fail(
-    'Missing 3-Tier Enforcement Matrix GFM table in Markdown',
-    'No table found with "Tier" and "Failure / Bypass Boundary" columns'
-  );
-} else {
-  const normHeaders = matrixTable.headers.map((h) => stripMdFormatting(h).toLowerCase());
-  const tierIdx = normHeaders.findIndex((h) => h.includes('tier'));
-  const boundaryIdx = normHeaders.findIndex((h) => h.includes('failure') || h.includes('bypass'));
-  if (matrixTable.rows.length < 8) {
-    fail(
-      'Enforcement Matrix table too small',
-      `Expected >= 8 mechanisms across the 4 lifecycle layers; found ${matrixTable.rows.length}`
-    );
-  }
-  const seenTiers = new Set();
-  for (const row of matrixTable.rows) {
-    if (!row.cells || row.cells.length !== matrixTable.headers.length) continue;
-    const tierVal = stripMdFormatting(row.cells[tierIdx]);
-    const boundaryVal = stripMdFormatting(row.cells[boundaryIdx]);
-    if (!ALLOWED_ENFORCEMENT_TIERS.has(tierVal)) {
-      fail(
-        'Invalid enforcement tier enum in Enforcement Matrix',
-        `Line ${row.lineNumber} has "${tierVal}" (allowed: ${Array.from(ALLOWED_ENFORCEMENT_TIERS).join(' | ')})`
-      );
-    } else {
-      seenTiers.add(tierVal);
+function loadManifest(required = true) {
+  const manifestRel = 'docs/deep-dive-series-manifest.js';
+  const manifestFull = path.resolve(ROOT, manifestRel);
+  if (!fs.existsSync(manifestFull)) {
+    if (required) {
+      fail('Missing series manifest', `${manifestRel} not found on disk`);
     }
-    if (!boundaryVal || boundaryVal.length < 15 || /^(none|n\/a|-|tbd)$/i.test(boundaryVal)) {
-      fail(
-        'Empty or evasive failure boundary in Enforcement Matrix',
-        `Line ${row.lineNumber} must state a concrete failure/bypass boundary (>= 15 chars), got "${boundaryVal}"`
-      );
+    return null;
+  }
+  scanForbiddenSinks(manifestRel);
+  const raw = fs.readFileSync(manifestFull, 'utf8')
+    .replace(/^\s*(?:\/\/[^\r\n]*\r?\n|\/\*[\s\S]*?\*\/\s*)*/, '')
+    .trim();
+  const m = raw.match(/^window\.FLOW_DEEP_DIVE_MANIFEST\s*=\s*(\{[\s\S]*\})\s*;?\s*$/);
+  if (!m) {
+    fail('Malformed series manifest', `${manifestRel} must assign a static JSON object to window.FLOW_DEEP_DIVE_MANIFEST`);
+    return null;
+  }
+  let manifest;
+  try {
+    manifest = JSON.parse(m[1]);
+  } catch (err) {
+    fail('Invalid JSON in series manifest', err.message);
+    return null;
+  }
+
+  if (!Array.isArray(manifest.parts) || manifest.parts.length !== 11) {
+    fail('Invalid manifest parts length', `Expected 11 parts (0..10); got ${manifest.parts ? manifest.parts.length : 0}`);
+  } else {
+    manifest.parts.forEach((p, idx) => {
+      if (p.partNumber !== idx) {
+        fail('Manifest partNumber mismatch', `Expected partNumber ${idx} at index ${idx}, got ${p.partNumber}`);
+      }
+      if (!ALLOWED_STAGES.has(p.stage)) {
+        fail('Invalid manifest stage', `${p.slug} has invalid stage "${p.stage}"`);
+      }
+      if (p.status !== 'live' && p.status !== 'upcoming') {
+        fail('Invalid manifest status', `${p.slug} has invalid status "${p.status}"`);
+      }
+      if (typeof p.summary !== 'string' || p.summary.length === 0 || p.summary.length > 220) {
+        fail('Invalid manifest summary length', `${p.slug} summary must be 1..220 chars`);
+      }
+    });
+  }
+
+  if (!Array.isArray(manifest.importedPlugins) || manifest.importedPlugins.length !== 3) {
+    fail('Invalid manifest importedPlugins', 'Expected exactly 3 importedPlugins');
+  } else {
+    for (const imp of manifest.importedPlugins) {
+      if (typeof imp.sourceUrl !== 'string' || !/^https:\/\//.test(imp.sourceUrl)) {
+        fail('Invalid importedPlugin URL', `${imp.command} must use https:// sourceUrl`);
+      }
+      if (typeof imp.summary !== 'string' || imp.summary.length === 0 || imp.summary.length > 180) {
+        fail('Invalid importedPlugin summary', `${imp.command} summary must be 1..180 chars`);
+      }
     }
   }
-  for (const reqTier of ALLOWED_ENFORCEMENT_TIERS) {
-    if (!seenTiers.has(reqTier)) {
-      fail('Enforcement Matrix omits required tier category', `Tier "${reqTier}" never appears`);
-    }
+
+  if (!Array.isArray(manifest.legacyPart1Hashes) || !manifest.legacyPart1Hashes.includes('#stack-guards')) {
+    fail('Invalid legacyPart1Hashes in manifest', 'Must include #stack-guards');
   }
+
+  return manifest;
 }
 
-// 1f. Adversarial Bypass Walkthroughs (>= 5 distinct traces)
-const traceMatches = rawMd.match(/^#{3,4}\s+Trace\s+\d+\b/gm) || [];
-if (traceMatches.length < 5) {
-  fail(
-    'Fewer than 5 Adversarial Bypass Walkthrough headings in Markdown',
-    `Expected >= 5 "### Trace N" / "#### Trace N" sections; found ${traceMatches.length}`
-  );
+function docRelFromHref(href) {
+  const clean = String(href || '').replace(/^\.\//, '');
+  return clean.startsWith('docs/') ? clean : `docs/${clean}`;
 }
 
-// 1g. Compact 10-Row Series Roadmap Table (DIVE-REQ-03)
-const roadmapTable = tables.find((t) => {
-  const norm = t.headers.map((h) => stripMdFormatting(h).toLowerCase());
-  return norm.some((h) => h.includes('status')) && norm.some((h) => h.includes('installment') || h.includes('part') || h.includes('order'));
-});
-if (!roadmapTable) {
-  fail(
-    'Missing Series Roadmap GFM table in Markdown',
-    'No table found with "Order / Part / Installment" and "Status" columns'
-  );
-} else {
-  if (roadmapTable.rows.length !== 10) {
-    fail(
-      'Series Roadmap table row count mismatch',
-      `Expected exactly 10 rows (Part 1 + 9 /flow-* skills); found ${roadmapTable.rows.length}`
-    );
-  }
-  const normHeaders = roadmapTable.headers.map((h) => stripMdFormatting(h).toLowerCase());
-  const statusIdx = normHeaders.findIndex((h) => h.includes('status'));
-  const joinedRows = roadmapTable.rows.map((r) => r.raw).join('\n');
-  for (const partId of TEN_ROADMAP_PARTS) {
-    if (!joinedRows.includes(partId)) {
-      fail('Series Roadmap table omits installment identifier', partId);
+if (syncBundle) {
+  const slug = requestedSlug || 'front-doors';
+  let mdRel = mdPathOverride;
+  let outRel = 'docs/deep-dive-md.js';
+  let bundleGlobal = 'FLOW_DEEP_DIVE_MD';
+
+  if (slug !== 'front-doors' || !mdPathOverride) {
+    const manifest = loadManifest(slug !== 'front-doors');
+    const entry = manifest && manifest.parts ? manifest.parts.find((p) => p.slug === slug) : null;
+    if (entry) {
+      mdRel = mdRel || docRelFromHref(entry.mdHref);
+      outRel = docRelFromHref(entry.bundleHref);
+      bundleGlobal = entry.bundleGlobal;
+    } else if (slug !== 'front-doors') {
+      console.error(`[FAIL] Unknown slug "${slug}" for --sync-bundle.`);
+      process.exit(1);
     }
+  }
+  mdRel = mdRel || 'docs/deep-dive-front-doors-rules-enforcement.md';
+
+  const srcFull = path.resolve(ROOT, mdRel);
+  if (!fs.existsSync(srcFull)) {
+    console.error(`[FAIL] Cannot sync bundle: ${mdRel} does not exist.`);
+    process.exit(1);
+  }
+  const normMd = fs.readFileSync(srcFull, 'utf8').replace(/\r\n/g, '\n');
+  const outFull = path.resolve(ROOT, outRel);
+  const content = `// Generated from ${mdRel} — do not hand-edit.\nwindow.${bundleGlobal} = ${JSON.stringify(normMd)};\n`;
+  fs.writeFileSync(outFull, content, 'utf8');
+  console.log(`[OK] Synced ${outRel} (window.${bundleGlobal}) from ${mdRel} (${normMd.length} chars).`);
+  process.exit(0);
+}
+
+function extractFirstHttpsUrl(cellText) {
+  const mdLink = String(cellText || '').match(/\[[^\]]+\]\((https:\/\/[^)\s]+)\)/);
+  if (mdLink) return mdLink[1];
+  const bare = String(cellText || '').match(/https:\/\/[^\s|)>]+/);
+  return bare ? bare[0] : null;
+}
+
+function validateDossier(slug) {
+  const dossierRel = `docs/research/deep-dive-${slug}-dossier.md`;
+  const dossierFull = path.resolve(ROOT, dossierRel);
+  const sourceMap = new Map();
+
+  if (!fs.existsSync(dossierFull)) {
+    fail(`${slug} dossier missing`, `${dossierRel} does not exist`);
+    return sourceMap;
+  }
+
+  const raw = fs.readFileSync(dossierFull, 'utf8');
+  if (!new RegExp(`-\\s*\\*\\*slug\\*\\*:\\s*\`${slug}\``).test(raw)) {
+    fail(`${slug} dossier metadata`, `${dossierRel} missing "- **slug**: \`${slug}\`"`);
+  }
+  if (!/-\s*\*\*modelUsed\*\*:\s*`Gemini(?:\s+4)?\s+Carbon(?:\s+\(High\))?`/i.test(raw)) {
+    fail(`${slug} dossier modelUsed`, `${dossierRel} must record modelUsed: \`Gemini Carbon\``);
+  }
+  if (!/-\s*\*\*researchedDate\*\*:\s*`\d{4}-\d{2}-\d{2}`/.test(raw)) {
+    fail(`${slug} dossier researchedDate`, `${dossierRel} missing ISO YYYY-MM-DD researchedDate`);
+  }
+  if (/\]\(\s*#\s*\)/.test(raw) || /href\s*=\s*["']#["']/i.test(raw)) {
+    fail(`${slug} dossier dead link`, `${dossierRel} contains dead # link`);
+  }
+  for (const bad of BANNED_URLS) {
+    if (raw.includes(bad)) {
+      fail(`${slug} dossier banned URL`, `${dossierRel} contains ${bad}`);
+    }
+  }
+  if (/http:\/\/[^\s)]+/i.test(raw)) {
+    fail(`${slug} dossier insecure URL`, `${dossierRel} contains non-HTTPS http:// URL`);
+  }
+
+  const tables = extractGfmTables(raw);
+  validateGfmTables(`${slug} dossier`, tables);
+
+  const sourcesTable = tables.find((t) => {
+    const h = t.headers.map((x) => stripMdFormatting(x).toLowerCase());
+    return h.some((x) => x.includes('stance')) && h.some((x) => x.includes('primary source'));
+  });
+  if (!sourcesTable) {
+    fail(`${slug} dossier sources table`, `${dossierRel} missing External Primary Sources GFM table`);
+  } else {
+    const nh = sourcesTable.headers.map((x) => stripMdFormatting(x).toLowerCase());
+    const stanceIdx = nh.findIndex((x) => x.includes('stance'));
+    const srcIdx = nh.findIndex((x) => x.includes('primary source'));
+    const authorIdx = nh.findIndex((x) => x.includes('author'));
+    const findingIdx = nh.findIndex((x) => x.includes('finding'));
+    const respIdx = nh.findIndex((x) => x.includes('response'));
+
+    if (sourcesTable.rows.length < 4 || sourcesTable.rows.length > 6) {
+      fail(`${slug} dossier source count`, `Expected 4..6 source rows; found ${sourcesTable.rows.length}`);
+    }
+
+    let supportingCount = 0;
+    let contradictingCount = 0;
+    for (const row of sourcesTable.rows) {
+      if (!row.cells || row.cells.length !== sourcesTable.headers.length) continue;
+      const stance = stripMdFormatting(row.cells[stanceIdx]);
+      if (!ALLOWED_STANCES.has(stance)) {
+        fail(`${slug} dossier invalid stance`, `Line ${row.lineNumber}: "${stance}" (allowed: Supporting | Contradicting / Nuance)`);
+      } else if (stance === 'Supporting') {
+        supportingCount++;
+      } else {
+        contradictingCount++;
+      }
+
+      const url = extractFirstHttpsUrl(row.cells[srcIdx]);
+      if (!url) {
+        fail(`${slug} dossier missing https:// URL`, `Line ${row.lineNumber} must include an https:// primary URL`);
+      } else if (sourceMap.has(url)) {
+        fail(`${slug} dossier duplicate URL`, `Duplicate URL ${url} in ${dossierRel}`);
+      } else {
+        sourceMap.set(url, stance);
+      }
+
+      for (const [colName, colIdx] of [['Author & Date', authorIdx], ['Empirical Finding', findingIdx], ['Architectural Response', respIdx]]) {
+        if (colIdx >= 0 && stripMdFormatting(row.cells[colIdx]).length < 8) {
+          fail(`${slug} dossier empty cell`, `Line ${row.lineNumber} "${colName}" is too short`);
+        }
+      }
+    }
+
+    if (supportingCount < 1 || contradictingCount < 1) {
+      fail(`${slug} dossier stance balance`, `Must include >= 1 Supporting and >= 1 Contradicting / Nuance (found ${supportingCount} / ${contradictingCount})`);
+    }
+  }
+
+  const breakEvenTable = tables.find((t) => {
+    const h = t.headers.map((x) => stripMdFormatting(x).toLowerCase());
+    return h.some((x) => x.includes('profile') || x.includes('project')) && h.some((x) => x.includes('choice') || x.includes('recommended'));
+  });
+  if (!breakEvenTable) {
+    fail(`${slug} dossier break-even table`, `${dossierRel} missing Break-Even GFM table`);
+  } else if (breakEvenTable.rows.length < 3) {
+    fail(`${slug} dossier break-even row count`, `Expected >= 3 Break-Even rows; found ${breakEvenTable.rows.length}`);
+  }
+
+  return sourceMap;
+}
+
+function validatePart1FrontDoors(mdRelOverride) {
+  const mdRel = mdRelOverride || 'docs/deep-dive-front-doors-rules-enforcement.md';
+  const mdFullPath = path.resolve(ROOT, mdRel);
+  if (!fs.existsSync(mdFullPath)) {
+    fail('Missing canonical Part 1 Markdown', `${mdRel} does not exist`);
+    return;
+  }
+
+  const rawMd = fs.readFileSync(mdFullPath, 'utf8');
+  for (const url of REQUIRED_PART1_URLS) {
+    if (!rawMd.includes(url)) fail('Missing verified Part 1 citation URL', url);
+  }
+  for (const badUrl of BANNED_URLS) {
+    if (rawMd.includes(badUrl)) fail('Discarded citation URL leaked into Part 1 Markdown', badUrl);
+  }
+  if (/\]\(\s*#\s*\)/.test(rawMd) || /href\s*=\s*["']#["']/i.test(rawMd)) {
+    fail('Dead placeholder link detected in Part 1 Markdown', 'Found ](#) or href="#"');
+  }
+  if (!/Section\s+1,\s*Path\s+A,\s*step\s+3/i.test(rawMd)) {
+    fail('Missing /flow-debug bypass check anchor', 'Expected "Section 1, Path A, step 3"');
+  }
+  if (/§\s*1\.3\b/.test(rawMd)) {
+    fail('Bogus section anchor §1.3 present in Part 1 Markdown', 'Cite Section 1, Path A, step 3');
+  }
+  for (const [countLabel, countRegex] of CORE_COUNT_ASSERTIONS) {
+    if (!countRegex.test(rawMd)) fail('Missing or drifted core suite count in Part 1 Markdown', countLabel);
   }
   for (const skill of NINE_FLOW_SKILLS) {
-    if (!joinedRows.includes(skill)) {
-      fail('Series Roadmap table omits /flow-* skill', skill);
+    if (!rawMd.includes(skill)) fail('Missing /flow-* skill identifier in Part 1 Markdown', skill);
+  }
+  for (const ruleFile of SEVEN_MODEL_DECISION_RULES) {
+    if (!rawMd.includes(ruleFile)) fail('Missing model_decision rule filename in Part 1 Markdown', ruleFile);
+  }
+  for (const imported of THREE_IMPORTED_PLUGINS) {
+    if (!rawMd.includes(imported)) fail('Missing imported plugin reference in Part 1 Markdown', imported);
+  }
+
+  const REQUIRED_TOKENS = [
+    ['ESLint import boundary rule', 'no-restricted-imports'],
+    ['ESLint global boundary rule', 'no-restricted-globals'],
+    ['Python Ruff banned-api rule', 'TID251'],
+    ['Kotlin Detekt boundary rule', 'ForbiddenImport'],
+    ['Dart/Flutter boundary unit test', 'flutter_test'],
+    ['Brownfield adoption pattern', 'Scoped Ratchet'],
+    ['Local save guard script', 'scripts/save-guard.sh'],
+    ['Zero-dep JS map freshness recipe', 'check-map.mjs'],
+    ['Save guard hook marker', '# >>> flow save-guard >>>'],
+    ['Off-index before-snapshot Git ref', 'refs/flow/before/'],
+    ['Tests-red baseline Git ref', 'refs/flow/tests-red/'],
+    ['Skill TDD pressure-test playbook', 'docs/skill-tdd-playbook.md'],
+    ['Internal research baseline cross-reference', 'docs/vibe-coding-research.md'],
+  ];
+  for (const [label, token] of REQUIRED_TOKENS) {
+    if (!rawMd.includes(token)) fail(`Missing ${label} in Part 1 Markdown`, token);
+  }
+  if (!/inline\s+(domain|business)\s+math/i.test(rawMd) || !/(hardcoded|magic)\s+(visual|theme|color|#hex)/i.test(rawMd)) {
+    fail('Missing honest non-AST linter boundary disclosure', 'Must disclose inline math & hardcoded visual literals');
+  }
+
+  const tables = extractGfmTables(rawMd);
+  if (tables.length < 3) fail('Insufficient GFM tables in Part 1 Markdown', `Found ${tables.length}`);
+  validateGfmTables('front-doors .md', tables);
+
+  const matrixTable = tables.find((t) => {
+    const norm = t.headers.map((h) => stripMdFormatting(h).toLowerCase());
+    return norm.some((h) => h.includes('tier')) && norm.some((h) => h.includes('failure') || h.includes('bypass'));
+  });
+  if (!matrixTable) {
+    fail('Missing 3-Tier Enforcement Matrix in Part 1 Markdown', 'No matching table');
+  } else {
+    const normHeaders = matrixTable.headers.map((h) => stripMdFormatting(h).toLowerCase());
+    const tierIdx = normHeaders.findIndex((h) => h.includes('tier'));
+    const boundaryIdx = normHeaders.findIndex((h) => h.includes('failure') || h.includes('bypass'));
+    if (matrixTable.rows.length < 8) fail('Part 1 Enforcement Matrix too small', `Found ${matrixTable.rows.length}`);
+    const seenTiers = new Set();
+    for (const row of matrixTable.rows) {
+      if (!row.cells || row.cells.length !== matrixTable.headers.length) continue;
+      const tierVal = stripMdFormatting(row.cells[tierIdx]);
+      const boundaryVal = stripMdFormatting(row.cells[boundaryIdx]);
+      if (!ALLOWED_ENFORCEMENT_TIERS.has(tierVal)) {
+        fail('Invalid tier in Part 1 Matrix', `Line ${row.lineNumber}: ${tierVal}`);
+      } else {
+        seenTiers.add(tierVal);
+      }
+      if (!boundaryVal || boundaryVal.length < 15 || /^(none|n\/a|-|tbd)$/i.test(boundaryVal)) {
+        fail('Empty/evasive failure boundary in Part 1 Matrix', `Line ${row.lineNumber}`);
+      }
+    }
+    for (const reqTier of ALLOWED_ENFORCEMENT_TIERS) {
+      if (!seenTiers.has(reqTier)) fail('Part 1 Matrix omits required tier', reqTier);
     }
   }
-  for (const row of roadmapTable.rows) {
-    if (!row.cells || row.cells.length !== roadmapTable.headers.length) continue;
-    const rawStatusCell = row.cells[statusIdx];
-    const cleanStatus = stripMdFormatting(rawStatusCell.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'));
-    if (!ALLOWED_ROADMAP_STATUSES.has(cleanStatus)) {
-      fail(
-        'Invalid Series Roadmap status value',
-        `Line ${row.lineNumber} has "${cleanStatus}" (allowed: ${Array.from(ALLOWED_ROADMAP_STATUSES).join(' | ')})`
-      );
+
+  const traceMatches = rawMd.match(/^#{3,4}\s+Trace\s+\d+\b/gm) || [];
+  if (traceMatches.length < 5) fail('Fewer than 5 Trace headings in Part 1 Markdown', `Found ${traceMatches.length}`);
+
+  const roadmapTable = tables.find((t) => {
+    const norm = t.headers.map((h) => stripMdFormatting(h).toLowerCase());
+    return norm.some((h) => h.includes('status')) && norm.some((h) => h.includes('installment') || h.includes('part') || h.includes('order'));
+  });
+  if (!roadmapTable || roadmapTable.rows.length !== 10) {
+    fail('Part 1 Series Roadmap table invalid', 'Expected 10 rows');
+  } else {
+    const normHeaders = roadmapTable.headers.map((h) => stripMdFormatting(h).toLowerCase());
+    const statusIdx = normHeaders.findIndex((h) => h.includes('status'));
+    const joinedRows = roadmapTable.rows.map((r) => r.raw).join('\n');
+    for (const partId of TEN_ROADMAP_PARTS) {
+      if (!joinedRows.includes(partId)) fail('Part 1 Roadmap omits part', partId);
     }
-    if (row.raw.includes('/flow-security-audit') && !row.raw.includes('./security.html')) {
-      fail(
-        'Series Roadmap /flow-security-audit row missing ./security.html link',
-        `Line ${row.lineNumber}`
-      );
+    for (const skill of NINE_FLOW_SKILLS) {
+      if (!joinedRows.includes(skill)) fail('Part 1 Roadmap omits skill', skill);
+    }
+    for (const row of roadmapTable.rows) {
+      if (!row.cells || row.cells.length !== roadmapTable.headers.length) continue;
+      const cleanStatus = stripMdFormatting(row.cells[statusIdx].replace(/\[([^\]]+)\]\([^)]+\)/g, '$1'));
+      if (!ALLOWED_ROADMAP_STATUSES.has(cleanStatus)) {
+        fail('Invalid Part 1 Roadmap status', `Line ${row.lineNumber}: ${cleanStatus}`);
+      }
+      if (row.raw.includes('/flow-security-audit') && !row.raw.includes('./security.html')) {
+        fail('Part 1 Roadmap /flow-security-audit missing ./security.html', `Line ${row.lineNumber}`);
+      }
+    }
+  }
+
+  if (!mdOnly) {
+    const bundleRel = 'docs/deep-dive-md.js';
+    const bundleFull = path.resolve(ROOT, bundleRel);
+    if (!fs.existsSync(bundleFull)) {
+      fail('Missing Part 1 Markdown bundle', `${bundleRel} not found`);
+    } else {
+      const bundleCode = fs.readFileSync(bundleFull, 'utf8');
+      const stripped = bundleCode.replace(/^\s*(?:\/\/[^\r\n]*\r?\n|\/\*[\s\S]*?\*\/\s*)*/, '').trim();
+      const assignMatch = stripped.match(/^window\.FLOW_DEEP_DIVE_MD\s*=\s*("(?:\\.|[^"\\])*")\s*;?\s*$/);
+      if (!assignMatch) {
+        fail('Malformed docs/deep-dive-md.js', 'Must contain only comment + window.FLOW_DEEP_DIVE_MD = <JSON string>;');
+      } else {
+        const bundledMd = JSON.parse(assignMatch[1]);
+        if (bundledMd.replace(/\r\n/g, '\n') !== rawMd.replace(/\r\n/g, '\n')) {
+          fail('Drift between Part 1 .md and docs/deep-dive-md.js', 'Content mismatch');
+        }
+      }
+    }
+
+    const pageHtmlRel = 'docs/deep-dive-front-doors.html';
+    const pageHtmlFull = path.resolve(ROOT, pageHtmlRel);
+    if (!fs.existsSync(pageHtmlFull)) {
+      fail('Missing relocated Part 1 HTML', `${pageHtmlRel} not found`);
+    } else {
+      const html = fs.readFileSync(pageHtmlFull, 'utf8');
+      if (!html.includes('id="series-bar-slot"')) {
+        fail('Missing series bar mount in Part 1 HTML', `${pageHtmlRel} missing #series-bar-slot`);
+      }
+      scanForbiddenSinks(pageHtmlRel);
+    }
+
+    const pageJsRel = 'docs/deep-dive-front-doors.js';
+    const pageJsFull = path.resolve(ROOT, pageJsRel);
+    if (!fs.existsSync(pageJsFull)) {
+      fail('Missing relocated Part 1 JS', `${pageJsRel} not found`);
+    } else {
+      scanForbiddenSinks(pageJsRel);
+      const pageJs = fs.readFileSync(pageJsFull, 'utf8');
+      for (const url of REQUIRED_PART1_URLS) {
+        if (!pageJs.includes(url)) fail('Citation drift in Part 1 JS', url);
+      }
+      for (const badUrl of BANNED_URLS) {
+        if (pageJs.includes(badUrl)) fail('Banned URL in Part 1 JS', badUrl);
+      }
+      for (const [countLabel, countRegex] of CORE_COUNT_ASSERTIONS) {
+        if (!countRegex.test(pageJs)) fail('Core suite count drift in Part 1 JS', countLabel);
+      }
+      for (const ruleFile of SEVEN_MODEL_DECISION_RULES) {
+        if (!pageJs.includes(ruleFile)) fail('Rule filename drift in Part 1 JS', ruleFile);
+      }
+      for (const partId of TEN_ROADMAP_PARTS) {
+        if (!pageJs.includes(partId)) fail('Roadmap part drift in Part 1 JS', partId);
+      }
+      for (const skill of NINE_FLOW_SKILLS) {
+        if (!pageJs.includes(skill)) fail('Skill drift in Part 1 JS', skill);
+      }
+      for (const statusLabel of ALLOWED_ROADMAP_STATUSES) {
+        if (!pageJs.includes(statusLabel)) fail('Roadmap status drift in Part 1 JS', statusLabel);
+      }
+      if (!pageJs.includes('./security.html')) fail('Missing ./security.html in Part 1 JS', './security.html');
+      for (const tier of ALLOWED_ENFORCEMENT_TIERS) {
+        if (!pageJs.includes(tier)) fail('Enforcement tier drift in Part 1 JS', tier);
+      }
+      for (const tab of ['TS / ESLint', 'Python / Ruff', 'Kotlin / Detekt', 'Dart / Generic Test', 'save-guard.sh', 'check-map.mjs']) {
+        if (!pageJs.includes(tab)) fail('Missing stack tab in Part 1 JS', tab);
+      }
     }
   }
 }
 
-// 2. Full .md <-> .js parity checks (Cycle 2 default mode)
-if (!mdOnly) {
-  const bundleRel = 'docs/deep-dive-md.js';
-  const pageJsRel = 'docs/deep-dive.js';
-  const bundleFull = path.resolve(ROOT, bundleRel);
-  const pageJsFull = path.resolve(ROOT, pageJsRel);
+function validateInstallmentSlug(entry) {
+  const slug = entry.slug;
+  const dossierMap = validateDossier(slug);
+  const mdRel = docRelFromHref(entry.mdHref);
+  const mdFull = path.resolve(ROOT, mdRel);
 
-  if (!fs.existsSync(bundleFull)) {
-    fail('Missing offline Markdown bundle script', `${bundleRel} not found on disk`);
+  if (!fs.existsSync(mdFull)) {
+    fail(`${slug}: Missing Markdown paper`, `${mdRel} not found on disk`);
+    return;
+  }
+
+  const rawMd = fs.readFileSync(mdFull, 'utf8');
+  if (/\]\(\s*#\s*\)/.test(rawMd) || /href\s*=\s*["']#["']/i.test(rawMd)) {
+    fail(`${slug}: Dead placeholder link`, `${mdRel} contains ](#) or href="#"`);
+  }
+  for (const bad of BANNED_URLS) {
+    if (rawMd.includes(bad)) fail(`${slug}: Banned URL in Markdown`, bad);
+  }
+
+  const tables = extractGfmTables(rawMd);
+  if (tables.length < 3) {
+    fail(`${slug}: Insufficient GFM tables`, `Expected >= 3 tables in ${mdRel}, found ${tables.length}`);
+  }
+  validateGfmTables(`${slug} .md`, tables);
+
+  const matrixTable = tables.find((t) => {
+    const nh = t.headers.map((h) => stripMdFormatting(h).toLowerCase());
+    return nh.some((h) => h.includes('tier')) && nh.some((h) => h.includes('failure') || h.includes('bypass'));
+  });
+  if (!matrixTable) {
+    fail(`${slug}: Missing Enforcement Matrix table`, `${mdRel} must contain Tier + Failure / Bypass Boundary columns`);
   } else {
-    const bundleCode = fs.readFileSync(bundleFull, 'utf8');
-    // Static zero-eval parsing: allow only optional leading comments + window.FLOW_DEEP_DIVE_MD = "...";
-    const stripped = bundleCode.replace(/^\s*(?:\/\/[^\r\n]*\r?\n|\/\*[\s\S]*?\*\/\s*)*/, '').trim();
-    const assignMatch = stripped.match(/^window\.FLOW_DEEP_DIVE_MD\s*=\s*("(?:\\.|[^"\\])*")\s*;?\s*$/);
-    if (!assignMatch) {
-      fail(
-        'Unsafe or malformed docs/deep-dive-md.js bundle format',
-        `${bundleRel} must consist strictly of optional comments + window.FLOW_DEEP_DIVE_MD = <JSON string literal>; (no executable statements)`
-      );
-    } else {
-      try {
-        const bundledMd = JSON.parse(assignMatch[1]);
-        const normDisk = rawMd.replace(/\r\n/g, '\n');
-        const normBundle = typeof bundledMd === 'string' ? bundledMd.replace(/\r\n/g, '\n') : '';
-        if (normBundle !== normDisk) {
-          fail(
-            'Drift between canonical .md and docs/deep-dive-md.js bundle',
-            `window.FLOW_DEEP_DIVE_MD (${normBundle.length} chars) !== ${mdRelPath} (${normDisk.length} chars)`
-          );
-        }
-      } catch (err) {
-        fail('Invalid JSON string literal in docs/deep-dive-md.js', err.message);
+    const nh = matrixTable.headers.map((h) => stripMdFormatting(h).toLowerCase());
+    const tierIdx = nh.findIndex((h) => h.includes('tier'));
+    const boundaryIdx = nh.findIndex((h) => h.includes('failure') || h.includes('bypass'));
+    if (matrixTable.rows.length < 6) {
+      fail(`${slug}: Enforcement Matrix too small`, `Expected >= 6 rows; found ${matrixTable.rows.length}`);
+    }
+    const seenTiers = new Set();
+    for (const row of matrixTable.rows) {
+      if (!row.cells || row.cells.length !== matrixTable.headers.length) continue;
+      const tierVal = stripMdFormatting(row.cells[tierIdx]);
+      const boundaryVal = stripMdFormatting(row.cells[boundaryIdx]);
+      if (!ALLOWED_ENFORCEMENT_TIERS.has(tierVal)) {
+        fail(`${slug}: Invalid matrix tier`, `Line ${row.lineNumber}: "${tierVal}"`);
+      } else {
+        seenTiers.add(tierVal);
+      }
+      if (!boundaryVal || boundaryVal.length < 15 || /^(none|n\/a|-|tbd)$/i.test(boundaryVal)) {
+        fail(`${slug}: Evasive failure boundary`, `Line ${row.lineNumber} must be >= 15 chars`);
+      }
+    }
+    if (seenTiers.size < 2) {
+      fail(`${slug}: Matrix lacks tier diversity`, `Expected >= 2 distinct tiers; found ${seenTiers.size}`);
+    }
+  }
+
+  const traceMatches = rawMd.match(/^#{3,4}\s+Trace\s+\d+\b/gm) || [];
+  if (traceMatches.length < 3 || traceMatches.length > 5) {
+    fail(`${slug}: Invalid Trace heading count`, `Expected 3..5 "### Trace N" sections; found ${traceMatches.length}`);
+  }
+
+  const evidenceTable = tables.find((t) => {
+    const nh = t.headers.map((h) => stripMdFormatting(h).toLowerCase());
+    return nh.some((h) => h.includes('stance')) && nh.some((h) => h.includes('primary source'));
+  });
+  if (!evidenceTable) {
+    fail(`${slug}: Missing External Evidence table`, `${mdRel} missing Stance + Primary Source table`);
+  } else if (dossierMap.size > 0) {
+    const nh = evidenceTable.headers.map((h) => stripMdFormatting(h).toLowerCase());
+    const stanceIdx = nh.findIndex((h) => h.includes('stance'));
+    const srcIdx = nh.findIndex((h) => h.includes('primary source'));
+    const mdSourceMap = new Map();
+    for (const row of evidenceTable.rows) {
+      if (!row.cells || row.cells.length !== evidenceTable.headers.length) continue;
+      const stance = stripMdFormatting(row.cells[stanceIdx]);
+      const url = extractFirstHttpsUrl(row.cells[srcIdx]);
+      if (!url) {
+        fail(`${slug}: Missing https:// URL in .md Evidence`, `Line ${row.lineNumber}`);
+      } else {
+        mdSourceMap.set(url, stance);
+      }
+    }
+    if (mdSourceMap.size !== dossierMap.size) {
+      fail(`${slug}: Evidence URL count drift (.md vs dossier)`, `.md has ${mdSourceMap.size}, dossier has ${dossierMap.size}`);
+    }
+    for (const [url, stance] of dossierMap.entries()) {
+      if (!mdSourceMap.has(url)) {
+        fail(`${slug}: Missing dossier URL in .md`, url);
+      } else if (mdSourceMap.get(url) !== stance) {
+        fail(`${slug}: Stance drift in .md for ${url}`, `Expected "${stance}", got "${mdSourceMap.get(url)}"`);
       }
     }
   }
 
-  if (!fs.existsSync(pageJsFull)) {
-    fail('Missing interactive page controller script', `${pageJsRel} not found on disk`);
+  const breakEvenTable = tables.find((t) => {
+    const nh = t.headers.map((h) => stripMdFormatting(h).toLowerCase());
+    return nh.some((h) => h.includes('profile') || h.includes('project')) && nh.some((h) => h.includes('choice') || h.includes('recommended'));
+  });
+  if (!breakEvenTable || breakEvenTable.rows.length < 3) {
+    fail(`${slug}: Break-Even table missing or < 3 rows`, mdRel);
+  }
+
+  for (const credit of entry.credits || []) {
+    if (!rawMd.includes(credit.url)) {
+      fail(`${slug}: Missing upstream credit URL in .md`, credit.url);
+    }
+  }
+
+  if (mdOnly) return;
+
+  // HTML check
+  const htmlRel = docRelFromHref(entry.pageHref);
+  const htmlFull = path.resolve(ROOT, htmlRel);
+  if (!fs.existsSync(htmlFull)) {
+    fail(`${slug}: Missing HTML page`, `${htmlRel} not found`);
   } else {
-    const pageJs = fs.readFileSync(pageJsFull, 'utf8');
-    for (const url of REQUIRED_URLS) {
-      if (!pageJs.includes(url)) {
-        fail('Citation URL drift between Markdown and docs/deep-dive.js', `Missing ${url} in ${pageJsRel}`);
+    const html = fs.readFileSync(htmlFull, 'utf8');
+    scanForbiddenSinks(htmlRel);
+    if (!html.includes('id="series-bar-slot"')) {
+      fail(`${slug}: Missing #series-bar-slot in HTML`, htmlRel);
+    }
+    for (const scriptRef of ['./deep-dive-series-manifest.js', './deep-dive-kit.js', entry.bundleHref, entry.dataHref]) {
+      if (!html.includes(scriptRef)) {
+        fail(`${slug}: Missing script tag in HTML`, `${htmlRel} must include ${scriptRef}`);
       }
     }
-    for (const badUrl of BANNED_URLS) {
-      if (pageJs.includes(badUrl)) {
-        fail('Discarded/redirected URL present in docs/deep-dive.js', badUrl);
+    if (/(?:href|src)\s*=\s*["']\/docs\//i.test(html)) {
+      fail(`${slug}: Root-relative /docs/ path breaks file://`, htmlRel);
+    }
+  }
+
+  // -md.js bundle static check
+  const bundleRel = docRelFromHref(entry.bundleHref);
+  const bundleFull = path.resolve(ROOT, bundleRel);
+  if (!fs.existsSync(bundleFull)) {
+    fail(`${slug}: Missing -md.js bundle`, `${bundleRel} not found`);
+  } else {
+    const bundleCode = fs.readFileSync(bundleFull, 'utf8');
+    const stripped = bundleCode.replace(/^\s*(?:\/\/[^\r\n]*\r?\n|\/\*[\s\S]*?\*\/\s*)*/, '').trim();
+    const re = new RegExp(`^window\\.${entry.bundleGlobal}\\s*=\\s*("(?:\\\\.|[^"\\\\])*")\\s*;?\\s*$`);
+    const assignMatch = stripped.match(re);
+    if (!assignMatch) {
+      fail(`${slug}: Malformed -md.js bundle`, `${bundleRel} must be strictly comment + window.${entry.bundleGlobal} = <JSON string>;`);
+    } else {
+      try {
+        const bundled = JSON.parse(assignMatch[1]);
+        if (bundled.replace(/\r\n/g, '\n') !== rawMd.replace(/\r\n/g, '\n')) {
+          fail(`${slug}: Drift between .md and -md.js`, `${bundleRel} out of sync with ${mdRel}`);
+        }
+      } catch (err) {
+        fail(`${slug}: Invalid JSON string in -md.js`, err.message);
       }
     }
-    for (const [countLabel, countRegex] of CORE_COUNT_ASSERTIONS) {
-      if (!countRegex.test(pageJs)) {
-        fail('Core suite count drift in docs/deep-dive.js', `Missing ${countLabel} in ${pageJsRel}`);
+  }
+
+  // -data.js static JSON check
+  const dataRel = docRelFromHref(entry.dataHref);
+  const dataFull = path.resolve(ROOT, dataRel);
+  if (!fs.existsSync(dataFull)) {
+    fail(`${slug}: Missing -data.js`, `${dataRel} not found`);
+  } else {
+    scanForbiddenSinks(dataRel);
+    const dataRaw = fs.readFileSync(dataFull, 'utf8')
+      .replace(/^\s*(?:\/\/[^\r\n]*\r?\n|\/\*[\s\S]*?\*\/\s*)*/, '')
+      .replace(/\s*if\s*\(\s*typeof\s+window\s*!==\s*['"]undefined['"]\s*&&\s*window\.FlowDeepDiveKit\s*\)\s*\{\s*window\.FlowDeepDiveKit\.mountInstallment\s*\(\s*window\.FLOW_DEEP_DIVE_DATA\s*\)\s*;\s*\}\s*;?\s*$/, '')
+      .trim();
+    const dataMatch = dataRaw.match(/^window\.FLOW_DEEP_DIVE_DATA\s*=\s*(\{[\s\S]*\})\s*;?\s*$/);
+    if (!dataMatch) {
+      fail(`${slug}: Malformed -data.js`, `${dataRel} must assign static JSON to window.FLOW_DEEP_DIVE_DATA`);
+      return;
+    }
+    let data;
+    try {
+      data = JSON.parse(dataMatch[1]);
+    } catch (err) {
+      fail(`${slug}: Invalid JSON in -data.js`, err.message);
+      return;
+    }
+
+    if (data.slug !== slug) fail(`${slug}: -data.js slug mismatch`, `Got "${data.slug}"`);
+    if (data.mdGlobalName !== entry.bundleGlobal) {
+      fail(`${slug}: -data.js mdGlobalName mismatch`, `Expected "${entry.bundleGlobal}", got "${data.mdGlobalName}"`);
+    }
+    if (!data.hero || !Array.isArray(data.hero.cards) || data.hero.cards.length !== 3) {
+      fail(`${slug}: -data.js hero.cards must have 3 items`, dataRel);
+    }
+    if (!data.switcher || !Array.isArray(data.switcher.tabs) || data.switcher.tabs.length < 3) {
+      fail(`${slug}: -data.js switcher.tabs must have >= 3 items`, dataRel);
+    }
+    if (!data.matrix || !Array.isArray(data.matrix.rows) || data.matrix.rows.length < 6) {
+      fail(`${slug}: -data.js matrix.rows must have >= 6 items`, dataRel);
+    } else {
+      for (const r of data.matrix.rows) {
+        if (!ALLOWED_ENFORCEMENT_TIERS.has(r.tier)) {
+          fail(`${slug}: -data.js invalid matrix tier`, r.tier);
+        }
+        if (typeof r.failureBoundary !== 'string' || r.failureBoundary.length < 15) {
+          fail(`${slug}: -data.js short failureBoundary`, r.mechanism || '');
+        }
       }
     }
-    for (const ruleFile of SEVEN_MODEL_DECISION_RULES) {
-      if (!pageJs.includes(ruleFile)) {
-        fail('model_decision rule drift in docs/deep-dive.js', `Missing ${ruleFile} in ${pageJsRel}`);
+    if (!Array.isArray(data.traces) || data.traces.length < 3 || data.traces.length > 5 || data.traces.length !== traceMatches.length) {
+      fail(`${slug}: -data.js traces count mismatch`, `data has ${data.traces ? data.traces.length : 0}, .md has ${traceMatches.length}`);
+    }
+    if (!Array.isArray(data.evidenceRows) || data.evidenceRows.length !== dossierMap.size) {
+      fail(`${slug}: -data.js evidenceRows count drift`, `Expected ${dossierMap.size}, got ${data.evidenceRows ? data.evidenceRows.length : 0}`);
+    } else {
+      const dataEvMap = new Map();
+      for (const row of data.evidenceRows) {
+        if (row.primaryUrl) dataEvMap.set(row.primaryUrl, row.stance);
+      }
+      for (const [url, stance] of dossierMap.entries()) {
+        if (!dataEvMap.has(url)) {
+          fail(`${slug}: -data.js missing dossier URL`, url);
+        } else if (dataEvMap.get(url) !== stance) {
+          fail(`${slug}: -data.js stance drift for ${url}`, `Expected "${stance}", got "${dataEvMap.get(url)}"`);
+        }
       }
     }
-    for (const partId of TEN_ROADMAP_PARTS) {
-      if (!pageJs.includes(partId)) {
-        fail('Series Roadmap installment identifier drift in docs/deep-dive.js', `Missing ${partId} in ${pageJsRel}`);
+    if (!Array.isArray(data.breakEvenRows) || data.breakEvenRows.length < 3) {
+      fail(`${slug}: -data.js breakEvenRows must have >= 3 rows`, dataRel);
+    }
+    if (!Array.isArray(data.credits)) {
+      fail(`${slug}: -data.js missing credits array`, dataRel);
+    } else {
+      for (const reqCredit of entry.credits || []) {
+        const hit = data.credits.find((c) => c.url === reqCredit.url);
+        if (!hit) {
+          fail(`${slug}: -data.js missing manifest credit URL`, reqCredit.url);
+        } else if (reqCredit.license && hit.license !== reqCredit.license) {
+          fail(`${slug}: -data.js credit license mismatch`, `${reqCredit.url}: expected "${reqCredit.license}", got "${hit.license}"`);
+        }
       }
     }
-    for (const skill of NINE_FLOW_SKILLS) {
-      if (!pageJs.includes(skill)) {
-        fail('Series Roadmap / skill drift in docs/deep-dive.js', `Missing ${skill} in ${pageJsRel}`);
+  }
+}
+
+// Execute requested validation mode
+if (dossierOnly) {
+  if (runAll) {
+    const manifest = loadManifest(true);
+    if (manifest && Array.isArray(manifest.parts)) {
+      for (const part of manifest.parts) {
+        if (part.dossierPath) validateDossier(part.slug);
       }
     }
-    for (const statusLabel of ALLOWED_ROADMAP_STATUSES) {
-      if (!pageJs.includes(statusLabel)) {
-        fail('Series Roadmap status label drift in docs/deep-dive.js', `Missing "${statusLabel}" in ${pageJsRel}`);
+  } else if (requestedSlug) {
+    validateDossier(requestedSlug);
+  } else {
+    fail('Missing --slug or --all', '--dossier-only requires --slug <slug> or --all');
+  }
+} else {
+  const manifestRequired = Boolean(runAll || requestedSlug);
+  const manifest = loadManifest(manifestRequired);
+
+  for (const sharedFile of ['docs/deep-dive-kit.js', 'docs/deep-dive.js']) {
+    scanForbiddenSinks(sharedFile);
+  }
+
+  if (runAll) {
+    if (manifest && Array.isArray(manifest.parts)) {
+      for (const part of manifest.parts) {
+        if (part.slug === 'front-doors') {
+          validatePart1FrontDoors(mdPathOverride);
+        } else {
+          validateInstallmentSlug(part);
+        }
       }
     }
-    if (!pageJs.includes('./security.html')) {
-      fail('Series Roadmap link missing in docs/deep-dive.js', 'Expected ./security.html for /flow-security-audit');
-    }
-    for (const tier of ALLOWED_ENFORCEMENT_TIERS) {
-      if (!pageJs.includes(tier)) {
-        fail('Enforcement tier drift in docs/deep-dive.js', `Missing tier "${tier}"`);
+    for (const [rel, expectedHref] of [
+      ['docs/deep-dive.html', null],
+      ['docs/install.html', './deep-dive-setup.html'],
+      ['docs/security.html', './deep-dive-security-audit.html'],
+    ]) {
+      const full = path.resolve(ROOT, rel);
+      if (!fs.existsSync(full)) {
+        fail('Missing required Hub/showcase HTML', rel);
+      } else if (expectedHref && !fs.readFileSync(full, 'utf8').includes(expectedHref)) {
+        fail('Missing non-destructive cross-link', `${rel} must link to ${expectedHref}`);
       }
     }
-    const REQUIRED_STACK_TABS = [
-      'TS / ESLint',
-      'Python / Ruff',
-      'Kotlin / Detekt',
-      'Dart / Generic Test',
-      'save-guard.sh',
-      'check-map.mjs',
-    ];
-    for (const tab of REQUIRED_STACK_TABS) {
-      if (!pageJs.includes(tab)) {
-        fail('Missing required stack tab in docs/deep-dive.js', tab);
-      }
+  } else if (requestedSlug) {
+    const entry = manifest && manifest.parts ? manifest.parts.find((p) => p.slug === requestedSlug) : null;
+    if (!entry) {
+      fail('Unknown slug', `"${requestedSlug}" not found in docs/deep-dive-series-manifest.js`);
+    } else if (entry.slug === 'front-doors') {
+      validatePart1FrontDoors(mdPathOverride);
+    } else {
+      validateInstallmentSlug(entry);
     }
+  } else {
+    validatePart1FrontDoors(mdPathOverride);
   }
 }
 
@@ -521,7 +934,5 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(
-  `[OK] Deep-dive parity & invariant check PASSED (${mdOnly ? '--md-only' : '--full'}: ${REQUIRED_URLS.length} verified URLs, ${tables.length} GFM tables, ${traceMatches.length} adversarial traces, 10 roadmap rows).`
-);
+console.log(`[OK] Deep-dive parity & invariant check PASSED (${dossierOnly ? '--dossier-only' : (mdOnly ? '--md-only' : '--full')}${runAll ? ' --all' : (requestedSlug ? ' --slug ' + requestedSlug : '')}).`);
 process.exit(0);
