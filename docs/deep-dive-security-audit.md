@@ -1,6 +1,6 @@
 # Technical Deep Dive (Part 9): `/flow-security-audit` — 3-Lens Attacker Red-Team & Prove-It Negative Tests
 
-> **Audience & Scope**: Written for experienced vibe coders, senior engineers, and security reviewers evaluating `kmbrady1a-prog/workFlow-Skills` (`WorkFlow-Skills`). While [Security Overview](./security.html) introduces the three modes and prompt cards, this paper dissects the mechanical guardrails, zero-history adversarial subagent topology, Firebase rules delegation boundary, local-only automated scan boundaries, and readiness-ledger gates inside `plugins/flow-security-audit/`.
+> **Audience & Scope**: Written for experienced vibe coders, senior engineers, and security reviewers evaluating `kmbrady1a-prog/workFlow-Skills`. While [Security Overview](./security.html) introduces the three modes and prompt cards, this paper dissects the mechanical guardrails, zero-history adversarial subagent topology, Firebase rules delegation boundary, local-only automated scan boundaries, and readiness-ledger gates inside `plugins/flow-security-audit/`.
 
 ---
 

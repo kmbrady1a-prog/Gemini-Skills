@@ -1,6 +1,6 @@
 # Technical Deep Dive (Part 3): `/flow-spec-check` — Zero-History Goldfish Stress-Testing, Drift & Doubt Diff
 
-> **Audience & Scope**: Written for experienced vibe coders, software engineers, and harness reviewers evaluating `kmbrady1a-prog/workFlow-Skills` (`WorkFlow-Skills`). This paper inspects `plugins/flow-spec-check/` (`v0.2.0`) and `docs/specs/flow-spec-check-requirements.md`: how 3 parallel zero-history Goldfish critics catch spec blind spots before code exists, how Mode 2 audits map freshness and Execution Floor erosion without trusting `[x]` checkboxes, how Mode 3 isolates `ARTIFACT + CONTRACT` for adversarial disproof on Risk Zones, and how an 8-line always-on `AGENTS.md` pairs with three `trigger: model_decision` overlays (`test-quality.md`, `receiving-code-review.md`, `reliability-loop.md`).
+> **Audience & Scope**: Written for experienced vibe coders, software engineers, and harness reviewers evaluating `kmbrady1a-prog/workFlow-Skills`. This paper inspects `plugins/flow-spec-check/` (`v0.2.0`) and `docs/specs/flow-spec-check-requirements.md`: how 3 parallel zero-history Goldfish critics catch spec blind spots before code exists, how Mode 2 audits map freshness and Execution Floor erosion without trusting `[x]` checkboxes, how Mode 3 isolates `ARTIFACT + CONTRACT` for adversarial disproof on Risk Zones, and how an 8-line always-on `AGENTS.md` pairs with three `trigger: model_decision` overlays (`test-quality.md`, `receiving-code-review.md`, `reliability-loop.md`).
 
 ---
 

@@ -1,6 +1,6 @@
 # Technical Deep Dive (Part 0): Setup, Sync, Day-0 Harness & Prefix Hygiene
 
-> **Audience & Scope**: Written for experienced vibe coders, senior engineers, and evaluators bootstrapping `kmbrady1a-prog/workFlow-Skills` (`WorkFlow-Skills`) in Google Antigravity or porting it to Claude Code, Codex CLI, Cursor, Windsurf, or OpenCode. Rather than repeating the quickstart steps on [Install & Cross-Agent Setup](./install.html), this paper dissects the five operational layers that determine whether your harness stays deterministic and cache-warm or drifts into broken global mirrors, unguarded pre-commit hooks, and 4x quota burn.
+> **Audience & Scope**: Written for experienced vibe coders, senior engineers, and evaluators bootstrapping `kmbrady1a-prog/workFlow-Skills` in Google Antigravity or porting it to Claude Code, Codex CLI, Cursor, Windsurf, or OpenCode. Rather than repeating the quickstart steps on [Install & Cross-Agent Setup](./install.html), this paper dissects the five operational layers that determine whether your harness stays deterministic and cache-warm or drifts into broken global mirrors, unguarded pre-commit hooks, and 4x quota burn.
 
 ---
 
