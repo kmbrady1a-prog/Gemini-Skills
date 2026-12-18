@@ -17,9 +17,9 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `SEC` | `ReleaseBlocker` | `false` | `—` | `—` | `—` | `—` | `0` | `0` | `—` | `Not applicable (no auth/DB/API/payments/deploy risk surface)` |
 | `QA` | `ReleaseBlocker` | `N/A` | `—` | `—` | `—` | `—` | `0` | `0` | `—` | `Never run` |
-| `MAP` | `ReleaseBlocker` | `N/A` | `—` | `M3` | `2026-12-17T23:39:06Z` | `5028e8f` | `0` | `0` | `docs/PROJECT_MAP.md, GEMINI.md, scripts/save-guard.sh, scripts/validate-suite.ps1` | `Mode 3 clean (0 blockers); dirty working tree pending commit` |
+| `MAP` | `ReleaseBlocker` | `N/A` | `—` | `M3` | `2026-12-18T01:36:00Z` | `d481410` | `0` | `0` | `docs/PROJECT_MAP.md, GEMINI.md, scripts/save-guard.sh, scripts/validate-suite.ps1` | `Mode 3 clean (0 blockers); dirty working tree pending commit` |
 | `REF` | `MilestoneTracked` | `N/A` | `—` | `—` | `—` | `—` | `0` | `1` | `—` | `Never run (2026-12-14 audit-history entry was Mode 1 only)` |
-| `SPEC` | `MilestoneTracked` | `N/A` | `—` | `—` | `—` | `—` | `0` | `0` | `—` | `Never run` |
+| `SPEC` | `MilestoneTracked` | `N/A` | `—` | `M2` | `2026-12-18T01:29:00Z` | `d481410` | `0` | `0` | `docs/specs/deep-dive-series-requirements.md, docs/deep-dive*, docs/research/*, scripts/*deep-dive*, scripts/save-guard.sh` | `Mode 2 clean: 16/16 Implemented, 0 Floor violations, 3 Built-But-Unspecified extras` |
 
 ## Waivers & Milestone Snooze
 | Gate / Trigger | Kind | Reason | Release Tag | Snoozed At Slice | Snoozed Until |
@@ -30,3 +30,5 @@
 ## History / Notes
 - `2026-12-17`: Initialized via `/flow-project-map` Mode 3 conservative brownfield seeding. Prior `2026-12-14` entry in `docs/audit-history.md` was Mode 1 (non-qualifying for `REF`). `MAP` Mode 3 passed with `0` blockers; working tree has uncommitted Slice 1 & untracked files.
 - `2026-12-17`: Slice `deep-dive-series-s1` (`DDS-REQ-01`..`10`) completed; incremented `REF` `Slices Since Pass` to `1`.
+- `2026-12-17`: `/flow-spec-check` Mode 2 passed on `docs/specs/deep-dive-series-requirements.md` at `d481410` (`0` blockers, `16/16` Implemented, `0` Floor violations; concurrent `flow-suite-cycle` edits outside audited scope).
+- `2026-12-17`: `/flow-project-map` Mode 3 Health Check passed at `d481410` (`0` blockers, `98/200` map lines, `43/43` watched files mapped, `save-guard.sh` green); synced `deep-dive-series-requirements.md` (`v1.2`) and `BACKLOG.md` (uncommitted edits pending commit).

@@ -1,18 +1,27 @@
 # Project To-Do View (`docs/BACKLOG.md`)
 
-> *Auto-generated from project specs, audit/security logs, lessons, and version tags. Do not hand-edit; edit the linked source file and re-run `/flow-project-map` (Mode 3) to refresh.*
+> *Auto-generated from project specs, readiness ledger, audit/security logs, lessons, and version tags. Do not hand-edit; edit the linked source file and re-run `/flow-project-map` (Mode 3) to refresh.*
 
-## ① Urgent & Overdue *(Overdue security/review dates or unconfirmed ready version)*
+## Readiness Summary
+| Gate | Plain Status | Reason / Next Action |
+| :--- | :--- | :--- |
+| `SEC` | `Not applicable` | Static showcase & Markdown skill repo (`hasRiskSurface = false`) |
+| `QA` | `Never run` | Run `/flow-qa` Mode 1 or Mode 2 on showcase UI pages (`docs/*.html`) |
+| `MAP` | `Needs re-check` | Mode 3 passed at `d481410` (`0` blockers), but working tree has uncommitted edits — commit clean and re-verify |
+| `REF` | `Never run` | Advisory (`MilestoneTracked`, `1` slice since baseline): run `/flow-refactor-audit` Mode 2 or Mode 3 when ready |
+| `SPEC` | `Needs re-check` | Mode 2 passed at `d481410` (`0` blockers), but `docs/specs/deep-dive-series-requirements.md` (`v1.2`) & `docs/FLOW_STATUS.md` are uncommitted since pass |
+
+## ① Urgent & Overdue *(Failed/stale SEC items, overdue review dates, or unconfirmed ready version)*
 *(None)*
 
 ## ② Unfinished Slice *(Partially delivered `[ ]` slices)*
-*(None)*
+- [`RDY-REQ-01`–`05` (`Now — Slice 1`)](docs/specs/flow-readiness-tracking-requirements.md) — On-demand `docs/FLOW_STATUS.md` ledger, auto-detected profile, risk-scoped staleness, verified pass criteria, and brownfield seeding
 
 ## ③ Repeated Lessons *(2+ saved lessons with same category and cause, no rule yet)*
 *(None)*
 
 ## ④ Next *(Open `Next` spec slices and non-overdue `SEC-` / `REF-` items)*
-- [`RDY-REQ-01`–`05` (`Now — Slice 1`)](docs/specs/flow-readiness-tracking-requirements.md) — On-demand `docs/FLOW_STATUS.md` ledger, auto-detected profile, risk-scoped staleness, verified pass criteria, and brownfield seeding
+- [`DDS` (`Next — Slice 2`)](docs/specs/deep-dive-series-requirements.md) — Optional live HTTP link-checker script or `/flow-qa` Mode 4 pre-publish sweep prior to pushing `main` to GitHub Pages
 - [`RDY-REQ-06`–`08` (`Next — Slice 2`)](docs/specs/flow-readiness-tracking-requirements.md) — Hard pre-release gate in `/flow-qa` Mode 4, two-tier auditable waivers, and interactive Milestone Prompt Cards
 - [`REF-011`](docs/audit-history.md) — Historical `/plan` wording in older spec top-level prose/diagrams *(deferred P3)*
 
@@ -20,5 +29,6 @@
 *(None)*
 
 ## ⑥ Later *(Open `Later` spec slices)*
-- [`MECH` Later](docs/specs/flow-mechanical-guardrails-requirements.md) — Evaluate optional stack-specific CI templates (e.g., GitHub Actions reusable workflow snippets) if demand emerges
-- [`ENH` Later](docs/specs/flow-suite-enhancements-requirements.md) — Revisit deferred Parking Lot items (Git worktrees/branch finish, session transcript forensics, tactical debugging playbooks) if workflow pain emerges
+- [`DDS` (`Later`)](docs/specs/deep-dive-series-requirements.md) — Periodic refresh of Stage-1 research dossiers as new 2027+ empirical AI-engineering studies emerge
+- [`MECH` (`Later`)](docs/specs/flow-mechanical-guardrails-requirements.md) — Evaluate optional stack-specific CI templates (e.g., GitHub Actions reusable workflow snippets) if real demand emerges
+- [`ENH` (`Later`)](docs/specs/flow-suite-enhancements-requirements.md) — Revisit deferred Parking Lot items (Git worktrees/branch finish, session transcript forensics, tactical debugging playbooks) only if real workflow pain emerges
