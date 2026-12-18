@@ -1,13 +1,13 @@
 <div align="center">
   <h2>🌐 View the Interactive Showcase Website</h2>
   <p>Explore the visual guide, workflow diagrams, security audit deep-dive, and installation instructions.</p>
-  <h3><a href="https://kmbrady1a-prog.github.io/Gemini-Skills/">👉 Open the Live WorkFlow-Skills Website</a></h3>
+  <h3><a href="https://kmbrady1a-prog.github.io/workFlow-Skills/">👉 Open the Live WorkFlow-Skills Website</a></h3>
   <p>
-    <a href="https://kmbrady1a-prog.github.io/Gemini-Skills/deep-dive.html">Technical Deep Dive Series (Parts 0–10)</a>
+    <a href="https://kmbrady1a-prog.github.io/workFlow-Skills/deep-dive.html">Technical Deep Dive Series (Parts 0–10)</a>
     &nbsp;&bull;&nbsp;
-    <a href="https://kmbrady1a-prog.github.io/Gemini-Skills/security.html">Security Audit</a>
+    <a href="https://kmbrady1a-prog.github.io/workFlow-Skills/security.html">Security Audit</a>
     &nbsp;&bull;&nbsp;
-    <a href="https://kmbrady1a-prog.github.io/Gemini-Skills/install.html">Install &amp; Cross-Agent Setup</a>
+    <a href="https://kmbrady1a-prog.github.io/workFlow-Skills/install.html">Install &amp; Cross-Agent Setup</a>
   </p>
   <p>
     <img src="docs/flow-suite-cycle.png" alt="Flow Suite Cycle: Design (/flow-discuss-design) -> Spec Check (/flow-spec-check) -> Plan &amp; Build (/flow-plan) -> Test &amp; Ship (/flow-qa) -> Refactor (/flow-refactor-audit) -> Security (/flow-security-audit) looping around Project Map (/flow-project-map), with Debug (/flow-debug) and Research (/flow-research-resolve) as anytime helpers." width="440">
@@ -44,7 +44,7 @@
 
 ---
 
-# Gemini-Skills (`/flow-*` Antigravity Plugin & Skill Suite)
+# workFlow-Skills (`/flow-*` Antigravity Plugin & Skill Suite)
 
 Central Git repository for custom Antigravity engineering workflow plugins, skills, reference templates, and requirements specifications.
 
@@ -108,7 +108,7 @@ flowchart LR
 > **Note**: Built-in `/plan` remains available for ad-hoc, non-feature housekeeping (dependency bumps, CI tweaks, folder cleanup).
 
 > **Presentation, Web Showcase & Quick-Reference Flowcharts**:
-> - **GitHub Pages Showcase**: [`docs/index.html`](docs/index.html), [`docs/deep-dive.html`](docs/deep-dive.html) ([11-Part Series Hub](https://kmbrady1a-prog.github.io/Gemini-Skills/deep-dive.html) · [Part 1](docs/deep-dive-front-doors.html) & [canonical `.md`](docs/deep-dive-front-doors-rules-enforcement.md)), [`docs/security.html`](docs/security.html), & [`docs/install.html`](docs/install.html) (hosted at `https://kmbrady1a-prog.github.io/Gemini-Skills/` when GitHub Pages is set to `main` / `/docs`) & full [`docs/ai-development-playbook.md`](docs/ai-development-playbook.md)
+> - **GitHub Pages Showcase**: [`docs/index.html`](docs/index.html), [`docs/deep-dive.html`](docs/deep-dive.html) ([11-Part Series Hub](https://kmbrady1a-prog.github.io/workFlow-Skills/deep-dive.html) · [Part 1](docs/deep-dive-front-doors.html) & [canonical `.md`](docs/deep-dive-front-doors-rules-enforcement.md)), [`docs/security.html`](docs/security.html), & [`docs/install.html`](docs/install.html) (hosted at `https://kmbrady1a-prog.github.io/workFlow-Skills/` when GitHub Pages is set to `main` / `/docs`) & full [`docs/ai-development-playbook.md`](docs/ai-development-playbook.md)
 > - **Flow Suite Cycle Graphic**: High-level 6-stop loop (`1:1` core visual: [`docs/flow-suite-cycle.png`](docs/flow-suite-cycle.png) · `16:9` pure-visual slide/social banner: [`docs/flow-suite-cycle-banner.png`](docs/flow-suite-cycle-banner.png))
 > - **Workflow & Mode Reference**: [`docs/flow-skills-modes-flowchart.png`](docs/flow-skills-modes-flowchart.png) (all 9 `/flow-*` skills, modes, and `/flow-plan` cycle loop)
 > - **Personal AI Development Playbook (2 Pages)**: Page 1 — Stages 1–4 Workflow ([`docs/ai-development-playbook-flowchart.png`](docs/ai-development-playbook-flowchart.png)) · Page 2 — Shared Front Doors & Global Rules ([`docs/ai-development-playbook-flowchart-page2.png`](docs/ai-development-playbook-flowchart-page2.png))
@@ -117,7 +117,7 @@ flowchart LR
 ## Repository Directory Structure
 
 ```text
-Gemini-Skills/
+workFlow-Skills/
 ├── README.md                                          # Suite overview & usage guide
 ├── .gitignore
 ├── docs/

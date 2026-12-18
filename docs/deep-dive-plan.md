@@ -1,6 +1,6 @@
 # Technical Deep Dive (Part 5): `/flow-plan` — Thin-Slice Planning, Before Snapshots & Tests-Red Loop
 
-> **Audience & Scope**: Written for experienced vibe coders, senior software engineers, and technical evaluators inspecting `kmbrady1a-prog/Gemini-Skills` (`WorkFlow-Skills`). This paper dissects `/flow-plan` (`plugins/flow-plan/`): its zero-rule prefix hygiene, 4-step iterative cycle engine, off-index Git `BeforeSnapshot` and `tests-red` isolation, tiered in-cycle live-tweak loop, verification-backed spec convergence, and the exact boundary where mechanical checks end and human/zero-history gates take over.
+> **Audience & Scope**: Written for experienced vibe coders, senior software engineers, and technical evaluators inspecting `kmbrady1a-prog/workFlow-Skills` (`WorkFlow-Skills`). This paper dissects `/flow-plan` (`plugins/flow-plan/`): its zero-rule prefix hygiene, 4-step iterative cycle engine, off-index Git `BeforeSnapshot` and `tests-red` isolation, tiered in-cycle live-tweak loop, verification-backed spec convergence, and the exact boundary where mechanical checks end and human/zero-history gates take over.
 
 ---
 

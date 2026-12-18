@@ -5,7 +5,7 @@
   var D = window.FLOW_SITE_DATA;
   if (!S || !D) return;
 
-  var SPEC_BASE = 'https://github.com/kmbrady1a-prog/Gemini-Skills/blob/main/';
+  var SPEC_BASE = 'https://github.com/kmbrady1a-prog/workFlow-Skills/blob/main/';
   var state = { stageIndex: 0, vibeIndex: 0, chartIndex: 0, promptGroup: 'all', lightboxOpen: false };
   var lastFocusedEl = null;
 

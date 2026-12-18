@@ -1,6 +1,6 @@
 # Technical Deep Dive (Part 1): Shared Front Doors, Global Rules & Mechanical Enforcement
 
-> **Audience & Scope**: Written for experienced vibe coders, senior software engineers, and technical evaluators who already ship with AI coding agents (Google Antigravity, Claude Code, Cursor, Codex). Rather than repeating the plain-language overview on the `WorkFlow-Skills` home page, this paper inspects the actual enforcement mechanics inside `kmbrady1a-prog/Gemini-Skills` (`WorkFlow-Skills`): what fails deterministically (`exit 1`), what pauses at a human or zero-history subagent gate, what remains probabilistic prompt routing, where AST linters hit blind spots, and what external empirical research both supports and contradicts this architecture.
+> **Audience & Scope**: Written for experienced vibe coders, senior software engineers, and technical evaluators who already ship with AI coding agents (Google Antigravity, Claude Code, Cursor, Codex). Rather than repeating the plain-language overview on the `WorkFlow-Skills` home page, this paper inspects the actual enforcement mechanics inside `kmbrady1a-prog/workFlow-Skills` (`WorkFlow-Skills`): what fails deterministically (`exit 1`), what pauses at a human or zero-history subagent gate, what remains probabilistic prompt routing, where AST linters hit blind spots, and what external empirical research both supports and contradicts this architecture.
 
 ---
 

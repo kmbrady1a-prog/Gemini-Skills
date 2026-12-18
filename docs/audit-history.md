@@ -1,6 +1,6 @@
 # Refactoring & Codebase Health Audit History (`docs/audit-history.md`)
 
-Decision memory log for `/flow-refactor-audit` runs in `Gemini-Skills`. Future audits respect explicitly accepted/deferred items listed below unless newly broken or worsened.
+Decision memory log for `/flow-refactor-audit` runs in `workFlow-Skills`. Future audits respect explicitly accepted/deferred items listed below unless newly broken or worsened.
 
 ---
 

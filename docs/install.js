@@ -8,7 +8,7 @@
       title: 'Native Plugin Sync & Validation (Windows / macOS / Linux)',
       when: 'Best when: You run Google Antigravity IDE or the agy CLI',
       accentVar: 'var(--stage-1)',
-      summary: 'Clone Gemini-Skills, sync the 9 /flow-* plugins as a set (plus the 3 imported plugins) into ~/.gemini/config/plugins/ with staging-atomic swaps, and verify SHA-256 parity.',
+      summary: 'Clone workFlow-Skills, sync the 9 /flow-* plugins as a set (plus the 3 imported plugins) into ~/.gemini/config/plugins/ with staging-atomic swaps, and verify SHA-256 parity.',
       note: 'Install the 9 /flow-* skills as a set so shared gate, Slice #0, and reliability-loop rules resolve (+ 3 optional imported plugins)',
       steps: [
         'Clone the repository locally from GitHub.',
@@ -38,7 +38,7 @@
     {
       title: '1. Clone the repository',
       meta: 'Run once in your projects folder',
-      code: 'git clone https://github.com/kmbrady1a-prog/Gemini-Skills.git\ncd Gemini-Skills'
+      code: 'git clone https://github.com/kmbrady1a-prog/workFlow-Skills.git\ncd workFlow-Skills'
     },
     {
       title: '2. Push plugins to global Antigravity config (Windows)',
@@ -67,9 +67,9 @@
   ];
 
   var UNIVERSAL_PROMPT = [
-    'I want to port the `/flow-*` engineering workflow suite from the `Gemini-Skills` repository (currently built for Google Antigravity / Gemini) into your native agent/IDE environment.',
+    'I want to port the `/flow-*` engineering workflow suite from the `workFlow-Skills` repository (currently built for Google Antigravity / Gemini) into your native agent/IDE environment.',
     '',
-    'First, locate or clone the `Gemini-Skills` repository (`https://github.com/kmbrady1a-prog/Gemini-Skills` if not already local), inspect `README.md`, `docs/PROJECT_MAP.md`, and the 9 `plugins/flow-*/` directories (`flow-project-map`, `flow-discuss-design`, `flow-spec-check`, `flow-plan`, `flow-debug`, `flow-research-resolve`, `flow-refactor-audit`, `flow-security-audit`, `flow-qa`). *(Ignore `scripts/`, `docs/*.html`, and the 3 non-`flow-*` imported plugins unless I ask for them.)*',
+    'First, locate or clone the `workFlow-Skills` repository (`https://github.com/kmbrady1a-prog/workFlow-Skills` if not already local), inspect `README.md`, `docs/PROJECT_MAP.md`, and the 9 `plugins/flow-*/` directories (`flow-project-map`, `flow-discuss-design`, `flow-spec-check`, `flow-plan`, `flow-debug`, `flow-research-resolve`, `flow-refactor-audit`, `flow-security-audit`, `flow-qa`). *(Ignore `scripts/`, `docs/*.html`, and the 3 non-`flow-*` imported plugins unless I ask for them.)*',
     '',
     'Before making changes, inspect your own harness capabilities and ask me briefly:',
     '1. Whether to install globally (user-wide) or locally in a specific project.',

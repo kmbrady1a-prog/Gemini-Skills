@@ -238,7 +238,7 @@ sh scripts/save-guard.sh // map freshness -> lint -> typecheck -> tests
     // and they will render automatically inside #vibe-pitfalls.
     RESEARCH_EXTENSION: {
       docPath: './vibe-coding-research.md',
-      repoUrl: 'https://github.com/kmbrady1a-prog/Gemini-Skills/blob/main/docs/vibe-coding-research.md',
+      repoUrl: 'https://github.com/kmbrady1a-prog/workFlow-Skills/blob/main/docs/vibe-coding-research.md',
       docTitle: 'Empirical Research (2024 to 2026): Why Unguided Vibe Coding Breaks',
       intro: 'Independent benchmarks, static-analysis studies, and security disclosures explain why unguided AI prototyping collapses after the early demo, and how each /flow-* layer counters it.',
       caveat: 'Honest Caveats: No fixed "Feature #6" mathematical cliff exists, raw GitClear clone counts sit behind a gated PDF, and no telemetry benchmark isolates exact cross-session re-grep spend. See the full report for scope notes.',

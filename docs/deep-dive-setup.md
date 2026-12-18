@@ -1,6 +1,6 @@
 # Technical Deep Dive (Part 0): Setup, Sync, Day-0 Harness & Prefix Hygiene
 
-> **Audience & Scope**: Written for experienced vibe coders, senior engineers, and evaluators bootstrapping `kmbrady1a-prog/Gemini-Skills` (`WorkFlow-Skills`) in Google Antigravity or porting it to Claude Code, Codex CLI, Cursor, Windsurf, or OpenCode. Rather than repeating the quickstart steps on [Install & Cross-Agent Setup](./install.html), this paper dissects the five operational layers that determine whether your harness stays deterministic and cache-warm or drifts into broken global mirrors, unguarded pre-commit hooks, and 4x quota burn.
+> **Audience & Scope**: Written for experienced vibe coders, senior engineers, and evaluators bootstrapping `kmbrady1a-prog/workFlow-Skills` (`WorkFlow-Skills`) in Google Antigravity or porting it to Claude Code, Codex CLI, Cursor, Windsurf, or OpenCode. Rather than repeating the quickstart steps on [Install & Cross-Agent Setup](./install.html), this paper dissects the five operational layers that determine whether your harness stays deterministic and cache-warm or drifts into broken global mirrors, unguarded pre-commit hooks, and 4x quota burn.
 
 ---
 
@@ -18,7 +18,7 @@ Most AI coding setups fail before the first feature prompt—not because the mod
 
 ### 1.1 Unified Suite Topology (`9` `/flow-*` + `3` Imported Plugins)
 
-`Gemini-Skills` packages `9` custom workflow plugins (`flow-discuss-design`, `flow-spec-check`, `flow-project-map`, `flow-plan`, `flow-research-resolve`, `flow-debug`, `flow-refactor-audit`, `flow-security-audit`, `flow-qa`) alongside `3` verbatim imported upstream plugins (`deep-research`, `gemini-frontend-design`, `floorplan`) under `plugins/<name>/`. All `9` `/flow-*` plugins must be installed and enabled **as a set**, while the `3` imported plugins carry zero always-on rules or MCP servers and can be toggled between chats.
+`workFlow-Skills` packages `9` custom workflow plugins (`flow-discuss-design`, `flow-spec-check`, `flow-project-map`, `flow-plan`, `flow-research-resolve`, `flow-debug`, `flow-refactor-audit`, `flow-security-audit`, `flow-qa`) alongside `3` verbatim imported upstream plugins (`deep-research`, `gemini-frontend-design`, `floorplan`) under `plugins/<name>/`. All `9` `/flow-*` plugins must be installed and enabled **as a set**, while the `3` imported plugins carry zero always-on rules or MCP servers and can be toggled between chats.
 
 ### 1.2 Staging-Atomic Bidirectional Sync (`scripts/sync-plugins.ps1`)
 
@@ -121,7 +121,7 @@ Multi-subagent skills avoid burning frontier quota on literal parsing while prot
 
 ## Domain 4: Cross-Agent Portability & 6-Layer Conversion (`docs/install.js`)
 
-Rather than maintaining stale per-IDE forks in Git, `docs/install.js` ships `UNIVERSAL_PROMPT` so **Claude Code**, **Codex CLI**, **Cursor**, **Windsurf**, **OpenCode**, or **Cline** can inspect `Gemini-Skills`, ask two setup questions (`global vs. project` install; `Firebase/Firestore in scope?`), and port all `9` `/flow-*` plugins as a set across `6` deterministic layers:
+Rather than maintaining stale per-IDE forks in Git, `docs/install.js` ships `UNIVERSAL_PROMPT` so **Claude Code**, **Codex CLI**, **Cursor**, **Windsurf**, **OpenCode**, or **Cline** can inspect `workFlow-Skills`, ask two setup questions (`global vs. project` install; `Firebase/Firestore in scope?`), and port all `9` `/flow-*` plugins as a set across `6` deterministic layers:
 
 1. **Package & Skill Discovery Layout**: Drops Antigravity-only `plugin.json`, `assets/logo.svg`, `~/.gemini/config/plugins/`, and PowerShell sync/validator scripts; moves each `SKILL.md` + `references/` into the target agent's native skills/commands path.
 2. **Always-On Rules**: Keeps the `5` zero-rule skills (`flow-plan`, `flow-debug`, `flow-qa`, `flow-discuss-design`, `flow-security-audit`) empty and merges only the `4` lean `rules/AGENTS.md` files into `CLAUDE.md`, `AGENTS.md`, or `.cursor/rules/`.

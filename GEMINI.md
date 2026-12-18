@@ -1,4 +1,4 @@
-# Gemini-Skills
+# workFlow-Skills
 
 ## Project Overview
 - **What it is**: Central Git repository for personal `/flow-*` Antigravity workflow plugins, imported upstream skills, always-on rules, reference templates, and traceable requirements specifications.

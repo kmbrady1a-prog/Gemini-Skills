@@ -1,11 +1,11 @@
 <#
 .SYNOPSIS
     Synchronizes custom /flow-* and repo-tracked imported Antigravity plugins between the
-    Gemini-Skills Git repository and the global Antigravity plugins directory (~/.gemini/config/plugins/).
+    workFlow-Skills Git repository and the global Antigravity plugins directory (~/.gemini/config/plugins/).
 
 .PARAMETER Direction
-    'PushToGlobal' (default): Copies plugins from Gemini-Skills/plugins/* to ~/.gemini/config/plugins/*
-    'PullFromGlobal': Copies flow-* and repo-tracked plugins from ~/.gemini/config/plugins/ back into Gemini-Skills/plugins/*
+    'PushToGlobal' (default): Copies plugins from workFlow-Skills/plugins/* to ~/.gemini/config/plugins/*
+    'PullFromGlobal': Copies flow-* and repo-tracked plugins from ~/.gemini/config/plugins/ back into workFlow-Skills/plugins/*
 
 .PARAMETER RemoveLegacyUnprefixed
     When set during PushToGlobal, removes legacy unprefixed 'discuss-design' and 'refactor-audit'

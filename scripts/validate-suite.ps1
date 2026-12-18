@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Read-only suite validator verifying Gemini-Skills manifests, rule hygiene,
+    Read-only suite validator verifying workFlow-Skills manifests, rule hygiene,
     line caps, PROJECT_MAP.md path integrity, SVG XML, and optional global mirror parity.
 
 .PARAMETER CheckGlobalParity
