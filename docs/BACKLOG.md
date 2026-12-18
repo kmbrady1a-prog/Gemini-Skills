@@ -7,9 +7,9 @@
 | :--- | :--- | :--- |
 | `SEC` | `Not applicable` | Static showcase & Markdown skill repo (`hasRiskSurface = false`) |
 | `QA` | `Never run` | Run `/flow-qa` Mode 1 or Mode 2 on showcase UI pages (`docs/*.html`) |
-| `MAP` | `Needs re-check` | Mode 3 passed at `d481410` (`0` blockers), but working tree has uncommitted edits — commit clean and re-verify |
-| `REF` | `Never run` | Advisory (`MilestoneTracked`, `1` slice since baseline): run `/flow-refactor-audit` Mode 2 or Mode 3 when ready |
-| `SPEC` | `Needs re-check` | Mode 2 passed at `d481410` (`0` blockers), but `docs/specs/deep-dive-series-requirements.md` (`v1.2`) & `docs/FLOW_STATUS.md` are uncommitted since pass |
+| `MAP` | `Needs re-check` | Mode 3 passed at `86bb158` (`0` blockers), but working tree has uncommitted spec/backlog/status edits — commit clean and re-verify |
+| `REF` | `Never run` | Advisory (`MilestoneTracked`, `2` slices since baseline): run `/flow-refactor-audit` Mode 2 or Mode 3 when ready |
+| `SPEC` | `Needs re-check` | Mode 2 passed at `d481410` on `deep-dive-series-requirements.md`, but `flow-plan-requirements.md` (`v1.7`) & `flow-discuss-design-requirements.md` (`v1.9`) changed since pass |
 
 ## ① Urgent & Overdue *(Failed/stale SEC items, overdue review dates, or unconfirmed ready version)*
 *(None)*
