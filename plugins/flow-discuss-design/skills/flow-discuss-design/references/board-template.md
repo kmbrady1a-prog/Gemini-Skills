@@ -48,16 +48,16 @@ flowchart LR
 
 ---
 
-## 4. Locked Requirements & Vertical Slices (`Now / Next / Later`)
-*(Use `REQ-01` / `NFR-01` for single-spec projects, or `<PREFIX>-REQ-01` when multiple specs exist in `docs/specs/`. Never renumber locked IDs when revising an existing spec.)*
+## 4. Locked Requirements & Vertical Slices (`Now (Single Slice)` or `Now / Next / Later`)
+*(Use `REQ-01` / `NFR-01` for single-spec projects, or `<PREFIX>-REQ-01` when multiple specs exist in `docs/specs/`. Never renumber locked IDs when revising an existing spec. Keep cohesive `<= ~10`-prod-file changes with no Phase 0 and no user-requested staged rollout in **`Now (Single Slice)`**, omitting empty `Next` and `Later` buckets.)*
 
 ### Key Entities & Rules *(Compact Inline Constraints)*
 | Entity | Fields, Types & Nullability | Max Lengths / Enums | State Rules |
 | :--- | :--- | :--- | :--- |
 | `<Entity>` | `<field: type (required/nullable)>` | `<max N / enum [...]>` | `<Draft -> Active>` |
 
-### Functional Requirements (`Now` / `Next` / `Later`)
-- **`[Now — Slice 1]` `REQ-01` — <Short Title>**: <Clear description>
+### Functional Requirements (`Now (Single Slice)` or `Now` / `Next` / `Later`)
+- **`[Now (Single Slice) | Now — Slice 1]` `REQ-01` — <Short Title>**: <Clear description>
   - *Acceptance Criteria*: `<Given / When / Then or verifiable condition(s)>`
 
 ### Non-Functional & Quality Requirements
@@ -97,6 +97,17 @@ flowchart LR
 4. **Zero Silent Product Additions**: Place any agent-inferred unstated *product behavior* strictly under **Unconfirmed Assumptions** or **Open Questions** (never silently into locked `REQ-*`); keep proactively supplied engineering practices explicitly tagged as **Stewarded Best Practices** with a 1-line *Why*.
 5. **Pre-Build Sanity & Scope Triage (`REQ-19`, `REQ-21`)**:
    - *Greenfield sanity*: check (a) existing solutions, (b) error blast radius, (c) maintenance owner. *Existing-Repo*: skip build-vs-buy/maintenance; ask blast radius only for non-trivial changes (data mutation, payments, auth, outbound comms, calculations—skipping cosmetic tweaks) and turn high blast radius into verification, preview/dry-run, undo, or confirmation `NFR-*` items.
-   - *Scope triage*: When `Now (Slice 1 — MVP)` exceeds ~5 distinct items, offer: *"If Slice 1 did only this, would you still use it next week?"* to move non-essentials to `Next` / `Later`.
+   - *Scope triage*: When `Now` (`Now (Single Slice)` or `Now (Slice 1 — MVP)`) exceeds ~5 distinct items during multi-feature discovery, offer: *"If Slice 1 did only this, would you still use it next week?"* to move non-essentials to `Next` / `Later`. *(Never invent artificial `Next`/`Later` slices when cohesive work fits 1 `/flow-plan` cycle `<= ~10` prod files.)*
 6. **Just-in-Time Visual Mockups (Zero `scratch/` Spikes)**: Offer `generative_ui` (Mermaid/ASCII fallback if unavailable/errors) **only** when visual layout/UI hierarchy is the active design decision—never upfront or for backend/API decisions. Remember declines for the session, persist chosen layouts to the Board/spec, and keep `scratch/` code spikes prohibited (route technical feasibility spikes to `/flow-research-resolve`'s `"Try it safely first"` path).
 7. **10-Category Ambiguity Readiness Scan (`REQ-18`)**: Before proposing readiness, scan the `Now` slice across Scope, Data Model, UX States, NFRs, Integrations, Edge Cases, Constraints, Terminology, Completion Signals, and Vague Adjectives; surface only high-impact gaps blocking `Now`.
+
+## Skip-Spec Light-Cycle Summary Format (5–8 Lines, `REQ-22`)
+When the user selects **`Skip spec file — hand summary straight to /flow-plan (Light Cycle)`**, output this compact chat summary without writing `docs/specs/<slug>-requirements.md`:
+```markdown
+**Light Cycle Handoff Summary (`<Title>`)**
+- **Goal & Target**: <Plain-language goal + affected modules/files (`<= ~10` prod files)>
+- **Requirements**: <1–3 concise bulleted behaviors + key acceptance checks>
+- **States & Reuse**: <Empty/loading/error handling + Front Doors/UI tokens reused>
+- **Hard Boundaries / NFRs**: <Verified `Never` limits or `None beyond universal defaults`; zero Risk Zones / schema / external contracts>
+- **Next**: Run `/flow-plan` (Light Cycle) referencing this summary.
+```

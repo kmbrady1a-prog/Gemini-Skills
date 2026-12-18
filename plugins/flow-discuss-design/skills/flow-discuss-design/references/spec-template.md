@@ -73,13 +73,14 @@ flowchart TD
 | :--- | :--- | :--- | :--- |
 | `<Entity>` | `<id: string (req), note: string (nullable)>` | `<note <= 280; status: draft \| active>` | `<draft -> active -> archived>` |
 
-### Iterative Vertical Slices (`Now / Next / Later`)
-- **`Now (Slice 1 — MVP)`**:
+### Iterative Vertical Slices (`Now (Single Slice)` or `Now / Next / Later`)
+*(Keep cohesive single-cycle changes `<= ~10` prod files with no Phase 0 and no user-requested staged rollout in **`Now (Single Slice)`**, omitting empty/artificial `Next (Slice 2)` and `Later` buckets. Use `Now (Slice 1 — MVP)` / `Next (Slice 2)` / `Later` when multi-slice rollout applies.)*
+- **`Now (Single Slice)`** *(or `Now (Slice 1 — MVP)`)*:
   - [ ] **`REQ-01` — <Requirement Title>**: <What the system must do> *(optional: so that <benefit>)*
     - **Given** <initial state>, **When** <user/system action>, **Then** <verifiable outcome>.
-- **`Next (Slice 2)`**:
+- **`Next (Slice 2)`** *(include only when deferred staged slices exist)*:
   - [ ] **`REQ-02` — <Requirement Title>**: <Lightweight outline until reached>
-- **`Later`**:
+- **`Later`** *(include only when deferred future scope exists)*:
   - [ ] <Deferred future slice note>
 
 ---

@@ -9,6 +9,7 @@ Canonical `/flow-*` safety recipes. Skills cite headings (`Follow reliability-lo
 
 ## Small & safe
 Skip the Plan Gate **only** for read-only work, rerunning checks, already-approved edits within active skill limits (`/flow-debug` `<= 2`-file non-Front-Door/non-risk-zone fix, `/flow-plan` in-cycle tweaks), or **small & safe** edits: `<= 2` files, no risk zone, no Shared Front Door, no data-structure change, and no logic/state change (what the app computes, saves, or allows). Stop and present a plan immediately if an edit outgrows small & safe mid-flow.
+*(Beyond small & safe: straightforward `<= ~10`-prod-file logic/state changes w/o Phase 0, Risk Zone, or new schema/external contract use `/flow-plan` **Light Cycle**, keeping `Approve`, `BeforeSnapshot`, `tests-red`, & save guard.)*
 
 ## Risk zones
 Matched by **path**, **diff keywords**, or `GEMINI.md`:

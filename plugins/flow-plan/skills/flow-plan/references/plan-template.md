@@ -16,20 +16,22 @@ Use **only** on brand-new repositories with no existing production feature scree
 
 ---
 
-## 2. `implementation_plan.md` Cycle Template
+## 2. `implementation_plan.md` Cycle Templates
 
-Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`):
+Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFacing: true`, `RequestFeedback: true`). Select **Light Cycle (`2B`)** automatically when scope fits `<= ~10` prod files, no Phase 0, no `reliability-loop.md` § Risk zones match, no new DB schema/migration, and no new external/shared boundary contract; otherwise use **Standard Cycle (`2A`)**.
+
+### 2A. Standard Cycle Template
 
 ```markdown
 # Implementation Plan: <Cycle / Slice Title>
 
 ## Goal & Cycle Scope
 - **Source**: `<docs/specs/<slug>-requirements.md | docs/specs/<slug>-resolution.md | Prompt (zero-spec)>`
-- **Active Scope**: `<Slice N / Anchor Screen SCR-xxx / Feature Update>`
+- **Active Scope**: `<Slice N / Batched Slices N–M (REQ-*) / Anchor Screen SCR-xxx / Feature Update>`
 - **Phase 0 Bundled?**: `<Yes — missing items: ... (Green Checkpoint before Slice 1) | No (existing project / already complete)>`
 - **Before Snapshot / Save Guard**: `<First Approve takes a hidden before snapshot (reused on later clicks) | No Git: 2–3 plain lines on limited undo + declinable Git setup line>` · `<Save guard active / Phase 0 | Offer local save guard install as declinable plan line on existing repo>`
 - **Top Priority Check (Bucket ①)**: `<None | Top overdue SEC-/REF- review date, unconfirmed ready-* tag ("never confirmed live; say *it's live* if it went out"), or open item read directly from source docs>`
-- **One Thing at a Time**: `<Focus on one slice/bug per fresh chat (no card) | Partial slice [ ] in progress: <Slice X> — finish or park it before starting a new slice>`
+- **One Thing at a Time**: `<Focus on one cohesive cycle (incl. batched small slices <= ~10 prod files) or bug per fresh chat (no card) | Partial slice [ ] in progress: <Slice X> — finish or park it before starting a new slice>`
 
 ## 1. Mini Spec-to-Plan Alignment Check
 | Spec ID / Goal | Planned Step(s) | Verification |
@@ -80,6 +82,30 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
 - **Visual / Device Attestation *(if non-automatable UI)* **: `<Explicit UI checks requiring user confirmation>`
 ```
 
+### 2B. Compact Light Cycle Template (~15–25 Lines)
+
+*(Auto-selected when `<= ~10` prod files, no Phase 0, no `reliability-loop.md` § Risk zones match, no new DB schema/migration, and no new external/shared boundary contract. Automatically upgrades to **Standard Cycle (`2A`)** if a Risk Zone, schema/contract, or `> ~10–15` prod files is discovered.)*
+
+```markdown
+# Light Implementation Plan: <Cycle / Slice Title>
+
+## Goal & Scope
+- **Source & Active Scope**: `<docs/specs/<slug>-requirements.md | Prompt (zero-spec)>` — `<Slice N / Batched Slices N–M (REQ-*) | Straightforward change (<= ~10 prod files)>` *(Confirm or trim bundled slices at `Approve`.)*
+- **Before Snapshot / Save Guard**: `<First Approve takes hidden before snapshot · Save guard active / offer install | No Git: limited undo + declinable Git setup>`
+- **Bucket ① / Live Reminder** *(include only if non-empty)*: `<Top Bucket ① item | unconfirmed ready-* tag ("never confirmed live; say *it's live* if it went out")>`
+
+## Ordered Steps & Files (`<= ~10` prod files; logic/data tests before code)
+- [ ] `[TEST]` `<Acceptance test(s) for REQ-* / zero-spec 1–3 checks -> refs/flow/tests-red/<id>>`
+- [ ] `[NEW/MODIFY]` `<file path> — <what changes>`
+
+## Verification Commands
+- `<Exact build, lint, and unit/integration test commands (+ visual attestation if UI)>`
+
+## Reuse, State & Risk Check
+- **Front Doors & States**: Reuses `<PROJECT_MAP.md / GEMINI.md modules & tokens>`; handles `<empty/loading/error states>`.
+- **Risk & Hard Boundaries**: Zero Risk Zones, DB schema/migrations, or external boundary contracts (`escalates to Standard Cycle if discovered`); `<Hard Boundaries preserved | N/A>`.
+```
+
 ---
 
 ## 3. Step 4 Close-Out, Quick Outline & Spec Sync Snippets
@@ -103,18 +129,25 @@ Write to `<appDataDir>/brain/<conversation-id>/implementation_plan.md` (`UserFac
   - working checkpoint saved: <Pending Option 1 click / N/A (no Git)>
 ```
 
+### Light Cycle Compact Close-Out *(Use Instead of Full `Done means...` Bullet List When All Checks Pass Cleanly)*
+Present the compact `Change Table` above plus a 1-line pass summary (expanding into full item-by-item `Done means...` lines **only** if any check failed, deviated, or has an active Prototype Shortcut):
+```markdown
+- **Done means**: All checks green through save guard (`<tests + lint + build + Cheat scan 0 issues>`); `<acceptance tests + UI states verified; map synced/skipped (non-structural); ready to save working checkpoint>`.
+```
+
 ### Close-Out Gate (3 Options + Mode 2 Tip)
-- **Order on Option 1**: green checks + no unresolved `Valid + Actionable` findings (or user chose `Accept as trade-off & save working checkpoint`) + no non-ignored secret changes -> user click -> sync `docs/PROJECT_MAP.md` -> build passes -> save guard passes & save working checkpoint of change-table files only (citing slice + REQ IDs; prune >10 old snapshots) -> mark spec `[x]` (on build/guard failure, name failing check, leave spec unchanged, and return to Building).
+- **Order on Option 1**: green checks + no unresolved `Valid + Actionable` findings (or user chose `Accept as trade-off & save working checkpoint`) + no non-ignored secret changes -> user click -> sync `docs/PROJECT_MAP.md` (skip on non-structural Light Cycles) -> build passes -> save guard passes & save working checkpoint of change-table files + `docs/FLOW_STATUS.md` only (citing slice(s) + REQ IDs; prune >10 old snapshots) -> mark verified slice(s) `[x]` **only** after commit succeeds (on build/guard failure, name failing check, leave spec unchanged, and return to Building).
+- **Batched Cycles (`PLAN-REQ-10`)**: Produce **1** Change Table, **1** working checkpoint commit (citing all shipped slices + `REQ-*` IDs), **1** `docs/FLOW_STATUS.md` `slicesSincePass` increment, and check off `[x]` all verified bundled slices together (partial delivery checks off verified slices only and leaves unfinished ones `[ ]`).
 - **Options** (plain-language labels; no second card for Mode 3 findings; omit/withhold Option 1's working-checkpoint save if red or secret-like file changed; without Git, use `Update living spec & check off verified slice`):
-  1. `Update spec & save working checkpoint` *(or `Accept as trade-off & save working checkpoint` when open `Valid + Actionable` findings remain; adapt for partial slice / resolution / `Capture Quick Outline & save working checkpoint`)*
+  1. `Update spec & save working checkpoint` *(on **zero-spec Light Cycles**, defaults to `Save working checkpoint` leaving `docs/specs/` untouched — Quick Outline capture is opt-in only; on zero-spec Standard Cycles, uses `Capture Quick Outline & save working checkpoint`; relabels `Accept as trade-off & save working checkpoint` when open `Valid + Actionable` findings remain; adapts for partial slice `(leave slice [ ] unchecked)` or `*-resolution.md`)*
   2. `Keep tweaking first` *(fix open findings before saving)*
-  3. `Skip spec update for now`
+  3. `Skip spec update for now` *(or `Skip for now` on zero-spec Light Cycles)*
 - **1-Line Tip**: `*Tip: run /flow-spec-check Mode 2 to verify spec-vs-code drift (or Mode 3 when no spec exists).*`
 
 ### Quick Outline Template (Zero-Spec Cycle Close-Out)
 When zero-spec mode selects `Capture Quick Outline (docs/specs/<slug>-requirements.md)`, write using `/flow-discuss-design`'s standard template (`docs/specs/<slug>-requirements.md`), then immediately register it in `docs/PROJECT_MAP.md`'s Smart Doc Index (if present):
 - **Problem Statement, Goals, Non-Goals, Anti-Goals, Hard Boundaries & Confirmation Gates (when relevant) & Architecture/Stack Context**
-- **Functional Requirements, Key Entities & Vertical Slices**: Compact **Key Entities & Rules** table + **`Now (Slice 1 — MVP)`**, **`Next (Slice 2)`**, **`Later`** with `[x]`/`[ ]` checkboxes (strictly verified items only) and Given/When/Then scenarios + `REQ-*` IDs
+- **Functional Requirements, Key Entities & Vertical Slices**: Compact **Key Entities & Rules** table + **`Now (Single Slice)`** *(omitting empty `Next`/`Later` when cohesive scope fits `<= ~10` prod files)* or **`Now (Slice 1 — MVP)` / `Next (Slice 2)` / `Later`** with `[x]`/`[ ]` checkboxes (strictly verified items only) and Given/When/Then scenarios + `REQ-*` IDs
 - **Non-Functional Requirements**: `NFR-*` items (security, error states, floor/verification)
 - **Decision Rationale Log**
 - **Open Questions, Unconfirmed Assumptions & Pending Research** *(including any open Prototype Shortcut cleanup triggers)*
